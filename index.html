@@ -26,8 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zf">
-<link rel="stylesheet" href="css/style.css?v=20261224zf">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zg">
+<link rel="stylesheet" href="css/style.css?v=20261224zg">
 </head>
 <body>
 <header class="top">
@@ -54,6 +54,12 @@
         <g font-family="Gowun Batang, serif" font-size="24" font-weight="700" text-anchor="middle"><g><circle cx="180.0" cy="30.0" r="27" fill="url(#pg0)" filter="url(#gl)"/><text x="180.0" y="39.0" fill="#fff">木</text></g><g><circle cx="292.2" cy="143.5" r="27" fill="url(#pg1)" filter="url(#gl)"/><text x="292.2" y="152.5" fill="#fff">火</text></g><g><circle cx="268.2" cy="301.4" r="27" fill="url(#pg2)" filter="url(#gl)"/><text x="268.2" y="310.4" fill="#1d1550">土</text></g><g><circle cx="110.6" cy="275.5" r="27" fill="url(#pg3)" filter="url(#gl)"/><text x="110.6" y="284.5" fill="#1d1550">金</text></g><g><circle cx="37.3" cy="133.6" r="27" fill="url(#pg4)" filter="url(#gl)"/><text x="37.3" y="142.6" fill="#fff">水</text></g></g>
         <text class="twinkle" x="40" y="60" fill="#fff" font-size="14">✦</text><text class="twinkle" x="320" y="330" fill="#ffcf7d" font-size="12" style="animation-delay:1.2s">✦</text>
       </svg>
+      <div class="preview-card" aria-label="결과 미리보기 예시">
+        <div class="pv-head"><span>결과 미리보기</span><b>가입 없이 바로 확인</b></div>
+        <div class="pv-pillars"><span>庚<small>시주</small></span><span class="pv-me">辛<small>일주(나)</small></span><span>庚<small>월주</small></span><span>癸<small>연주</small></span></div>
+        <p>“보석의 사주 · 말띠”처럼 내 기운, 오행 분포, 오늘 운세, 2027년 신년운, 대운까지 한 번에 나와요.</p>
+        <div class="pv-tags"><span>오행 분석</span><span>오늘 운세</span><span>궁합</span><span>행운템</span></div>
+      </div>
     </div>
 
     <form class="form" id="sajuForm" novalidate autocomplete="off">
@@ -95,7 +101,7 @@
           <select id="hour" aria-label="태어난 시"></select>
           <input type="number" id="minute" aria-label="태어난 분" min="0" max="59" inputmode="numeric" placeholder="분 (0~59)">
         </div>
-        <p class="hint">시간을 모르면 '모름'을 고르세요. 시주를 빼고 여섯 글자로 풀어요.</p>
+        <p class="hint" id="hourHint">시간을 모르면 '모름'을 고르세요. 시주를 빼고 여섯 글자로 풀어요.</p>
       </div>
 
       <div class="field">
@@ -130,10 +136,10 @@
   <div class="sec">
     <div class="eyebrow">궁합 보기</div>
     <h2>두 사람 궁합</h2>
-    <p class="hint">두 사람의 생년월일(양력 8자리)을 넣으면 띠와 오행으로 궁합을 봐요.</p>
+    <p class="hint">두 사람의 생년월일 8자리를 넣으면 띠와 오행으로 궁합을 봐요. 음력이면 음력을 고르고, 태어난 시간을 알면 시주까지 반영해요.</p>
     <div class="match-inputs">
-      <label>첫 번째 사람<input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth1" type="text" inputmode="numeric" maxlength="8" placeholder="생년월일 8자리 예: 19900515"><select id="mGender1"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
-      <label>두 번째 사람<input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth2" type="text" inputmode="numeric" maxlength="8" placeholder="생년월일 8자리 예: 19920320"><select id="mGender2"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
+      <label>첫 번째 사람<input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth1" type="text" inputmode="numeric" maxlength="8" placeholder="생년월일 8자리 예: 19900515"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
+      <label>두 번째 사람<input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth2" type="text" inputmode="numeric" maxlength="8" placeholder="생년월일 8자리 예: 19920320"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
     </div>
     <button class="btn full" type="button" id="matchBtn" style="margin-top:14px">궁합 보기</button>
     <p class="err" id="matchErr" role="alert"></p>
@@ -250,8 +256,9 @@
         <div class="sp-body"><b id="spTitle"></b><span id="spPillars"></span><em>너는 무슨 사주야? 🔮</em></div>
       </div>
       <button class="btn full" type="button" id="saveBtn">결과 이미지 저장·공유하기</button>
-      <button class="btn full kakao" type="button" id="shareBtn" style="margin-top:10px"><img class="ktalk" src="icons/kakaotalk.png" width="34" height="34" alt=""><span id="shareBtnLabel">카카오톡으로 보내기</span></button>
-      <button class="btn full" type="button" id="myShareBtn" style="margin-top:10px">내 사주 카톡으로 공유하기</button>
+      <button class="btn full kakao" type="button" id="shareBtn" style="margin-top:10px"><img class="ktalk" src="icons/kakaotalk.png" width="34" height="34" alt=""><span id="shareBtnLabel">친구 초대 카톡 보내기</span></button>
+      <button class="btn full" type="button" id="myShareBtn" style="margin-top:10px">내 결과 카톡으로 공유하기</button>
+      <p class="hint">위 버튼은 친구에게 사이트를 초대하고, 아래 버튼은 내 사주 결과를 함께 보내요.</p>
       <div class="share-grid">
         <a class="sh" id="shSms" href="#" rel="noopener"><span class="si" style="--c:#34c759">✉</span>문자</a>
         <a class="sh" id="shFb" href="#" target="_blank" rel="noopener"><span class="si" style="--c:#1877f2">f</span>페이스북</a>
@@ -279,6 +286,15 @@
   </div>
 </div>
 
+<section class="wrap" id="zodiac2027" style="padding:26px 18px 6px">
+  <div class="sec">
+    <div class="eyebrow">2027년 띠별 운세</div>
+    <h2>내 띠의 2027년 운세 먼저 보기</h2>
+    <p class="hint">띠를 누르면 재물·연애·직업·건강 흐름을 볼 수 있어요. 정확한 풀이는 생년월일시 사주에서 확인하세요.</p>
+    <div class="zodiac-links"><a href="fortune/2027-rat.html">쥐띠</a><a href="fortune/2027-ox.html">소띠</a><a href="fortune/2027-tiger.html">호랑이띠</a><a href="fortune/2027-rabbit.html">토끼띠</a><a href="fortune/2027-dragon.html">용띠</a><a href="fortune/2027-snake.html">뱀띠</a><a href="fortune/2027-horse.html">말띠</a><a href="fortune/2027-goat.html">양띠</a><a href="fortune/2027-monkey.html">원숭이띠</a><a href="fortune/2027-rooster.html">닭띠</a><a href="fortune/2027-dog.html">개띠</a><a href="fortune/2027-pig.html">돼지띠</a></div>
+  </div>
+</section>
+
 <footer>
   <div class="wrap">
     <p class="disc-f" id="disc2"></p>
@@ -288,12 +304,12 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zf"></script>
-<script src="js/saju.js?v=20261224zf"></script>
-<script src="js/content.js?v=20261224zf"></script>
-<script src="js/animals.js?v=20261224zf"></script>
-<script src="js/items.js?v=20261224zf"></script>
-<script src="js/config.js?v=20261224zf"></script>
-<script src="js/app.js?v=20261224zf"></script>
+<script src="js/data.js?v=20261224zg"></script>
+<script src="js/saju.js?v=20261224zg"></script>
+<script src="js/content.js?v=20261224zg"></script>
+<script src="js/animals.js?v=20261224zg"></script>
+<script src="js/items.js?v=20261224zg"></script>
+<script src="js/config.js?v=20261224zg"></script>
+<script src="js/app.js?v=20261224zg"></script>
 </body>
 </html>

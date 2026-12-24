@@ -70,6 +70,11 @@
     $('place').innerHTML = opt(PLACE_DEFAULT, REGIONS[PLACE_DEFAULT][0], true) +
       REGIONS.map(function (p, k) { return k === PLACE_DEFAULT ? '' : opt(k, p[0], false); }).join('');
     fillPlace2(0);
+    ['mHour1', 'mHour2'].forEach(function (id) {
+      var mh = opt('', '태어난 시간 모름 (선택)', true);
+      for (var k = 0; k < 24; k++) mh += opt(k, (k < 10 ? '0' : '') + k + '시');
+      $(id).innerHTML = mh;
+    });
   }
   function fillDays() {
     var cur = $('day').value;
@@ -80,7 +85,14 @@
     for (var i = 1; i <= max; i++) d += opt(i, i + '일', String(i) === cur);
     $('day').innerHTML = d;
   }
-  function syncTime() { $('minute').disabled = $('hour').value === ''; }
+  function syncTime() {
+    var unknown = $('hour').value === '';
+    $('minute').disabled = unknown;
+    $('hourHint').textContent = unknown
+      ? '⚠ 지금은 태어난 시간 ‘모름’이에요. 이대로 보면 시주를 빼고 여섯 글자로 풀어요. 시간을 알면 골라 주세요.'
+      : '태어난 시간을 넣으면 시주까지 여덟 글자로 정확히 풀어요.';
+    $('hourHint').classList.toggle('warn', unknown);
+  }
   function syncCal() { $('leapWrap').hidden = !$('calL').checked; fillDays(); }
 
   /* ---------- 계산과 출력 ---------- */
@@ -178,6 +190,7 @@
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
       info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute));
     }
+    if (!r.timeKnown) info.push('태어난 시간을 몰라 시주는 제외하고 여섯 글자로 풀었어요. 시간을 넣으면 결과가 달라질 수 있어요.');
     r.notes.forEach(function (n) { info.push(n); });
     $('info').innerHTML = info.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
 
@@ -319,7 +332,7 @@
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    $('yearText').textContent = G.text + extra + (G.advice ? ' ' + G.advice : '');
+    $('yearText').textContent = (G.year || G.text) + extra + (G.advice ? ' ' + G.advice : '');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
@@ -368,7 +381,7 @@
       var se = stemEl(d.stem), be = S.BRANCH_ELEMENT[d.branch], note = '';
       if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 대운이에요.';
       else if (counts[se] >= 3 || counts[be] >= 3) note = ' 이미 강한 ' + EL_NAME[counts[se] >= 3 ? se : be] + ' 기운이 더해지니 지나치지 않게 조절하세요.';
-      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + G.text + note + (G.advice ? ' ' + G.advice : '') + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
+      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + (G.daeun || G.text) + note + (G.advice ? ' ' + G.advice : '') + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
     }
     $('daeun').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     show(nowIdx >= 0 ? nowIdx : 0);
@@ -409,7 +422,7 @@
   function loadBanners() {
     if (bannersLoaded) return;
     bannersLoaded = true;
-    document.querySelectorAll('.cp-banner').forEach(function (box) {
+    document.querySelectorAll('.cp-banner[data-cp-id]').forEach(function (box) {
       var f = document.createElement('iframe');
       f.title = '쿠팡 파트너스 배너';
       f.style.width = '100%'; f.style.height = '100%'; f.style.border = '0';
@@ -480,6 +493,41 @@
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
     $('kicker').textContent = Y + ' ' + gzKo(yp) + '년 운세까지 무료';
   })();
+
+
+  /* ---------- 하위 섹션 접기/펼치기 (결과 길이 줄이기) ---------- */
+  var foldState = {};
+  function setupFolds() {
+    ['r-stars', 'r-months', 'r-daeun', 'r-match'].forEach(function (id) {
+      var sec = $(id); if (!sec || sec.dataset.foldReady) return;
+      sec.dataset.foldReady = '1';
+      var head = sec.querySelector('h2');
+      var body = document.createElement('div');
+      body.className = 'fold-body'; body.id = id + '-body';
+      var node = head ? head.nextSibling : sec.firstChild;
+      while (node) { var next = node.nextSibling; body.appendChild(node); node = next; }
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'fold-btn';
+      btn.setAttribute('aria-controls', body.id);
+      function set(open) {
+        foldState[id] = open;
+        body.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? '접기 ▲' : '펼쳐서 보기 ▼';
+      }
+      btn.addEventListener('click', function () { set(!foldState[id]); });
+      sec.appendChild(btn); sec.appendChild(body);
+      set(false);
+      sec._openFold = function () { set(true); };
+    });
+    document.querySelectorAll('.jump a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var t = document.querySelector(a.getAttribute('href'));
+        if (t && t._openFold) t._openFold();
+      });
+    });
+  }
+  setupFolds();
 
   /* ---------- 쿠팡 팝업 ---------- */
   var lastFocus = null;
@@ -607,7 +655,7 @@
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
-  if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '카카오톡에 붙여넣을 메시지 복사';
+  if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '친구 초대 메시지 복사';
   $('shareBtn').addEventListener('click', doShare);
   $('myShareBtn').addEventListener('click', function () {
     if (!last) return;
@@ -662,12 +710,23 @@
     var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
     var g = S.tenGod(ds, tp.stem), D = DAILY[g] || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
     var sc = score(ds, counts, tp.stem, tp.branch), W = T.element[weakest];
-    var n = LUCKY_NUM[weakest][(t.d % 2)];
+    // 일진(오늘의 천간·지지) 오행으로 행운 정보를 날마다 다르게 골라요
+    var dayEl = stemEl(tp.stem), brEl = S.BRANCH_ELEMENT[tp.branch];
+    var seed = t.y * 372 + t.m * 31 + t.d + tp.stem * 7 + tp.branch * 13;
+    var COLORS = [['초록', '연두', '청록'], ['빨강', '주황', '분홍'], ['노랑', '베이지', '황토'], ['흰색', '은색', '연회색'], ['검정', '남색', '청보라']];
+    var DIRS = [['동쪽', '동남쪽'], ['남쪽', '남동쪽'], ['가운데', '남서쪽'], ['서쪽', '북서쪽'], ['북쪽', '북동쪽']];
+    var ITEMS = [['작은 화분', '나무 연필', '초록 손수건'], ['따뜻한 차 한 잔', '붉은 립밤', '향초'], ['도자기 머그컵', '잡곡 간식', '베이지 쿠션'], ['은색 액세서리', '다이어리', '흰 셔츠'], ['물 한 병', '입욕제', '남색 우산']];
+    var HABITS = ['아침 햇살 받으며 걷기', '좋아하는 사람에게 먼저 연락하기', '책상 한 칸 정리하기', '할 일 목록에서 하나 지우기', '일찍 자고 물 자주 마시기'];
+    var luckyColor = COLORS[weakest][seed % 3];
+    var luckyDir = DIRS[dayEl][seed % 2];
+    var luckyItem = ITEMS[brEl][seed % 3];
+    var luckyHabit = HABITS[(seed + dayEl) % 5];
+    var n = ((seed * 7 + weakest * 3) % 9) + 1;
     $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
     $('todayTitle').textContent = D[0];
     $('todayText').textContent = D[1];
     $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc);
-    $('todayLucky').innerHTML = [['행운의 색', W.color.split(',')[0]], ['행운의 숫자', n], ['좋은 방향', W.dir]]
+    $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
       .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
     lastToday = { title: D[0], sc: sc };
   }
@@ -730,8 +789,8 @@
     if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
     var r1, r2;
     try {
-      r1 = S.calc({ calendar: 'solar', year: b1.year, month: b1.month, day: b1.day, hour: null, lon: null, gender: $('mGender1').value || undefined });
-      r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null, gender: $('mGender2').value || undefined });
+      r1 = S.calc({ calendar: $('mCal1').value, year: b1.year, month: b1.month, day: b1.day, hour: $('mHour1').value === '' ? null : +$('mHour1').value, minute: 0, lon: 127.5, gender: $('mGender1').value || undefined });
+      r2 = S.calc({ calendar: $('mCal2').value, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
     } catch (e) { $('matchErr').textContent = e.message; return; }
     $('matchErr').textContent = '';
     var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
@@ -743,7 +802,8 @@
     var weak1 = r1.counts.indexOf(Math.min.apply(null, r1.counts));
     var weak2 = r2.counts.indexOf(Math.min.apply(null, r2.counts));
     var fill1 = r2.counts[weak1] >= 2, fill2 = r1.counts[weak2] >= 2;
-    var score = 68 + yearRel.s + Math.round(dayRel.s * 0.7) + stemRel.s + (fill1 ? 4 : 0) + (fill2 ? 4 : 0);
+    var hourRel = (r1.pillars.hour && r2.pillars.hour) ? branchRel(r1.pillars.hour.branch, r2.pillars.hour.branch) : null;
+    var score = 68 + yearRel.s + Math.round(dayRel.s * 0.7) + stemRel.s + (fill1 ? 4 : 0) + (fill2 ? 4 : 0) + (hourRel ? Math.round(hourRel.s * 0.3) : 0);
     score = Math.max(42, Math.min(98, score));
     function sub(base, adj) { return Math.max(40, Math.min(99, Math.round(base + adj))); }
     var subs = [
@@ -809,6 +869,7 @@
       '<h3>띠 궁합 · ' + yearRel.t + '</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
       '<h3>일간 궁합 · ' + stemRel.t + '</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
       '<h3>배우자궁(일지) · ' + dayRel.t + '</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
+      (hourRel ? '<h3>시주 궁합 · ' + hourRel.t + '</h3><p>태어난 시간까지 넣어서 본 속마음·생활 리듬 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 시주 궁합까지 더 자세히 나와요.</p>') +
       '<h3>오행 보완</h3><p>' + n1 + '에게 부족한 기운은 ' + S.ELEMENTS[weak1] + (fill1 ? '인데, 상대가 그 기운을 갖고 있어 채워 줘요.' : '이에요.') +
       ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '이에요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
@@ -818,6 +879,8 @@
       '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
     var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
+      ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
+      ($('mHour1').value !== '' ? '&h1=' + $('mHour1').value : '') + ($('mHour2').value !== '' ? '&h2=' + $('mHour2').value : '') +
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
@@ -834,6 +897,10 @@
       $('mBirth1').value = parts[0]; $('mBirth2').value = parts[1];
       if (q.get('n1')) $('mName1').value = q.get('n1');
       if (q.get('n2')) $('mName2').value = q.get('n2');
+      if (q.get('c1') === 'l') $('mCal1').value = 'lunar';
+      if (q.get('c2') === 'l') $('mCal2').value = 'lunar';
+      if (q.get('h1') !== null && q.get('h1') !== '') $('mHour1').value = q.get('h1');
+      if (q.get('h2') !== null && q.get('h2') !== '') $('mHour2').value = q.get('h2');
       $('matchBtn').click();
     }
   })();

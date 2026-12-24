@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://free-saju.kro.kr/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-rat.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-ox.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-tiger.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-rabbit.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-dragon.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-snake.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-horse.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-goat.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-monkey.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-rooster.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-dog.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://free-saju.kro.kr/fortune/2027-pig.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -456,3 +456,21 @@ input[type=number]:disabled{opacity:.45}
 }
 
 .match-inputs select{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(11,8,32,.55);color:inherit;font-size:16px}
+
+/* Claude 평가 반영: 미리보기·접기·띠별 링크 */
+.preview-card{max-width:420px;margin:18px auto 0;text-align:start;background:rgba(255,255,255,.07);border:1px solid rgba(196,182,255,.35);border-radius:18px;padding:16px 18px;backdrop-filter:blur(4px)}
+.pv-head{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:#c4b6ff}
+.pv-head b{color:#ffcf7d}
+.pv-pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.pv-pillars span{background:rgba(11,8,32,.55);border:1px solid rgba(170,150,255,.3);border-radius:12px;text-align:center;font-family:"Gowun Batang",serif;font-size:26px;font-weight:700;padding:8px 0 6px}
+.pv-pillars span.pv-me{border-color:#f7d27a;box-shadow:0 0 0 2px rgba(247,210,122,.35)}
+.pv-pillars small{display:block;font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:400;color:#b9b0e8}
+.preview-card p{margin:0;font-size:14px;color:#e6deff}
+.pv-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pv-tags span{font-size:12px;border:1px solid rgba(196,182,255,.4);border-radius:999px;padding:3px 10px;color:#e6deff}
+.hint.warn{color:#ffb59d;font-weight:600}
+.fold-btn{display:block;width:100%;margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(170,150,255,.4);background:rgba(143,125,255,.14);color:inherit;font-weight:700;cursor:pointer}
+.fold-body{margin-top:14px}
+.zodiac-links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.zodiac-links a{text-align:center;text-decoration:none;font-weight:700;padding:12px 4px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(143,125,255,.12)}
+@media(max-width:600px){.zodiac-links{grid-template-columns:repeat(3,1fr)}.lucky{grid-template-columns:repeat(2,1fr)}}
