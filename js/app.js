@@ -724,7 +724,7 @@
     if ((e1 + 2) % 5 === e2) return { t: '상극', s: -6, d: '첫 번째 사람이 주도권을 잡기 쉬워 상대 배려가 필요해요' };
     return { t: '상극', s: -6, d: '두 번째 사람이 주도권을 잡기 쉬워 상대 배려가 필요해요' };
   }
-  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
     if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
@@ -734,8 +734,8 @@
       r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null });
     } catch (e) { $('matchErr').textContent = e.message; return; }
     $('matchErr').textContent = '';
-    var n1 = esc($('mName1').value.trim() || '첫 번째 사람');
-    var n2 = esc($('mName2').value.trim() || '두 번째 사람');
+    var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
+    var n2 = matchEsc($('mName2').value.trim() || '두 번째 사람');
     var e1 = Math.floor(r1.pillars.day.stem / 2), e2 = Math.floor(r2.pillars.day.stem / 2);
     var yearRel = branchRel(r1.pillars.year.branch, r2.pillars.year.branch);
     var dayRel = branchRel(r1.pillars.day.branch, r2.pillars.day.branch);
