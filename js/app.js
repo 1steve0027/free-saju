@@ -103,7 +103,7 @@
 
   function run(o, scroll) {
     $('err').textContent = '';
-    if (!o.gender) { $('err').textContent = '성별을 골라 주세요. 대운 방향 계산에 필요해요.'; $('gF').focus(); return; }
+    if (!o.gender) { $('err').textContent = '성별을 골라 주세요. 대운 방향 계산에 필요해요.'; $('err').scrollIntoView({block:'center'}); $('gF').focus({preventScroll:true}); return; }
     if (!o.year || !o.month || !o.day) { $('err').textContent = '태어난 해, 달, 날을 모두 골라 주세요.'; return; }
     var r;
     try { r = S.calc(o); } catch (e) { $('err').textContent = e.message; return; }
@@ -204,6 +204,7 @@
 
     // 쿠팡 추천
     renderShop(weakest, weakEls);
+    setTimeout(function () { if (last && modalShownFor !== last && !$('result').hidden) { modalShownFor = last; openModal(); } }, 2500);
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
@@ -535,9 +536,7 @@
       });
     }, { threshold: 0.35 }).observe($('r-today'));
   }
-  $('result').addEventListener('click', function (e) {
-    if (e.target.closest('a,button')) modalShownFor = last; // 결과에서 뭔가 누른 사람에게는 팝업 생략
-  });
+
   $('againBtn').addEventListener('click', function () {
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
