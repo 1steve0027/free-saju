@@ -1,6 +1,6 @@
 # 오늘의 사주 – 무료 사주팔자 사이트
 
-주소: https://1steve0027.github.io/free-saju/ (GitHub Pages)
+주소: https://free-saju.kro.kr/ (GitHub Pages + 내도메인.한국 무료 도메인, 저장소의 CNAME 파일로 연결)
 
 GitHub Pages는 파일만 보여 줘서 쿠팡 API 자동 상품 추천(서버 함수)은 동작하지 않아요. '내 행운템 보러 가기' 버튼과 팝업의 파트너스 링크는 그대로 동작해요.
 
