@@ -29,7 +29,7 @@ window.SITE_CONFIG = {
 
     // 행운템 팝업을 띄울지, 팝업 버튼이 여는 링크.
     // 결과를 먼저 보여 주고, 오늘 운세 칸까지 내려온 뒤에 한 번만 떠요.
-    popup: true,
+    popup: false, // 12/26~1/19 실험: 홈 배너·팝업 끄고 전환율 비교 (행운템 카드는 유지)
     popupLink: 'https://link.coupang.com/a/jJkIlB9XjM',
 
     // 직접 고른 상품 링크를 쓸지 (true면 아래 products의 url이 있는 상품을 먼저 보여 줘요)

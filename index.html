@@ -31,8 +31,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225g">
-<link rel="stylesheet" href="css/style.css?v=20261225g">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzg">
+<link rel="stylesheet" href="css/style.css?v=20261225zzg">
 </head>
 <body>
 <header class="top">
@@ -47,7 +47,7 @@
   <div class="wrap">
     <div>
       <span class="kicker" id="kicker">2027 정미년 운세까지 무료</span>
-      <h1>생년월일시로 보는<br><em>내 사주팔자</em></h1>
+      <h1>2027년 운세,<br><em>내 사주로 풀어 봐요</em></h1>
       <button type="button" class="today-tarot-btn" id="todayTarotBtn">☀️ 오늘의 타로 먼저 보기 <span id="tarotStreakTop"></span></button>
       <button type="button" class="install-btn" id="installBtn" hidden>📱 홈 화면에 바로가기 추가</button>
       <svg class="cosmos" viewBox="0 0 360 360" role="img" aria-label="다섯 기운 나무, 불, 흙, 쇠, 물이 가운데를 도는 그림">
@@ -69,7 +69,7 @@
     </div>
 
     <form class="form" id="sajuForm" novalidate autocomplete="off">
-      <h2>누구의 사주를 볼까요?</h2>
+      <h2>생년월일 넣고 2027년 운세 보기</h2>
       <p class="sub">가족, 친구 사주도 볼 수 있어요.</p>
 
       <div class="field">
@@ -130,7 +130,7 @@
       </div>
       </details>
 
-      <button class="btn full" type="submit">사주풀이 보기</button>
+      <button class="btn full" type="submit">2027년 운세 보기</button>
       <p class="err" id="err" role="alert"></p>
       <p class="privacy">🔒 <b>개인정보는 절대 저장하지 않아요.</b><br>이름과 생년월일은 내 기기 안에서만 계산돼요. 단, 궁합 결과 공유 링크에는 두 사람의 이름과 생년월일시가 포함돼요.</p>
     </form>
@@ -138,6 +138,15 @@
 </section>
 
 
+
+<section class="wrap" id="ttiEntry" style="padding-top:26px">
+  <div class="sec">
+    <div class="eyebrow">띠 궁합</div>
+    <h2>그 사람 띠를 눌러 보세요</h2>
+    <p class="hint">생일 없이 띠만으로 보는 가벼운 궁합이에요. 친구·동료·모녀 궁합을 바로 보고 초대 링크도 보낼 수 있어요.</p>
+    <a class="btn full" href="tti.html" style="display:block;text-align:center;text-decoration:none;margin-top:12px">띠 궁합 보러 가기</a>
+  </div>
+</section>
 
 <section class="wrap" id="tarot" style="padding-top:26px">
   <div class="sec tarot-sec">
@@ -185,7 +194,6 @@
   </div>
 </section>
 
-<div class="cp-banner cp-home" aria-label="쿠팡 파트너스 배너"><iframe title="쿠팡 파트너스 배너" src="https://ads-partners.coupang.com/widgets.html?id=1071733&amp;template=carousel&amp;trackingCode=AF6912305&amp;subId=&amp;width=320&amp;height=100&amp;tsource=" style="width:100%;height:100%;border:0"></iframe></div>
 
 <section class="wrap" id="matchForm" style="padding-top:26px">
   <div class="sec">
@@ -230,6 +238,7 @@
           <p id="yearText"></p>
           <div class="ytopics" id="yearTopics"></div>
           <p class="rate" id="yearRate"></p>
+          <button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>
         </div>
       </div>
     </section>
@@ -303,6 +312,7 @@
         <button class="sh" type="button" id="copyBtn"><span class="si" style="--c:#8f7dff">🔗</span>링크 복사</button>
       </div>
       <p class="toast" id="toast" role="status"></p>
+      <p class="hint">카톡·인스타 안에서 열었다면 ⋯ 메뉴에서 브라우저로 열면 더 편해요.</p>
       <button class="again" type="button" id="againBtn">다른 사람 사주도 보기 →</button>
     </section>
 
@@ -376,15 +386,16 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261225zzf"></script>
-<script src="js/saju.js?v=20261225zzf"></script>
-<script src="js/content.js?v=20261225zzf"></script>
-<script src="js/animals.js?v=20261225zzf"></script>
-<script src="js/items.js?v=20261225zzf"></script>
-<script src="js/config.js?v=20261225zzf"></script>
-<script src="js/share-image.js?v=20261225zzf"></script>
-<script src="js/app.js?v=20261225g"></script>
-<script src="js/tarot.js?v=20261225zzf"></script>
-<script src="js/install.js?v=20261225zzf"></script>
+<script src="js/data.js?v=20261225zzg"></script>
+<script src="js/saju.js?v=20261225zzg"></script>
+<script src="js/content.js?v=20261225zzg"></script>
+<script src="js/animals.js?v=20261225zzg"></script>
+<script src="js/items.js?v=20261225zzg"></script>
+<script src="js/config.js?v=20261225zzg"></script>
+<script src="js/share-image.js?v=20261225zzg"></script>
+<script src="js/branch-rel.js?v=20261225zzg"></script>
+<script src="js/app.js?v=20261225zzg"></script>
+<script src="js/tarot.js?v=20261225zzg"></script>
+<script src="js/install.js?v=20261225zzg"></script>
 </body>
 </html>

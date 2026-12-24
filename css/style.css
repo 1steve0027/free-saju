@@ -631,3 +631,15 @@ input[type=number]:disabled{opacity:.45}
 .zcard b{font-size:17px}
 .zcard .rate{font-size:13px;margin:0}
 .zcard span:last-child{font-size:13.5px;line-height:1.5;color:#d8ceff}
+/* 띠 선택 페이지 + 결과 끝 연애타로 버튼 */
+.tti-h1{font-size:30px;margin:6px 0 8px}
+.tti-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tti-pick{padding:10px 4px 12px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--line);color:inherit;font:inherit;cursor:pointer;text-align:center}
+.tti-pick .ani{display:block;width:56px;margin:0 auto;background:rgba(255,255,255,.92);border-radius:50%;padding:3px}
+.tti-pick b{display:block;font-size:15px;margin-top:4px}
+.tti-pick.on{border-color:#f7d27a;background:rgba(255,207,125,.14);outline:2px solid rgba(247,210,122,.6)}
+.tti-invite{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(143,125,255,.12);border:1px solid rgba(185,166,255,.45)}
+.tti-invite .ani{width:64px;flex:none;background:rgba(255,255,255,.92);border-radius:50%;padding:3px}
+.tti-invite p{margin:0;line-height:1.6}
+.mgrid{grid-template-columns:repeat(5,1fr)}
+@media(max-width:420px){.tti-grid{grid-template-columns:repeat(3,1fr)}.tti-pick .ani{width:48px}.mgrid{gap:5px}.mt b{font-size:13px}.mt small{font-size:12px}}
