@@ -176,12 +176,8 @@
       var a = r.adjusted, pad = function (n) { return (n < 10 ? '0' : '') + n; };
       var dd = Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(s.year, s.month - 1, s.day);
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
-      var t = '태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute);
-      if (o.lon !== null) t += ' → ' + o.placeLabel + ' 기준 ' + dayTag + pad(a.hour) + ':' + pad(a.minute) + '으로 보정';
-      else if (a.hour !== r.input.hour || a.minute !== r.input.minute) t += ' → 표준시 ' + dayTag + pad(a.hour) + ':' + pad(a.minute);
-      info.push(t);
+      info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute));
     }
-    info.push('절기 기준: ' + r.jie.prev.name + ' 이후 ~ ' + r.jie.next.name + ' 이전');
     r.notes.forEach(function (n) { info.push(n); });
     $('info').innerHTML = info.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
 
