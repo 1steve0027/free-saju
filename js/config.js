@@ -18,7 +18,7 @@ window.SITE_CONFIG = {
   siteUrl: 'http://free-saju.kro.kr/',
   // 카카오 개발자(developers.kakao.com) 앱의 'JavaScript 키'. 넣으면 버튼이 카카오톡 친구 선택 화면을 바로 열어요.
   // 비어 있으면 휴대폰 공유창을 열고, 공유창이 없는 브라우저에서는 메시지를 복사한 뒤 카카오톡을 열어요.
-  kakaoJsKey: '',
+  kakaoJsKey: 'a040ad07d49a4ecc4653dd9ed58e896b',
 
   coupang: {
     // 쿠팡 파트너스 필수 고지 문구 (지우지 마세요)
