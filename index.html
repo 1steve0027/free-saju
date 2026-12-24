@@ -23,11 +23,15 @@
 <link rel="canonical" href="https://free-saju.kro.kr/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="오늘의 사주">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zz">
-<link rel="stylesheet" href="css/style.css?v=20261224zz">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zza">
+<link rel="stylesheet" href="css/style.css?v=20261224zza">
 </head>
 <body>
 <header class="top">
@@ -44,6 +48,7 @@
       <span class="kicker" id="kicker">2027 정미년 운세까지 무료</span>
       <h1>생년월일시로 보는<br><em>내 사주팔자</em></h1>
       <button type="button" class="today-tarot-btn" id="todayTarotBtn">☀️ 오늘의 타로 먼저 보기 <span id="tarotStreakTop"></span></button>
+      <button type="button" class="install-btn" id="installBtn" hidden>📱 홈 화면에 바로가기 추가</button>
       <svg class="cosmos" viewBox="0 0 360 360" role="img" aria-label="다섯 기운 나무, 불, 흙, 쇠, 물이 가운데를 도는 그림">
         <defs><radialGradient id="pg0" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#33b877"/><stop offset="1" stop-color="#33b877" stop-opacity=".7"/></radialGradient><radialGradient id="pg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#ff5d47"/><stop offset="1" stop-color="#ff5d47" stop-opacity=".7"/></radialGradient><radialGradient id="pg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#f0b443"/><stop offset="1" stop-color="#f0b443" stop-opacity=".7"/></radialGradient><radialGradient id="pg3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#c3cbd6"/><stop offset="1" stop-color="#c3cbd6" stop-opacity=".7"/></radialGradient><radialGradient id="pg4" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#4a7df0"/><stop offset="1" stop-color="#4a7df0" stop-opacity=".7"/></radialGradient><radialGradient id="core" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e3e7f0"/><stop offset="1" stop-color="#6e7789"/></radialGradient>
         <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -343,6 +348,18 @@
   </div>
 </section>
 
+
+<div class="modal" id="iosInstallModal" hidden role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="안내 닫기">×</button>
+    <div class="modal-badge">바로가기</div>
+    <h2 id="iosInstallTitle">홈 화면에 추가하기</h2>
+    <p id="iosInstallStep">아래 <b>공유 버튼</b>을 누르고 <b>“홈 화면에 추가”</b>를 선택해 주세요.</p>
+    <p class="hint">추가하면 앱처럼 아이콘을 눌러 바로 열 수 있어요.</p>
+    <button type="button" class="btn full" data-close>알겠어요</button>
+  </div>
+</div>
 </main>
 
 <footer>
@@ -350,19 +367,21 @@
     <p class="disc-f" id="disc2"></p>
     <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 이름과 생년월일은 저장하거나 서버로 보내지 않고, 브라우저 안에서만 계산해요. 단, 궁합 결과 공유 링크는 예외로 두 사람의 이름과 생년월일시가 링크 주소에 포함돼요.</p>
     <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
+    <p><button type="button" class="install-foot" id="installBtnFoot">📱 홈 화면에 바로가기 추가</button></p>
     <p>방문자수 <img src="https://hits.sh/free-saju.kro.kr.svg?view=today-total&style=flat-square&label=today%2Ftotal&color=7B5CFF" alt="오늘/전체 방문자수" style="vertical-align:middle;height:20px"></p>
   </div>
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zz"></script>
-<script src="js/saju.js?v=20261224zz"></script>
-<script src="js/content.js?v=20261224zz"></script>
-<script src="js/animals.js?v=20261224zz"></script>
-<script src="js/items.js?v=20261224zz"></script>
-<script src="js/config.js?v=20261224zz"></script>
-<script src="js/share-image.js?v=20261224zz"></script>
-<script src="js/app.js?v=20261224zz"></script>
-<script src="js/tarot.js?v=20261224zz"></script>
+<script src="js/data.js?v=20261224zza"></script>
+<script src="js/saju.js?v=20261224zza"></script>
+<script src="js/content.js?v=20261224zza"></script>
+<script src="js/animals.js?v=20261224zza"></script>
+<script src="js/items.js?v=20261224zza"></script>
+<script src="js/config.js?v=20261224zza"></script>
+<script src="js/share-image.js?v=20261224zza"></script>
+<script src="js/app.js?v=20261224zza"></script>
+<script src="js/tarot.js?v=20261224zzaa"></script>
+<script src="js/install.js?v=20261224zzaa"></script>
 </body>
 </html>

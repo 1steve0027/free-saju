@@ -583,3 +583,9 @@ input[type=number]:disabled{opacity:.45}
   .form{padding:20px 18px 18px}
   .form .sub{margin-bottom:12px}
 }
+
+/* 홈 화면 바로가기 추가 */
+.install-btn{display:inline-flex;align-items:center;gap:6px;margin:10px auto 0;padding:11px 20px;border:1px solid rgba(196,182,255,.55);border-radius:999px;background:rgba(123,92,255,.18);color:#e6deff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;min-height:46px}
+.install-btn[hidden]{display:none}
+.install-foot{padding:10px 18px;border:1px solid rgba(196,182,255,.45);border-radius:999px;background:rgba(123,92,255,.15);color:#e6deff;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+@media(max-width:860px){.hero .install-btn{order:3;align-self:center}}
