@@ -204,6 +204,7 @@
 
     // 쿠팡 추천
     renderShop(weakest, weakEls);
+    setTimeout(function () { if (last && modalShownFor !== last && !$('result').hidden) { modalShownFor = last; openModal(); } }, 2500);
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
@@ -816,7 +817,9 @@
       '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
-    var shareUrl = MAIN_URL; // 공유 링크에 이름·생년월일을 넣지 않아요
+    var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
+      ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
+      ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
