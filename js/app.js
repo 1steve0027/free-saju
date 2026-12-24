@@ -387,7 +387,7 @@
     var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
     var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
-    var go = it.url ? '행운템 보러 가기 →' : '쿠팡에서 검색하기 →';
+    var go = it.url ? '쿠팡에서 행운템 보기 →' : '쿠팡에서 검색하기 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
   function renderShop(el, weakEls) {
@@ -399,6 +399,11 @@
       : '';
     var items = (C.coupang.products && C.coupang.products[key]) || [];
     $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
+    var cta = $('shopCta');
+    if (cta && items.length) {
+      $('shopCtaText').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운, 행운템 4가지로 채워 보세요';
+      cta.hidden = false;
+    }
     $('products').hidden = !items.length;
   }
 
