@@ -13,7 +13,7 @@ window.SITE_CONFIG = {
   fortuneYear: 2027,
 
   // 카카오톡으로 보낼 때 쓰는 메인 주소
-  siteUrl: 'https://1steve0027.github.io/free-saju/',
+  siteUrl: 'https://free-saju.kro.kr/',
   // 카카오 개발자(developers.kakao.com) 앱의 'JavaScript 키'. 넣으면 버튼이 카카오톡 친구 선택 화면을 바로 열어요.
   // 비어 있으면 휴대폰 공유창을 열고, 공유창이 없는 브라우저에서는 메시지를 복사한 뒤 카카오톡을 열어요.
   kakaoJsKey: '',
