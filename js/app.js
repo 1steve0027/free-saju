@@ -718,7 +718,7 @@
       var link = { mobileWebUrl: httpsUrl, webUrl: httpsUrl };
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: description, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: description + '\n👉 ' + httpsUrl, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
