@@ -12,6 +12,12 @@ window.SITE_CONFIG = {
   siteDescription: '생년월일과 태어난 시간으로 사주팔자, 오행, 대운, 2027년 운세를 무료로 풀어 드려요.',
   fortuneYear: 2027,
 
+  // 카카오톡으로 보낼 때 쓰는 메인 주소
+  siteUrl: 'https://1steve0027.github.io/free-saju/',
+  // 카카오 개발자(developers.kakao.com) 앱의 'JavaScript 키'. 넣으면 버튼이 카카오톡 친구 선택 화면을 바로 열어요.
+  // 비어 있으면 휴대폰 공유창을 열고, 공유창이 없는 브라우저에서는 메시지를 복사한 뒤 카카오톡을 열어요.
+  kakaoJsKey: '',
+
   coupang: {
     // 쿠팡 파트너스 필수 고지 문구 (지우지 마세요)
     disclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',

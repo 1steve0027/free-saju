@@ -497,17 +497,50 @@
     var who = last.o.name ? last.o.name + '님은' : '나는';
     return who + ' ' + nature + '의 사주래요 🔮 2027년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
   }
+  // 카카오톡 보내기: 항상 메인 주소로 보냄 (결과 링크는 '링크 복사'에서)
+  var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
+  var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // 카카오 JavaScript 키는 등록한 도메인에서만 동작하므로 메인 주소에서만 불러옴
+  if (C.kakaoJsKey && MAIN_URL.indexOf(location.origin + '/') === 0) {
+    var ks = document.createElement('script');
+    ks.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js'; ks.async = true;
+    ks.onload = function () { try { if (!window.Kakao.isInitialized()) window.Kakao.init(C.kakaoJsKey); } catch (e) { /* 아래 공유창 방식으로 대신함 */ } };
+    document.head.appendChild(ks);
+  }
+  function kakaoReady() { try { return !!(window.Kakao && window.Kakao.isInitialized() && window.Kakao.Share); } catch (e) { return false; } }
+  function openKakaoTalk() {
+    // 앱 열기를 막는 브라우저에서 화면이 오류로 바뀌지 않도록 숨은 프레임으로 엶
+    var f = document.createElement('iframe'); f.style.display = 'none';
+    f.src = /Android/i.test(navigator.userAgent) ? 'intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end' : 'kakaotalk://launch';
+    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 3000);
+  }
+  function copyForKakao() {
+    var fail = function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 카카오톡에 보내 주세요: ' + MAIN_URL; };
+    var done = function () {
+      $('toast').textContent = IS_PHONE ? '메시지와 링크를 복사했어요. 카카오톡 대화방에 붙여넣어 보내 주세요.' : '메시지와 링크를 복사했어요. PC 카카오톡에 붙여넣어 보내 주세요.';
+      if (IS_PHONE) openKakaoTalk();
+    };
+    try { navigator.clipboard.writeText(shareText() + '\n' + MAIN_URL).then(done, fail); } catch (e) { fail(); }
+  }
   function doShare() {
     if (!last) return;
-    var data = { title: C.siteName + ' | 무료 사주팔자 풀이', text: shareText(), url: resultUrl() };
-    if (navigator.share) {
-      navigator.share(data).then(function () { $('toast').textContent = '공유해 줘서 고마워요!'; }, function (e) {
-        if (e && e.name === 'AbortError') return; // 사용자가 공유창을 닫음
-        copyLink('공유창을 열 수 없어 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
-      });
-    } else {
-      copyLink('이 브라우저는 공유창이 없어 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
+    if (kakaoReady()) {
+      try {
+        var link = { mobileWebUrl: MAIN_URL, webUrl: MAIN_URL };
+        window.Kakao.Share.sendDefault({
+          objectType: 'feed',
+          content: { title: $('spTitle').textContent, description: '2027년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+          buttons: [{ title: '내 사주 보기', link: link }]
+        });
+        return;
+      } catch (e) { /* 아래 방식으로 대신함 */ }
     }
+    if (navigator.share) {
+      navigator.share({ title: C.siteName + ' | 무료 사주팔자 풀이', text: shareText(), url: MAIN_URL }).then(function () { $('toast').textContent = '공유해 줘서 고마워요!'; }, function (e) {
+        if (e && e.name === 'AbortError') return; // 사용자가 공유창을 닫음
+        copyForKakao();
+      });
+    } else copyForKakao();
   }
   $('shareBtn').addEventListener('click', doShare);
   $('fabShare').addEventListener('click', doShare);
