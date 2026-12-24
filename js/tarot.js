@@ -1100,12 +1100,11 @@
     var artImgs = drawn.map(function (d) {
       return new Promise(function (ok) {
         var img = new Image();
-        img.onload = function () { ok(img); };
-        img.onerror = function () { ok(null); };
+        var done=false; function fin(v){ if(!done){done=true;ok(v);} } img.onload=function(){fin(img);}; img.onerror=function(){fin(null);}; setTimeout(function(){fin(null);},2000);
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt(d.card));
       });
     });
-    return Promise.all([document.fonts ? document.fonts.ready : Promise.resolve()].concat(artImgs)).then(function (loaded) {
+    return Promise.all([window.SAJU_FONTS_READY()].concat(artImgs)).then(function (loaded) {
       var imgs = loaded.slice(1);
       var g = x.createRadialGradient(W / 2, 240, 60, W / 2, 520, 1000);
       g.addColorStop(0, '#2e2070'); g.addColorStop(.55, '#140d3a'); g.addColorStop(1, '#07051a');
@@ -1152,15 +1151,8 @@
       y = wrap(x, summaryText(), W / 2, y, 880, 56);
       x.fillStyle = '#a49bd6'; x.font = '400 28px ' + SANS;
       x.fillText('무료 타로 보기 · ' + TAROT_URL.replace(/^https?:\/\//, ''), W / 2, H - 80);
-      return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      return window.SAJU_CANVAS_BLOB(cv);
     });
-  }
-  function download(blob, name) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    toast('결과 이미지를 저장했어요. 사진첩이나 다운로드 폴더에서 확인해 보세요.');
   }
 
   /* ---------- 이벤트 연결 ---------- */
@@ -1189,17 +1181,8 @@
     $('tarotSaveBtn').addEventListener('click', function () {
       if (!drawn.length) return;
       var btn = $('tarotSaveBtn'); btn.disabled = true; toast('이미지를 만드는 중이에요…');
-      makeImage().then(function (blob) {
-        btn.disabled = false;
-        if (!blob) { toast('이미지를 만들지 못했어요. 다시 눌러 주세요.'); return; }
-        var name = '타로-' + MENUS[menu].title + '.png';
-        var file = (typeof File === 'function') ? new File([blob], name, { type: 'image/png' }) : null;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: MENUS[menu].title, text: shareText() }).then(
-            function () { toast(''); },
-            function (e) { if (e && e.name === 'AbortError') toast(''); else download(blob, name); });
-        } else download(blob, name);
-      }, function () { btn.disabled = false; toast('이미지를 만들지 못했어요. 다시 눌러 주세요.'); });
+      window.SAJU_SAVE_IMAGE(makeImage(), '타로-' + MENUS[menu].title + '.png', MENUS[menu].title, shareText(), toast)
+        .then(function () { btn.disabled = false; });
     });
     var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (!C.kakaoJsKey && !IS_PHONE) $('tarotShareLabel').textContent = '공유 메시지 복사';

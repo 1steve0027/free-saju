@@ -1010,7 +1010,7 @@
   function svgImg(svg) {
     return new Promise(function (ok) {
       var im = new Image();
-      im.onload = function () { ok(im); }; im.onerror = function () { ok(null); };
+      var done=false; function fin(v){ if(!done){done=true;ok(v);} } im.onload=function(){fin(im);}; im.onerror=function(){fin(null);}; setTimeout(function(){fin(null);},2000);
       im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
     });
   }
@@ -1020,7 +1020,7 @@
     var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var x = cv.getContext('2d');
     var SANS = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif', SERIF = '"Gowun Batang", serif';
-    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    return window.SAJU_FONTS_READY().then(function () {
       return svgImg(window.ANIMAL_SVG ? window.ANIMAL_SVG(P.year.branch) : '<svg viewBox="0 0 100 100"></svg>');
     }).then(function (aniImg) {
       var g = x.createRadialGradient(W / 2, 260, 60, W / 2, 520, 1000);
@@ -1072,31 +1072,16 @@
       x.fillStyle = '#a49bd6'; x.font = '400 26px ' + SANS;
       var site = location.host ? (location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '')) : '';
       x.fillText(site ? '무료 사주 보기 · ' + site : '무료로 내 사주도 봐 보세요', W / 2, 1272);
-      return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+      return window.SAJU_CANVAS_BLOB(cv);
     });
   }
   if ($('saveBtn')) $('saveBtn').addEventListener('click', function () {
     if (!last) return;
     var btn = $('saveBtn'); btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
-    makeCard().then(function (blob) {
-      btn.disabled = false;
-      if (!blob) { $('toast').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; return; }
-      var name = '사주-' + (last.o.name || '결과') + '.png';
-      var file = (typeof File === 'function') ? new File([blob], name, { type: 'image/png' }) : null;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: C.siteName, text: '내 사주 결과 이미지예요. ' + MAIN_URL }).then(function () { $('toast').textContent = ''; }, function (e) {
-          if (e && e.name === 'AbortError') { $('toast').textContent = ''; return; }
-          download(blob, name);
-        });
-      } else download(blob, name);
-    }, function () { btn.disabled = false; $('toast').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; });
+    var name = '사주-' + (last.o.name || '결과') + '.png';
+    window.SAJU_SAVE_IMAGE(makeCard(), name, C.siteName, '내 사주 결과 이미지예요. ' + MAIN_URL,
+      function (m) { $('toast').textContent = m; }).then(function () { btn.disabled = false; });
   });
-  function download(blob, name) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    $('toast').textContent = '결과 이미지를 저장했어요. 사진첩이나 다운로드 폴더에서 확인해 보세요.';
-  }
   // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
   if (fromQuery()) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
