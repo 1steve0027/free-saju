@@ -651,7 +651,7 @@
       return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
     });
   }
-  $('saveBtn').addEventListener('click', function () {
+  if ($('saveBtn')) $('saveBtn').addEventListener('click', function () {
     if (!last) return;
     var btn = $('saveBtn'); btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
     makeCard().then(function (blob) {
