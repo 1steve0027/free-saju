@@ -338,17 +338,6 @@
   }
   function starStr(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
 
-  function minorText(t) {
-    return t.replace(/독립·이직·새 프로젝트/g, '새 동아리·공부 프로젝트')
-      .replace(/이직·전환·기획/g, '진로·전공 선택과 발표')
-      .replace(/이직·전환/g, '진로·전공 선택').replace(/이직/g, '진로 선택')
-      .replace(/승진·합격·계약/g, '시험·진학').replace(/승진/g, '좋은 성적').replace(/합격/g, '진학')
-      .replace(/자격 준비/g, '공부 습관').replace(/자격·연구·전문 기술/g, '공부·탐구 활동')
-      .replace(/영업·유통·사람을 만나는 일/g, '발표·동아리 활동')
-      .replace(/투자·사업 제안/g, '용돈·저축 계획').replace(/사업/g, '활동')
-      .replace(/월급·계약/g, '용돈·저축').replace(/부동산/g, '저축').replace(/계약/g, '약속')
-      .replace(/윗사람/g, '선생님').replace(/직장/g, '학교');
-  }
   function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
@@ -356,16 +345,16 @@
     $('yearEyebrow').textContent = Y + ' ' + gzKo(yp) + '년(' + gz(yp) + ') 신년운';
     $('yearBadge').innerHTML = S.STEMS_HJ[yp.stem] + '<br>' + S.BRANCHES_HJ[yp.branch];
     $('yearAnimal').innerHTML = ani(yp.branch);
-    var YD = (T.yearDetail && T.yearDetail[g]) || {};
+    var minor = birthYear && (Y - birthYear) < 19;
+    var YD = ((minor ? T.yearDetailMinor : T.yearDetail) || {})[g] || {};
     $('yearTitle').textContent = (YD.title || G.title) + '예요';
     var extra = '';
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    var minor = birthYear && (Y - birthYear) < 19;
-    var yearBody = (G.year || G.text).replace('올해는', Y + '년은') + extra + (G.advice ? ' ' + G.advice : '');
-    $('yearText').textContent = minor ? minorText(yearBody) : yearBody;
-    $('yearTopics').innerHTML = [['💰 재물', YD.money], ['💗 연애', YD.love], [minor ? '📚 학업' : '💼 직업', minor && YD.work ? minorText(YD.work) : YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
+    var yearBody = ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은') + extra;
+    $('yearText').textContent = yearBody;
+    $('yearTopics').innerHTML = [['💰 재물', YD.money], ['💗 연애', YD.love], [minor ? '📚 학업' : '💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
@@ -856,7 +845,7 @@
       : score >= 74 ? '좋은 궁합이에요 💓' : score >= 65 ? '노력하면 더 좋아지는 궁합이에요'
       : score >= 55 ? '서로 배려가 필요한 궁합이에요' : '많이 다른 두 사람, 이해가 열쇠예요';
     var strengths = [], cautions = [];
-    if (yearRel.s >= 12) strengths.push('띠 궁합이 ' + yearRel.t + '이라 기본 호흡이 좋아요.');
+    if (yearRel.s >= 12) strengths.push('띠 궁합은 ' + yearRel.t + ' 관계라 기본 호흡이 좋아요.');
     if (stemRel.t === '상생') strengths.push('일간이 상생이라 함께 있을수록 서로 기운이 살아나요.');
     if (fill1 || fill2) strengths.push('부족한 오행을 상대가 채워 주는 보완형 인연이에요.');
     if (!strengths.length) strengths.push('큰 충돌이 없어 차분히 맞춰 갈 수 있어요.');
@@ -889,7 +878,7 @@
             : '연애에서 결혼까지 단계가 자연스럽게 이어지는 편이에요.')
         : '같은 성별끼리라 공감대가 넓고 친구 같은 편안함이 강점이에요. 역할 분담을 정해 두면 더 오래가요.') + '</p>';
       genderHtml += '<h3>연애 스타일</h3><p>' + josa(n1, '은', '는') + ' ' + EL_LOVE[e1] + '. ' + josa(n2, '은', '는') + ' ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
-      genderHtml += '<h3>결혼·동거하면</h3><p>배우자궁이 ' + dayRel.t + '이라 생활 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
+      genderHtml += '<h3>결혼·동거하면</h3><p>배우자궁은 ' + dayRel.t + ' 관계라 생활 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
         josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
       genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
         ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
@@ -906,10 +895,10 @@
       '<div class="match-detail">' +
       '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' 일간 ' + S.ELEMENTS[e1] + ' — ' + EL_TRAIT[e1] + '이에요. ' +
       josa(n2, '은', '는') + ' 일간 ' + S.ELEMENTS[e2] + ' — ' + EL_TRAIT[e2] + '이에요.</p>' +
-      '<h3>띠 궁합 · ' + yearRel.t + '</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
+      '<h3>띠 궁합 · ' + yearRel.t + ' 관계</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
       '<h3>일간 궁합 · ' + stemRel.t + '</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
-      '<h3>배우자궁(일지) · ' + dayRel.t + '</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
-      (hourRel ? '<h3>시주 궁합 · ' + hourRel.t + '</h3><p>태어난 시간까지 넣어서 본 속마음·생활 리듬 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 시주 궁합까지 더 자세히 나와요.</p>') +
+      '<h3>배우자궁(일지) · ' + dayRel.t + ' 관계</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
+      (hourRel ? '<h3>시주 궁합 · ' + hourRel.t + ' 관계</h3><p>태어난 시간까지 넣어서 본 속마음·생활 리듬 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 시주 궁합까지 더 자세히 나와요.</p>') +
       '<h3>오행 보완</h3><p>' + n1 + '에게 부족한 기운은 ' + S.ELEMENTS[weak1] + (fill1 ? '인데, 상대가 그 기운을 갖고 있어 채워 줘요.' : '이에요.') +
       ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '이에요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +

@@ -26,8 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zk">
-<link rel="stylesheet" href="css/style.css?v=20261224zk">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zl">
+<link rel="stylesheet" href="css/style.css?v=20261224zl">
 </head>
 <body>
 <header class="top">
@@ -58,7 +58,6 @@
       <div class="preview-card" aria-label="결과 미리보기 예시">
         <div class="pv-head"><span>결과 미리보기</span><b>가입 없이 바로 확인</b></div>
         <div class="pv-pillars"><span>辛<small>시주</small></span><span class="pv-me">庚<small>일주(나)</small></span><span>辛<small>월주</small></span><span>庚<small>연주</small></span></div>
-        <p>“바위의 사주 · 말띠”처럼 내 기운, 오행 분포, 오늘 운세, 2027년 신년운, 대운까지 한 번에 나와요.</p>
       </div>
     </div>
 
@@ -73,17 +72,12 @@
           <label><input type="radio" name="cal" id="calL" value="lunar"><span>음력</span></label>
         </div>
         <input type="text" id="birth8" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예) 19900515" aria-label="생년월일 숫자 8자리" style="margin-bottom:8px">
-        <div class="row">
+        <div class="row" hidden>
           <select id="year" aria-label="태어난 해"></select>
           <select id="month" aria-label="태어난 달"></select>
           <select id="day" aria-label="태어난 날"></select>
         </div>
         <label class="check" id="leapWrap" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
-      </div>
-
-      <div class="field">
-        <label for="name">이름 (선택)</label>
-        <input type="text" id="name" maxlength="20" placeholder="예) 홍길동" autocomplete="off">
       </div>
 
       <div class="field">
@@ -105,7 +99,11 @@
       </div>
 
       <details class="adv">
-        <summary>더 정확하게 보기 (태어난 곳 · 자시 방식)</summary>
+        <summary>더 정확하게 보기 (이름 · 태어난 곳 · 자시 방식)</summary>
+      <div class="field">
+        <label for="name">이름 (선택)</label>
+        <input type="text" id="name" maxlength="20" placeholder="예) 홍길동" autocomplete="off">
+      </div>
       <div class="field" style="margin-top:10px">
         <span class="lab" id="placeLab">태어난 곳</span>
         <div class="row">
@@ -307,12 +305,12 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zk"></script>
-<script src="js/saju.js?v=20261224zk"></script>
-<script src="js/content.js?v=20261224zk"></script>
-<script src="js/animals.js?v=20261224zk"></script>
-<script src="js/items.js?v=20261224zk"></script>
-<script src="js/config.js?v=20261224zk"></script>
-<script src="js/app.js?v=20261224zk"></script>
+<script src="js/data.js?v=20261224zl"></script>
+<script src="js/saju.js?v=20261224zl"></script>
+<script src="js/content.js?v=20261224zl"></script>
+<script src="js/animals.js?v=20261224zl"></script>
+<script src="js/items.js?v=20261224zl"></script>
+<script src="js/config.js?v=20261224zl"></script>
+<script src="js/app.js?v=20261224zl"></script>
 </body>
 </html>
