@@ -97,6 +97,18 @@
     // 요약
     $('meCircle').className = 'me e' + stemEl(ds);
     $('meCircle').textContent = S.STEMS_HJ[ds];
+    var orb = $('meOrbit');
+    Array.prototype.slice.call(orb.querySelectorAll('.planet')).forEach(function (n) { n.remove(); });
+    var PC = ['#33b877', '#ff5d47', '#f0b443', '#c3cbd6', '#4a7df0'];
+    counts.forEach(function (c, i) {
+      var a = (-90 + 72 * i) * Math.PI / 180, rad = i % 2 ? 108 : 122, sz = c ? 40 + Math.min(c, 4) * 6 : 36;
+      var d = document.createElement('div');
+      d.className = 'planet' + (c ? '' : ' zero') + (i === 2 || i === 3 ? ' dark' : '');
+      d.style.cssText = '--pc:' + PC[i] + ';width:' + sz + 'px;height:' + sz + 'px;left:' + (135 + rad * Math.cos(a) - sz / 2).toFixed(1) + 'px;top:' + (135 + rad * Math.sin(a) - sz / 2).toFixed(1) + 'px';
+      d.innerHTML = '<span>' + EL_NAME[i] + '<b>' + c + '</b></span>';
+      orb.appendChild(d);
+    });
+    orb.setAttribute('aria-label', '나의 일간 ' + S.STEMS_HJ[ds] + ', 오행 ' + counts.map(function (c, i) { return EL_NAME[i] + ' ' + c + '개'; }).join(', '));
     $('sumEyebrow').textContent = (o.name ? o.name + '님' : '나') + '의 타고난 기운';
     $('sumTitle').innerHTML = (o.name ? esc(o.name) + '님은 ' : '나는 ') + '<em>' + dsInfo.nature + '</em>의 사주';
     $('sumMeta').textContent = gzKo(P.day) + '(' + gz(P.day) + ')일주 · ' + r.animal + '띠 · ' + dsInfo.key;
@@ -516,7 +528,7 @@
   }
 
   /* ---------- 결과 이미지 저장 ---------- */
-  var EL_HEX = ['#2f8a58', '#d8462b', '#c9952c', '#9aa1a8', '#1f3f73'];
+  var EL_HEX = ['#2fae6f', '#f0553f', '#e0a63a', '#a9b2bf', '#3f6fe0'];
   function svgImg(svg) {
     return new Promise(function (ok) {
       var im = new Image();
@@ -534,29 +546,31 @@
       return svgImg(window.ANIMAL_SVG ? window.ANIMAL_SVG(P.year.branch) : '<svg viewBox="0 0 100 100"></svg>');
     }).then(function (aniImg) {
       var g = x.createRadialGradient(W / 2, 260, 60, W / 2, 520, 1000);
-      g.addColorStop(0, '#13594d'); g.addColorStop(.55, '#0b2e28'); g.addColorStop(1, '#06110f');
+      g.addColorStop(0, '#2e2070'); g.addColorStop(.55, '#140d3a'); g.addColorStop(1, '#07051a');
       x.fillStyle = g; x.fillRect(0, 0, W, H);
-      x.strokeStyle = 'rgba(232,196,120,.6)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
-      x.strokeStyle = 'rgba(232,196,120,.25)'; x.lineWidth = 1.5; x.strokeRect(50, 50, W - 100, H - 100);
-      x.textAlign = 'center'; x.fillStyle = '#e8c478'; x.font = '700 34px ' + SERIF;
+      for (var si = 0; si < 140; si++) { x.globalAlpha = .2 + ((si * 37) % 10) / 14; x.fillStyle = '#fff'; x.beginPath(); x.arc((si * 197.3) % W, (si * 113.7) % H, .6 + (si % 4) * .5, 0, Math.PI * 2); x.fill(); }
+      x.globalAlpha = 1;
+      x.strokeStyle = 'rgba(196,182,255,.55)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
+      x.strokeStyle = 'rgba(196,182,255,.22)'; x.lineWidth = 1.5; x.strokeRect(50, 50, W - 100, H - 100);
+      x.textAlign = 'center'; x.fillStyle = '#c4b6ff'; x.font = '700 34px ' + SERIF;
       x.fillText('— ' + C.siteName + ' —', W / 2, 130);
       if (aniImg) {
         x.save(); x.beginPath(); x.arc(W / 2, 290, 112, 0, Math.PI * 2); x.fillStyle = '#fbf3dd'; x.fill();
-        x.lineWidth = 8; x.strokeStyle = '#e8c478'; x.stroke(); x.clip(); x.drawImage(aniImg, W / 2 - 100, 190, 200, 200); x.restore();
+        x.lineWidth = 8; x.strokeStyle = '#b9a6ff'; x.shadowColor = 'rgba(185,166,255,.8)'; x.shadowBlur = 30; x.stroke(); x.clip(); x.drawImage(aniImg, W / 2 - 100, 190, 200, 200); x.restore();
       }
       var who = o.name ? o.name + '님' : '나';
-      x.fillStyle = '#fff3cf'; x.font = '700 64px ' + SANS;
+      x.fillStyle = '#ffffff'; x.font = '700 64px ' + SANS;
       x.fillText(who + '의 사주팔자', W / 2, 500);
-      x.fillStyle = '#cfe3dc'; x.font = '400 34px ' + SANS;
+      x.fillStyle = '#c9c1ef'; x.font = '400 34px ' + SANS;
       x.fillText(T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠', W / 2, 560);
       var cols = [['시주', P.hour], ['일주', P.day], ['월주', P.month], ['연주', P.year]];
       var bw = 200, gap = 26, sx = (W - (bw * 4 + gap * 3)) / 2, top = 620;
       cols.forEach(function (c, i) {
         var bx = sx + i * (bw + gap);
-        x.fillStyle = '#cfe3dc'; x.font = '400 28px ' + SANS; x.fillText(c[0], bx + bw / 2, top);
+        x.fillStyle = '#c9c1ef'; x.font = '400 28px ' + SANS; x.fillText(c[0], bx + bw / 2, top);
         if (!c[1]) {
           x.fillStyle = 'rgba(255,255,255,.08)'; rrect(x, bx, top + 22, bw, 340, 24); x.fill();
-          x.fillStyle = '#9fb7af'; x.font = '400 30px ' + SANS; x.fillText('모름', bx + bw / 2, top + 205); return;
+          x.fillStyle = '#a49bd6'; x.font = '400 30px ' + SANS; x.fillText('모름', bx + bw / 2, top + 205); return;
         }
         [[S.STEMS_HJ[c[1].stem], stemEl(c[1].stem)], [S.BRANCHES_HJ[c[1].branch], S.BRANCH_ELEMENT[c[1].branch]]].forEach(function (t, k) {
           var by = top + 22 + k * 176;
@@ -575,9 +589,9 @@
         x.textAlign = 'center'; x.fillStyle = n === max ? '#f7d27a' : n === min ? '#ff9b85' : '#fff'; x.font = '700 40px ' + SANS;
         x.fillText(n + '개', bx + bwid / 2, by0 + 100);
       });
-      x.fillStyle = '#e8c478'; x.font = '700 30px ' + SANS;
+      x.fillStyle = '#ffcf7d'; x.font = '700 30px ' + SANS;
       x.fillText(lastToday ? '오늘 · ' + lastToday.title + '  ' + starStr(lastToday.sc) : '', W / 2, 1222);
-      x.fillStyle = '#9fb7af'; x.font = '400 26px ' + SANS;
+      x.fillStyle = '#a49bd6'; x.font = '400 26px ' + SANS;
       var site = location.host ? (location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '')) : '';
       x.fillText(site ? '무료 사주 보기 · ' + site : '무료로 내 사주도 봐 보세요', W / 2, 1272);
       return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
