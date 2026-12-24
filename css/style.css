@@ -432,3 +432,10 @@ input[type=number]:disabled{opacity:.45}
 @media(max-width:600px){.match-inputs{grid-template-columns:1fr}}
 .match-score{font-size:44px;font-weight:900;text-align:center;margin:16px 0 4px}
 .match-lines{text-align:center;line-height:1.7}
+
+.match-subs{display:grid;gap:10px;margin:18px 0}
+.sub-row{display:grid;grid-template-columns:110px 1fr 48px;align-items:center;gap:10px}
+.sub-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.sub-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f7dff,#ff7ab8)}
+.match-detail h3{margin:20px 0 6px;font-size:17px}
+.match-detail p{line-height:1.75;opacity:.92}

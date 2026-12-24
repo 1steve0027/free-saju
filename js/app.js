@@ -400,7 +400,6 @@
     if (cta && items.length) {
       $('shopCtaText').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운, 행운템 4가지로 채워 보세요';
       cta.hidden = false;
-      $('stickyShopLink').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운 행운템 보기 →';
     }
     $('products').hidden = !items.length;
     loadBanners();
@@ -630,17 +629,12 @@
     $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(url);
   }
   // 결과가 보이는 동안 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
-  var fabOn = false, stickyOff = false;
-  $('stickyShopX').addEventListener('click', function () { stickyOff = true; $('stickyShop').hidden = true; });
+  var fabOn = false;
   function syncFab() {
-    if ($('result').hidden) { $('fabShare').hidden = true; $('stickyShop').hidden = true; return; }
+    if ($('result').hidden) { $('fabShare').hidden = true; return; }
     var r = $('result').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
     var show = r.top < vh * 0.2 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
-    // 행운템 칸이 화면에 없을 때만 아래쪽 고정 배너로 다시 보여 줘요
-    var shop = $('shop').getBoundingClientRect();
-    var shopVisible = shop.top < vh && shop.bottom > 0;
-    $('stickyShop').hidden = stickyOff || !show || shopVisible;
   }
   window.addEventListener('scroll', syncFab, { passive: true });
   window.addEventListener('resize', syncFab);
@@ -695,12 +689,42 @@
   }
 
 
-  /* ---------- 두 사람 궁합 ---------- */
+  /* ---------- 두 사람 궁합 (상세) ---------- */
   function parseBirth8(v) {
     v = (v || '').replace(/\D/g, '');
     if (v.length !== 8) return null;
     return { year: +v.slice(0, 4), month: +v.slice(4, 6), day: +v.slice(6, 8) };
   }
+  var EL_TRAIT = [
+    '성장·추진력이 강하고 새로운 일을 여는 기운',
+    '표현·열정이 강하고 분위기를 밝히는 기운',
+    '안정·신뢰가 강하고 중심을 잡는 기운',
+    '결단·원칙이 강하고 마무리를 짓는 기운',
+    '지혜·유연함이 강하고 흐름을 읽는 기운'
+  ];
+  var EL_LOVE = [
+    '함께 목표를 세우고 성장할 때 사랑이 깊어져요',
+    '표현과 칭찬이 많을수록 애정이 뜨거워져요',
+    '일상의 안정과 약속을 지킬 때 신뢰가 쌓여요',
+    '솔직한 대화와 분명한 태도가 마음을 열어요',
+    '깊은 대화와 서로의 공간 존중이 오래가게 해요'
+  ];
+  function branchRel(a, b) {
+    if (a === b) return { t: '같은 지지', s: 6, d: '생활 리듬과 취향이 비슷해 편안해요' };
+    if (SAMHAP.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }))
+      return { t: '삼합', s: 14, d: '함께하면 일이 술술 풀리는 최고의 조합 중 하나예요' };
+    if (YUKHAP[a] === b) return { t: '육합', s: 12, d: '서로 끌리고 감싸 주는 인연의 합이에요' };
+    if ((a + 6) % 12 === b) return { t: '충', s: -12, d: '성향이 정반대라 부딪히기 쉽지만, 그만큼 자극과 성장이 커요' };
+    return { t: '무난', s: 2, d: '큰 충돌 없이 맞춰 갈 수 있는 조합이에요' };
+  }
+  function elRel(e1, e2) {
+    if (e1 === e2) return { t: '같은 오행', s: 5, d: '성향이 닮아 말이 잘 통하지만, 고집이 부딪힐 수 있어요' };
+    if ((e1 + 1) % 5 === e2) return { t: '상생', s: 11, d: '첫 번째 사람이 두 번째 사람을 키워 주는 흐름이에요' };
+    if ((e2 + 1) % 5 === e1) return { t: '상생', s: 11, d: '두 번째 사람이 첫 번째 사람을 키워 주는 흐름이에요' };
+    if ((e1 + 2) % 5 === e2) return { t: '상극', s: -6, d: '첫 번째 사람이 주도권을 잡기 쉬워 상대 배려가 필요해요' };
+    return { t: '상극', s: -6, d: '두 번째 사람이 주도권을 잡기 쉬워 상대 배려가 필요해요' };
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
     if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
@@ -710,33 +734,62 @@
       r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null });
     } catch (e) { $('matchErr').textContent = e.message; return; }
     $('matchErr').textContent = '';
-    var score = 70, lines = [];
-    var br1 = r1.pillars.year.branch, br2 = r2.pillars.year.branch;
-    var sameGrp = SAMHAP.some(function (g) { return g.indexOf(br1) >= 0 && g.indexOf(br2) >= 0; });
-    if (br1 === br2) { score += 6; lines.push('같은 ' + r1.animal + '띠라 서로를 잘 이해해요.'); }
-    else if (sameGrp) { score += 14; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 삼합이라 호흡이 잘 맞아요.'); }
-    else if (YUKHAP[br1] === br2) { score += 12; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 육합이라 서로 끌려요.'); }
-    else if ((br1 + 6) % 12 === br2) { score -= 12; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 부딪히기 쉬워 배려가 필요해요.'); }
-    else lines.push(r1.animal + '띠와 ' + r2.animal + '띠, 무난하게 어울리는 조합이에요.');
+    var n1 = esc($('mName1').value.trim() || '첫 번째 사람');
+    var n2 = esc($('mName2').value.trim() || '두 번째 사람');
     var e1 = Math.floor(r1.pillars.day.stem / 2), e2 = Math.floor(r2.pillars.day.stem / 2);
-    if (e1 === e2) { score += 5; lines.push('일간 오행이 둘 다 ' + S.ELEMENTS[e1] + '이라 성향이 비슷해요.'); }
-    else if ((e1 + 1) % 5 === e2 || (e2 + 1) % 5 === e1) { score += 11; lines.push('일간 ' + S.ELEMENTS[e1] + '와 ' + S.ELEMENTS[e2] + '가 상생이라 서로 키워 줘요.'); }
-    else if ((e1 + 2) % 5 === e2 || (e2 + 2) % 5 === e1) { score -= 7; lines.push('일간 ' + S.ELEMENTS[e1] + '와 ' + S.ELEMENTS[e2] + '가 상극이라 의견 차이를 조율하면 좋아요.'); }
+    var yearRel = branchRel(r1.pillars.year.branch, r2.pillars.year.branch);
+    var dayRel = branchRel(r1.pillars.day.branch, r2.pillars.day.branch);
+    var stemRel = elRel(e1, e2);
     var weak1 = r1.counts.indexOf(Math.min.apply(null, r1.counts));
-    if (r2.counts[weak1] >= 2) { score += 6; lines.push('상대가 내 부족한 ' + S.ELEMENTS[weak1] + ' 기운을 채워 줘요.'); }
-    score = Math.max(45, Math.min(98, score));
-    var n1 = $('mName1').value.trim() || '첫 번째 사람', n2 = $('mName2').value.trim() || '두 번째 사람';
-    var verdict = score >= 90 ? '천생연분급 궁합이에요 💕' : score >= 80 ? '아주 잘 맞는 궁합이에요 💗' : score >= 70 ? '좋은 궁합이에요 💓' : score >= 60 ? '노력하면 더 좋아지는 궁합이에요' : '서로 배려가 많이 필요한 궁합이에요';
+    var weak2 = r2.counts.indexOf(Math.min.apply(null, r2.counts));
+    var fill1 = r2.counts[weak1] >= 2, fill2 = r1.counts[weak2] >= 2;
+    var score = 68 + yearRel.s + Math.round(dayRel.s * 0.7) + stemRel.s + (fill1 ? 4 : 0) + (fill2 ? 4 : 0);
+    score = Math.max(42, Math.min(98, score));
+    function sub(base, adj) { return Math.max(40, Math.min(99, Math.round(base + adj))); }
+    var subs = [
+      ['💗 애정·끌림', sub(score, stemRel.s * 0.6 + (dayRel.t === '육합' ? 6 : 0))],
+      ['💬 소통·이해', sub(score, (e1 === e2 ? 7 : 0) + (yearRel.t === '충' ? -8 : 3))],
+      ['🏠 결혼·생활', sub(score, dayRel.s * 0.7 + (fill1 && fill2 ? 5 : 0))],
+      ['💰 재물·현실', sub(score, ((r1.counts[3] + r2.counts[3]) >= 3 ? 5 : -2) + (yearRel.t === '삼합' ? 5 : 0))]
+    ];
+    var verdict = score >= 90 ? '천생연분급 궁합이에요 💕' : score >= 82 ? '아주 잘 맞는 궁합이에요 💗'
+      : score >= 74 ? '좋은 궁합이에요 💓' : score >= 65 ? '노력하면 더 좋아지는 궁합이에요'
+      : score >= 55 ? '서로 배려가 필요한 궁합이에요' : '많이 다른 두 사람, 이해가 열쇠예요';
+    var strengths = [], cautions = [];
+    if (yearRel.s >= 12) strengths.push('띠 궁합이 ' + yearRel.t + '이라 기본 호흡이 좋아요.');
+    if (stemRel.t === '상생') strengths.push('일간이 상생이라 함께 있을수록 서로 기운이 살아나요.');
+    if (fill1 || fill2) strengths.push('부족한 오행을 상대가 채워 주는 보완형 인연이에요.');
+    if (!strengths.length) strengths.push('큰 충돌이 없어 차분히 맞춰 갈 수 있어요.');
+    if (yearRel.t === '충' || dayRel.t === '충') cautions.push('충이 있어 의견이 정반대로 갈릴 때가 있어요. 그날은 결론을 미루세요.');
+    if (stemRel.t === '상극') cautions.push('일간 상극이라 한쪽이 주도하기 쉬워요. 결정은 번갈아 하세요.');
+    if (e1 === e2) cautions.push('성향이 닮아 고집 대결이 될 수 있어요. 먼저 양보하는 쪽이 이겨요.');
+    if (!cautions.length) cautions.push('특별한 충돌은 없어요. 익숙함에 표현을 줄이지 않는 게 중요해요.');
+    var bars = subs.map(function (s) {
+      return '<div class="sub-row"><span>' + s[0] + '</span><div class="sub-bar"><i style="width:' + s[1] + '%"></i></div><b>' + s[1] + '점</b></div>';
+    }).join('');
     var box = $('matchResult');
     box.hidden = false;
-    box.innerHTML = '<div class="match-score">' + score + '점</div><p class="match-lines"><b>' +
-      n1.replace(/</g, '&lt;') + ' (' + r1.animal + '띠) × ' + n2.replace(/</g, '&lt;') + ' (' + r2.animal + '띠)</b><br>' +
-      verdict + '<br>' + lines.join('<br>') + '</p>' +
+    box.innerHTML =
+      '<div class="match-score">' + score + '점</div>' +
+      '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
+      '<div class="match-subs">' + bars + '</div>' +
+      '<div class="match-detail">' +
+      '<h3>두 사람의 기운</h3><p>' + n1 + '은(는) 일간 ' + S.ELEMENTS[e1] + ' — ' + EL_TRAIT[e1] + '이에요. ' +
+      n2 + '은(는) 일간 ' + S.ELEMENTS[e2] + ' — ' + EL_TRAIT[e2] + '이에요.</p>' +
+      '<h3>띠 궁합 · ' + yearRel.t + '</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
+      '<h3>일간 궁합 · ' + stemRel.t + '</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
+      '<h3>배우자궁(일지) · ' + dayRel.t + '</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
+      '<h3>오행 보완</h3><p>' + n1 + '에게 부족한 기운은 ' + S.ELEMENTS[weak1] + (fill1 ? '인데, 상대가 그 기운을 갖고 있어 채워 줘요.' : '이에요.') +
+      ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '이에요.') + '</p>' +
+      '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
+      '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
+      '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
+      '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
     $('matchShareBtn').addEventListener('click', function () {
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n너도 궁합 봐봐 👉 ' + MAIN_URL);
     });
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   /* ---------- 결과 이미지 저장 ---------- */
