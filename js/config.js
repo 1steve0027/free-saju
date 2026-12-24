@@ -39,34 +39,34 @@ window.SITE_CONFIG = {
     // 상품마다 다른 쿠팡 파트너스 링크를 만들면 url에 넣으세요. art는 그림 이름, image에 사진 주소를 넣으면 그림 대신 사진이 나와요.
     products: {
       wood: [
-        { title: '공기정화 식물 화분', art: 'plant', keyword: '공기정화 식물 화분', desc: '책상 위 초록 기운', url: '', image: '' },
-        { title: '그린 컬러 텀블러', art: 'tumblerG', keyword: '그린 컬러 텀블러', desc: '매일 쓰는 초록 소품', url: '', image: '' },
-        { title: '편백 디퓨저', art: 'diffuser', keyword: '편백 디퓨저', desc: '숲 향으로 채우는 나무 기운', url: '', image: '' },
-        { title: '산책용 운동화', art: 'shoe', keyword: '산책용 운동화', desc: '아침 걷기 습관 만들기', url: '', image: '' }
+        { title: '공기정화 식물 화분', art: 'plant', keyword: '공기정화 식물 화분', desc: '책상 위 초록 기운', url: 'https://link.coupang.com/a/jJwCUeHPCC', image: '' },
+        { title: '그린 컬러 텀블러', art: 'tumblerG', keyword: '그린 컬러 텀블러', desc: '매일 쓰는 초록 소품', url: 'https://link.coupang.com/a/jJwDFX01MO', image: '' },
+        { title: '편백 디퓨저', art: 'diffuser', keyword: '편백 디퓨저', desc: '숲 향으로 채우는 나무 기운', url: 'https://link.coupang.com/a/jJwEpMlWs8', image: '' },
+        { title: '산책용 운동화', art: 'shoe', keyword: '산책용 운동화', desc: '아침 걷기 습관 만들기', url: 'https://link.coupang.com/a/jJwE7Iz94e', image: '' }
       ],
       fire: [
-        { title: '무드등 · 캔들 워머', art: 'lamp', keyword: '무드등', desc: '따뜻한 빛으로 채우는 불 기운', url: '', image: '' },
-        { title: '레드 포인트 지갑', art: 'wallet', keyword: '레드 포인트 지갑', desc: '붉은색 행운 아이템', url: '', image: '' },
-        { title: '향초 세트', art: 'candle', keyword: '향초 세트', desc: '저녁을 밝히는 작은 불', url: '', image: '' },
-        { title: '전기 찜질팩', art: 'heatpack', keyword: '전기 찜질팩', desc: '몸을 따뜻하게', url: '', image: '' }
+        { title: '무드등 · 캔들 워머', art: 'lamp', keyword: '무드등', desc: '따뜻한 빛으로 채우는 불 기운', url: 'https://link.coupang.com/a/jJwGczCG16', image: '' },
+        { title: '레드 포인트 지갑', art: 'wallet', keyword: '레드 포인트 지갑', desc: '붉은색 행운 아이템', url: 'https://link.coupang.com/a/jJwGSDUGtg', image: '' },
+        { title: '향초 세트', art: 'candle', keyword: '향초 세트', desc: '저녁을 밝히는 작은 불', url: 'https://link.coupang.com/a/jJwHt6qHwO', image: '' },
+        { title: '전기 찜질팩', art: 'heatpack', keyword: '전기 찜질팩', desc: '몸을 따뜻하게', url: 'https://link.coupang.com/a/jJwH2ePTlQ', image: '' }
       ],
       earth: [
-        { title: '도자기 머그컵', art: 'mug', keyword: '도자기 머그컵', desc: '흙으로 빚은 생활 소품', url: '', image: '' },
-        { title: '잡곡 선물 세트', art: 'grain', keyword: '잡곡 선물 세트', desc: '든든한 흙 기운 식탁', url: '', image: '' },
-        { title: '수납 정리함', art: 'box', keyword: '수납 정리함', desc: '집을 정돈하는 습관', url: '', image: '' },
-        { title: '베이지 쿠션', art: 'cushion', keyword: '베이지 쿠션', desc: '편안한 노란빛 공간', url: '', image: '' }
+        { title: '도자기 머그컵', art: 'mug', keyword: '도자기 머그컵', desc: '흙으로 빚은 생활 소품', url: 'https://link.coupang.com/a/jJwICbH2aG', image: '' },
+        { title: '잡곡 선물 세트', art: 'grain', keyword: '잡곡 선물 세트', desc: '든든한 흙 기운 식탁', url: 'https://link.coupang.com/a/jJwJqQCH5U', image: '' },
+        { title: '수납 정리함', art: 'box', keyword: '수납 정리함', desc: '집을 정돈하는 습관', url: 'https://link.coupang.com/a/jJwJ5BAta0', image: '' },
+        { title: '베이지 쿠션', art: 'cushion', keyword: '베이지 쿠션', desc: '편안한 노란빛 공간', url: 'https://link.coupang.com/a/jJwKE1Elno', image: '' }
       ],
       metal: [
-        { title: '실버 액세서리', art: 'ring', keyword: '실버 액세서리', desc: '흰빛·은빛으로 채우는 쇠 기운', url: '', image: '' },
-        { title: '스테인리스 텀블러', art: 'tumblerS', keyword: '스테인리스 텀블러', desc: '단단한 금속 소품', url: '', image: '' },
-        { title: '다이어리 · 플래너', art: 'diary', keyword: '다이어리', desc: '계획을 세우는 정리 습관', url: '', image: '' },
-        { title: '화이트 무드 탁상시계', art: 'clock', keyword: '화이트 무드 탁상시계', desc: '깔끔한 하루 정리', url: '', image: '' }
+        { title: '실버 액세서리', art: 'ring', keyword: '실버 액세서리', desc: '흰빛·은빛으로 채우는 쇠 기운', url: 'https://link.coupang.com/a/jJwLhO7MMS', image: '' },
+        { title: '스테인리스 텀블러', art: 'tumblerS', keyword: '스테인리스 텀블러', desc: '단단한 금속 소품', url: 'https://link.coupang.com/a/jJwLTWNDHM', image: '' },
+        { title: '다이어리 · 플래너', art: 'diary', keyword: '다이어리', desc: '계획을 세우는 정리 습관', url: 'https://link.coupang.com/a/jJwMqwbOw0', image: '' },
+        { title: '화이트 무드 탁상시계', art: 'clock', keyword: '화이트 무드 탁상시계', desc: '깔끔한 하루 정리', url: 'https://link.coupang.com/a/jJwM0PCdYO', image: '' }
       ],
       water: [
-        { title: '가습기', art: 'humid', keyword: '가습기', desc: '촉촉하게 채우는 물 기운', url: '', image: '' },
-        { title: '미니 어항 · 수경 재배', art: 'bowl', keyword: '미니 어항', desc: '물이 흐르는 작은 정원', url: '', image: '' },
-        { title: '입욕제 세트', art: 'bath', keyword: '입욕제 세트', desc: '반신욕으로 쉬어 가기', url: '', image: '' },
-        { title: '수면 안대 · 베개', art: 'mask', keyword: '수면 안대', desc: '깊은 잠으로 충전', url: '', image: '' }
+        { title: '가습기', art: 'humid', keyword: '가습기', desc: '촉촉하게 채우는 물 기운', url: 'https://link.coupang.com/a/jJwNzVlzZk', image: '' },
+        { title: '미니 어항 · 수경 재배', art: 'bowl', keyword: '미니 어항', desc: '물이 흐르는 작은 정원', url: 'https://link.coupang.com/a/jJwObn9caW', image: '' },
+        { title: '입욕제 세트', art: 'bath', keyword: '입욕제 세트', desc: '반신욕으로 쉬어 가기', url: 'https://link.coupang.com/a/jJwOKGIiwC', image: '' },
+        { title: '수면 안대 · 베개', art: 'mask', keyword: '수면 안대', desc: '깊은 잠으로 충전', url: 'https://link.coupang.com/a/jJwPi4Vblk', image: '' }
       ]
     }
   }
