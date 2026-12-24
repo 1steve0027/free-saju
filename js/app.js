@@ -403,6 +403,7 @@
     if (cta && items.length) {
       $('shopCtaText').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운, 행운템 4가지로 채워 보세요';
       cta.hidden = false;
+      $('stickyShopLink').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운 행운템 보기 →';
     }
     $('products').hidden = !items.length;
   }
@@ -611,12 +612,17 @@
     $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(url);
   }
   // 결과가 보이는 동안 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
-  var fabOn = false;
+  var fabOn = false, stickyOff = false;
+  $('stickyShopX').addEventListener('click', function () { stickyOff = true; $('stickyShop').hidden = true; });
   function syncFab() {
-    if ($('result').hidden) { $('fabShare').hidden = true; return; }
+    if ($('result').hidden) { $('fabShare').hidden = true; $('stickyShop').hidden = true; return; }
     var r = $('result').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
     var show = r.top < vh * 0.2 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
+    // 행운템 칸이 화면에 없을 때만 아래쪽 고정 배너로 다시 보여 줘요
+    var shop = $('shop').getBoundingClientRect();
+    var shopVisible = shop.top < vh && shop.bottom > 0;
+    $('stickyShop').hidden = stickyOff || !show || shopVisible;
   }
   window.addEventListener('scroll', syncFab, { passive: true });
   window.addEventListener('resize', syncFab);

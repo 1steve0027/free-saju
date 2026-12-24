@@ -369,6 +369,9 @@ html{scroll-padding-top:72px}
 .again{margin-top:14px;background:none;border:0;color:#c4b6ff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 .shared-banner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;max-width:560px;margin:-20px auto 30px;padding:10px 16px;border-radius:16px;background:rgba(255,207,125,.12);border:1px solid rgba(255,207,125,.4);color:#ffe3ad;font-size:14px;position:relative;z-index:1}
 .shared-banner a{background:var(--grad);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:7px 16px;box-shadow:0 4px 14px rgba(215,125,255,.4)}
+.sticky-shop{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:4px;max-width:min(420px,calc(100vw - 150px));border-radius:999px;padding:6px 8px 6px 18px;background:linear-gradient(135deg,#f06a3a,#d63c1e);box-shadow:0 10px 30px rgba(216,70,43,.45);animation:rise .3s ease both}
+.sticky-shop a{color:#fff;text-decoration:none;font-weight:800;font-size:15px;line-height:1.3;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticky-shop button{flex:none;border:0;background:rgba(255,255,255,.25);color:#fff;width:28px;height:28px;border-radius:50%;font-size:16px;cursor:pointer}
 .fab{position:fixed;right:16px;bottom:18px;z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:0 20px 0 16px;min-height:52px;background:#fee500;color:#191919;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.2) inset;animation:rise .3s ease both}
 .fab span{font-size:18px}
 .share .toast{margin:2px 0 0}.share .again{margin-top:2px}
