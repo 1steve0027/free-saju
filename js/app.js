@@ -605,6 +605,16 @@
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
   if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '카카오톡에 붙여넣을 메시지 복사';
   $('shareBtn').addEventListener('click', doShare);
+  $('myShareBtn').addEventListener('click', function () {
+    if (!last) return;
+    var P = last.r.pillars;
+    var text = '🔮 내 사주 결과\n' + $('spTitle').textContent + '\n' +
+      [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ') + '\n' +
+      C.fortuneYear + '년 운세와 오늘의 운세까지 무료로 봤어요. 너도 봐봐!\n' + MAIN_URL;
+    copyText(text,
+      function () { $('toast').textContent = '내 사주 결과를 복사했어요. 카톡 대화방에 붙여넣어 보내 주세요.'; },
+      function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
+  });
   $('fabShare').addEventListener('click', doShare);
   function renderShare(o, r) {
     var P = r.pillars, ds = P.day.stem;
