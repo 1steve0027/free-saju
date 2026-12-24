@@ -422,3 +422,5 @@ input[type=number]:disabled{opacity:.45}
 #result{padding-bottom:130px}
 .jump{scrollbar-width:none}
 .jump::-webkit-scrollbar{display:none}
+
+.cp-home{height:100px;max-width:320px;margin:18px auto 4px}
