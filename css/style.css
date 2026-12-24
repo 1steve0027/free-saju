@@ -404,3 +404,11 @@ input[type=number]:disabled{opacity:.45}
   .modal-box h2{font-size:22px}
   .modal-badge{width:52px;height:52px}
 }
+/* 팝업 오른쪽 넘침 방지 */
+.modal{display:flex;align-items:center;justify-content:center}
+.modal-box{width:100%;max-width:400px;margin:0 auto;overflow:hidden}
+.modal-box h2,.modal-box p{overflow-wrap:break-word;word-break:keep-all}
+@media(max-width:560px){
+  .modal{align-items:flex-end;padding:0}
+  .modal-box{max-width:100%;margin:0}
+}
