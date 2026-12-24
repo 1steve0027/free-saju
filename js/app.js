@@ -563,7 +563,7 @@
     var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
     var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
-    var go = it.url ? '쿠팡에서 보기 →' : '쿠팡에서 검색 →';
+    var go = it.url ? '쿠팡에서 가격·후기 보기 →' : '쿠팡에서 검색 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
 
@@ -581,7 +581,7 @@
         ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '';
       var sub = i % forms.length === 0 ? ''
         : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
-      var go = i % forms.length === 2 ? '→' : '쿠팡에서 보기 →';
+      var go = i % forms.length === 2 ? '→' : '쿠팡에서 가격·후기 보기 →';
       box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
         + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
