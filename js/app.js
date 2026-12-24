@@ -462,7 +462,7 @@
     var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
     var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
-    var go = it.url ? '쿠팡에서 행운템 보기 →' : '쿠팡에서 검색하기 →';
+    var go = it.url ? '쿠팡에서 보기 →' : '쿠팡에서 검색 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
   function renderShop(el, weakEls) {
@@ -559,10 +559,11 @@
   /* ---------- 하위 섹션 접기/펼치기 (결과 길이 줄이기) ---------- */
   var foldState = {};
   function setupFolds() {
-    ['r-stars', 'r-months', 'r-daeun', 'r-pillars'].forEach(function (id) {
+    ['r-stars', 'r-months', 'r-daeun', 'r-match', 'r-pillars', 'r-elements'].forEach(function (id) {
       var sec = $(id); if (!sec || sec.dataset.foldReady) return;
       sec.dataset.foldReady = '1';
       var head = sec.querySelector('h2');
+      while (head && head.parentElement !== sec) head = head.parentElement; // 제목이 다른 상자 안에 있으면 그 상자 기준
       var body = document.createElement('div');
       body.className = 'fold-body'; body.id = id + '-body';
       var node = head ? head.nextSibling : sec.firstChild;
@@ -578,7 +579,7 @@
       }
       btn.addEventListener('click', function () { set(!foldState[id]); });
       sec.appendChild(btn); sec.appendChild(body);
-      set(id === 'r-stars');
+      set(false);
       sec._openFold = function () { set(true); };
     });
     document.querySelectorAll('.jump a').forEach(function (a) {
