@@ -710,15 +710,15 @@
       shareText() + '\n' + MAIN_URL;
     sendToKakao(text);
   }
-  // 등록된 카카오 도메인(https)으로 링크를 맞춰 친구 선택창을 바로 열어요. 사주·궁합·타로 공용.
+  // 인증서 발급 전까지 링크는 http로 보내요(카카오에 http·https 둘 다 등록됨). 사주·궁합·타로 공용.
   function kakaoShareFeed(title, description, url, buttonTitle) {
     if (!kakaoReady()) return false;
     try {
-      var httpsUrl = String(url).replace(/^http:\/\//, 'https://');
-      var link = { mobileWebUrl: httpsUrl, webUrl: httpsUrl };
+      var httpUrl = String(url).replace(/^https:\/\//, 'http://');
+      var link = { mobileWebUrl: httpUrl, webUrl: httpUrl };
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: description + '\n👉 ' + httpsUrl, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: description + '\n👉 ' + httpUrl, imageUrl: 'http://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
