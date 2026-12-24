@@ -449,3 +449,8 @@ input[type=number]:disabled{opacity:.45}
   .top nav a{font-size:13px;padding:6px 11px}
   .top nav{gap:6px}
 }
+@media(max-width:600px){
+  .top .wrap{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px}
+  .logo span{display:none}
+  .top nav a{font-size:14px;padding:7px 13px;line-height:1.2}
+}
