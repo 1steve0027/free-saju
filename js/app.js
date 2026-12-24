@@ -193,7 +193,10 @@
     renderMonths(ds, counts);
     // 대운
     renderDaeun(r, s, counts);
-
+    // 오늘의 운세
+    renderToday(ds, counts, weakest);
+    // 띠 궁합
+    renderMatch(P.year.branch);
   }
 
   function level(n) { return n >= 3 ? 'many' : n === 0 ? 'none' : 'mid'; }
@@ -462,5 +465,145 @@
       copyLink('이 브라우저는 공유창이 없어 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
     }
   });
+
+  /* ---------- 오늘의 운세 ---------- */
+  var DAILY = {
+    '비견': ['함께하면 힘이 되는 날', '친구나 동료와 힘을 합치면 일이 잘 풀려요. 내 고집은 조금만 내려놓아요.'],
+    '겁재': ['지갑을 지키는 날', '경쟁하는 일이 생기기 쉬워요. 돈 거래와 충동구매는 내일로 미뤄요.'],
+    '식신': ['마음이 편안한 날', '먹을 복이 있고 여유가 생겨요. 좋아하는 일을 하면 운이 더 커져요.'],
+    '상관': ['아이디어가 빛나는 날', '말과 생각이 잘 통해요. 다만 윗사람 앞에서는 한 번 더 생각하고 말해요.'],
+    '편재': ['기회가 찾아오는 날', '뜻밖의 제안이나 돈이 들어올 수 있어요. 평소보다 사람을 넓게 만나 보세요.'],
+    '정재': ['차곡차곡 쌓는 날', '계획대로 모으고 정리하기 좋아요. 정해 둔 대로 하면 손해가 없어요.'],
+    '편관': ['침착함이 필요한 날', '급한 일이나 부담이 생길 수 있어요. 서두르지 말고 하나씩 처리해요.'],
+    '정관': ['인정받는 날', '약속과 규칙을 잘 지키면 칭찬이 따라와요. 단정한 모습이 도움이 돼요.'],
+    '편인': ['배우기 좋은 날', '혼자 생각하고 공부하기 좋아요. 새로 배운 것이 오래 남아요.'],
+    '정인': ['도움이 오는 날', '좋은 소식이나 고마운 도움을 받을 수 있어요. 감사 인사를 전해 보세요.']
+  };
+  var LUCKY_NUM = [[3, 8], [2, 7], [5, 10], [4, 9], [1, 6]];
+  function todayKST() {
+    var d = new Date(Date.now() + 9 * 3600000);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() };
+  }
+  function renderToday(ds, counts, weakest) {
+    var t = todayKST();
+    var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
+    var g = S.tenGod(ds, tp.stem), D = DAILY[g] || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
+    var sc = score(ds, counts, tp.stem, tp.branch), W = T.element[weakest];
+    var n = LUCKY_NUM[weakest][(t.d % 2)];
+    $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
+    $('todayTitle').textContent = D[0];
+    $('todayText').textContent = D[1];
+    $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc);
+    $('todayLucky').innerHTML = [['행운의 색', W.color.split(',')[0]], ['행운의 숫자', n], ['좋은 방향', W.dir]]
+      .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
+    lastToday = { title: D[0], sc: sc };
+  }
+  var lastToday = null;
+
+  /* ---------- 띠 궁합 ---------- */
+  var SAMHAP = [[8, 0, 4], [2, 6, 10], [5, 9, 1], [11, 3, 7]];
+  var YUKHAP = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+  function renderMatch(b) {
+    var grp = SAMHAP.filter(function (g) { return g.indexOf(b) >= 0; })[0].filter(function (x) { return x !== b; });
+    var good = grp.concat([YUKHAP[b]]), bad = (b + 6) % 12;
+    var tile = function (i, cls, why) {
+      return '<div class="mt ' + cls + '"><div class="ani">' + ani(i) + '</div><b>' + S.ANIMALS[i] + '띠</b><small>' + why + '</small></div>';
+    };
+    $('matchTitle').textContent = S.ANIMALS[b] + '띠와 잘 맞는 띠';
+    $('matchGrid').innerHTML = tile(grp[0], 'good', '잘 통해요') + tile(grp[1], 'good', '잘 통해요') +
+      tile(YUKHAP[b], 'good', '서로 끌려요') + tile(bad, 'care', '배려가 필요해요');
+    $('matchMe').innerHTML = ani(b);
+  }
+
+  /* ---------- 결과 이미지 저장 ---------- */
+  var EL_HEX = ['#2f8a58', '#d8462b', '#c9952c', '#9aa1a8', '#1f3f73'];
+  function svgImg(svg) {
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () { ok(im); }; im.onerror = function () { ok(null); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" '));
+    });
+  }
+  function rrect(x, c, y, w, h, r) { x.beginPath(); x.moveTo(c + r, y); x.arcTo(c + w, y, c + w, y + h, r); x.arcTo(c + w, y + h, c, y + h, r); x.arcTo(c, y + h, c, y, r); x.arcTo(c, y, c + w, y, r); x.closePath(); }
+  function makeCard() {
+    var o = last.o, r = last.r, P = r.pillars, ds = P.day.stem;
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    var SANS = '"Noto Sans KR", "Apple SD Gothic Neo", sans-serif', SERIF = '"Gowun Batang", serif';
+    return (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+      return svgImg(window.ANIMAL_SVG ? window.ANIMAL_SVG(P.year.branch) : '<svg viewBox="0 0 100 100"></svg>');
+    }).then(function (aniImg) {
+      var g = x.createRadialGradient(W / 2, 260, 60, W / 2, 520, 1000);
+      g.addColorStop(0, '#13594d'); g.addColorStop(.55, '#0b2e28'); g.addColorStop(1, '#06110f');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.strokeStyle = 'rgba(232,196,120,.6)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
+      x.strokeStyle = 'rgba(232,196,120,.25)'; x.lineWidth = 1.5; x.strokeRect(50, 50, W - 100, H - 100);
+      x.textAlign = 'center'; x.fillStyle = '#e8c478'; x.font = '700 34px ' + SERIF;
+      x.fillText('— ' + C.siteName + ' —', W / 2, 130);
+      if (aniImg) {
+        x.save(); x.beginPath(); x.arc(W / 2, 290, 112, 0, Math.PI * 2); x.fillStyle = '#fbf3dd'; x.fill();
+        x.lineWidth = 8; x.strokeStyle = '#e8c478'; x.stroke(); x.clip(); x.drawImage(aniImg, W / 2 - 100, 190, 200, 200); x.restore();
+      }
+      var who = o.name ? o.name + '님' : '나';
+      x.fillStyle = '#fff3cf'; x.font = '700 64px ' + SANS;
+      x.fillText(who + '의 사주팔자', W / 2, 500);
+      x.fillStyle = '#cfe3dc'; x.font = '400 34px ' + SANS;
+      x.fillText(T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠', W / 2, 560);
+      var cols = [['시주', P.hour], ['일주', P.day], ['월주', P.month], ['연주', P.year]];
+      var bw = 200, gap = 26, sx = (W - (bw * 4 + gap * 3)) / 2, top = 620;
+      cols.forEach(function (c, i) {
+        var bx = sx + i * (bw + gap);
+        x.fillStyle = '#cfe3dc'; x.font = '400 28px ' + SANS; x.fillText(c[0], bx + bw / 2, top);
+        if (!c[1]) {
+          x.fillStyle = 'rgba(255,255,255,.08)'; rrect(x, bx, top + 22, bw, 340, 24); x.fill();
+          x.fillStyle = '#9fb7af'; x.font = '400 30px ' + SANS; x.fillText('모름', bx + bw / 2, top + 205); return;
+        }
+        [[S.STEMS_HJ[c[1].stem], stemEl(c[1].stem)], [S.BRANCHES_HJ[c[1].branch], S.BRANCH_ELEMENT[c[1].branch]]].forEach(function (t, k) {
+          var by = top + 22 + k * 176;
+          x.fillStyle = EL_HEX[t[1]]; rrect(x, bx, by, bw, 160, 24); x.fill();
+          if (i === 1 && k === 0) { x.lineWidth = 6; x.strokeStyle = '#f7d27a'; x.stroke(); }
+          x.fillStyle = '#fff'; x.font = '700 96px ' + SERIF; x.fillText(t[0], bx + bw / 2, by + 116);
+        });
+      });
+      var counts = r.counts, max = Math.max.apply(null, counts), min = Math.min.apply(null, counts);
+      var bx0 = 110, by0 = 1040, bwid = (W - 220 - 4 * 18) / 5;
+      counts.forEach(function (n, i) {
+        var bx = bx0 + i * (bwid + 18);
+        x.fillStyle = 'rgba(255,255,255,.07)'; rrect(x, bx, by0, bwid, 120, 20); x.fill();
+        x.fillStyle = EL_HEX[i]; x.beginPath(); x.arc(bx + 34, by0 + 40, 12, 0, Math.PI * 2); x.fill();
+        x.textAlign = 'left'; x.fillStyle = '#e9f1ee'; x.font = '700 28px ' + SANS; x.fillText(EL_NAME[i], bx + 54, by0 + 50);
+        x.textAlign = 'center'; x.fillStyle = n === max ? '#f7d27a' : n === min ? '#ff9b85' : '#fff'; x.font = '700 40px ' + SANS;
+        x.fillText(n + '개', bx + bwid / 2, by0 + 100);
+      });
+      x.fillStyle = '#e8c478'; x.font = '700 30px ' + SANS;
+      x.fillText(lastToday ? '오늘 · ' + lastToday.title + '  ' + starStr(lastToday.sc) : '', W / 2, 1222);
+      x.fillStyle = '#9fb7af'; x.font = '400 26px ' + SANS;
+      var site = location.host ? (location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '')) : '';
+      x.fillText(site ? '무료 사주 보기 · ' + site : '무료로 내 사주도 봐 보세요', W / 2, 1272);
+      return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
+    });
+  }
+  $('saveBtn').addEventListener('click', function () {
+    if (!last) return;
+    var btn = $('saveBtn'); btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
+    makeCard().then(function (blob) {
+      btn.disabled = false;
+      if (!blob) { $('toast').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; return; }
+      var name = '사주-' + (last.o.name || '결과') + '.png';
+      var file = (typeof File === 'function') ? new File([blob], name, { type: 'image/png' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: C.siteName, text: '내 사주 결과 이미지예요. ' + resultUrl() }).then(function () { $('toast').textContent = ''; }, function (e) {
+          if (e && e.name === 'AbortError') { $('toast').textContent = ''; return; }
+          download(blob, name);
+        });
+      } else download(blob, name);
+    }, function () { btn.disabled = false; $('toast').textContent = '이미지를 만들지 못했어요. 다시 눌러 주세요.'; });
+  });
+  function download(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    $('toast').textContent = '결과 이미지를 저장했어요. 사진첩이나 다운로드 폴더에서 확인해 보세요.';
+  }
   if (fromQuery()) run(readForm(), false);
 })();

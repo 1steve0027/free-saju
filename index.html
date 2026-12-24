@@ -21,6 +21,11 @@
 <meta name="twitter:description" content="생년월일시로 보는 내 사주팔자와 2027년 운세">
 <meta name="twitter:image" content="https://1steve0027.github.io/free-saju/og.jpg">
 <meta name="theme-color" content="#0d5c4e">
+<link rel="canonical" href="https://1steve0027.github.io/free-saju/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://1steve0027.github.io/free-saju/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,7 +140,7 @@
     <p class="meta" id="sumMeta"></p>
   </div>
   <nav class="jump" aria-label="결과 바로가기">
-    <a href="#r-pillars">여덟 글자</a><a href="#r-elements">오행</a><a href="#r-stars">다섯 별</a><a href="#r-year">신년운</a><a href="#r-months">월별 운세</a><a href="#r-daeun">대운</a>
+    <a href="#r-pillars">여덟 글자</a><a href="#r-elements">오행</a><a href="#r-today">오늘 운세</a><a href="#r-stars">다섯 별</a><a href="#r-year">신년운</a><a href="#r-months">월별 운세</a><a href="#r-daeun">대운</a><a href="#r-match">띠 궁합</a>
   </nav>
   <div class="wrap cards">
     <section class="sec" id="r-pillars">
@@ -173,6 +178,15 @@
     </div>
 
     <div class="tip" id="tip1"></div>
+
+    <section class="sec" id="r-today">
+      <div class="eyebrow" id="todayEyebrow"></div>
+      <h2 id="todayTitle"></h2>
+      <p id="todayText"></p>
+      <p class="rate" id="todayRate"></p>
+      <div class="lucky" id="todayLucky"></div>
+      <p class="hint">오늘의 운세는 날마다 바뀌어요. 내일 또 들러 보세요.</p>
+    </section>
 
     <section class="sec" id="r-stars">
       <div class="eyebrow">십신</div>
@@ -213,9 +227,17 @@
       <div class="panel" id="daeunPanel"></div>
     </section>
 
+    <section class="sec" id="r-match">
+      <div class="eyebrow">띠 궁합</div>
+      <div class="mhead"><div class="ani" id="matchMe"></div><h2 id="matchTitle"></h2></div>
+      <div class="mgrid" id="matchGrid"></div>
+      <p class="hint">태어난 해의 띠로 보는 궁합이에요. 재미로 참고해 주세요.</p>
+    </section>
+
     <section class="sec">
       <div class="actions">
         <button class="btn" type="button" id="shareBtn">다른 사람에게 보내기</button>
+        <button class="btn ghost" type="button" id="saveBtn">결과 이미지 저장</button>
         <button class="btn ghost" type="button" id="copyBtn">결과 링크 복사</button>
         <button class="btn ghost" type="button" id="againBtn">다른 사람 사주 보기</button>
       </div>

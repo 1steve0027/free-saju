@@ -225,3 +225,20 @@ footer{background:var(--jade2);color:#e3eeea;padding:28px 0 36px;margin-top:34px
 footer p{margin:0 0 8px;max-width:62em}
 footer .disc-f{background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* 오늘의 운세 · 띠 궁합 */
+.lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 6px}
+.lucky div{background:var(--soft);border-radius:14px;padding:12px 10px;text-align:center}
+.lucky small{display:block;font-size:12.5px;color:var(--mute)}
+.lucky b{display:block;font-size:18px;margin-top:2px}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mhead .ani{width:56px;flex:none}.mhead h2{margin:0}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.mt{border-radius:16px;padding:10px 4px 12px;text-align:center;background:var(--soft);border:1px solid var(--line)}
+.mt .ani{width:56px;margin:0 auto}
+.mt b{display:block;font-size:15px}.mt small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.mt.good{background:color-mix(in srgb,var(--jade) 8%,var(--paper));border-color:color-mix(in srgb,var(--jade) 30%,var(--line))}
+.mt.care{background:color-mix(in srgb,var(--red) 7%,var(--paper));border-color:color-mix(in srgb,var(--red) 30%,var(--line))}
+.mt.care small{color:var(--red-ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:420px){.mgrid{gap:6px}.mt .ani{width:46px}.mt b{font-size:14px}}
