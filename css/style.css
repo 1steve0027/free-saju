@@ -366,3 +366,4 @@ html{scroll-padding-top:72px}
 .fab{position:fixed;right:16px;bottom:18px;z-index:40;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:0 20px 0 16px;min-height:52px;background:#fee500;color:#191919;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.2) inset;animation:rise .3s ease both}
 .fab span{font-size:18px}
 .share .toast{margin:2px 0 0}.share .again{margin-top:2px}
+.hero .wrap>div{text-align:center}.cosmos{margin:24px auto 0}
