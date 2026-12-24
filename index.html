@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의 사주 | 무료 사주팔자 풀이</title>
+<meta name="claude:search" content="생년월일과 태어난 시간을 넣으면 사주팔자 여덟 글자, 오행 분포, 십신, 대운, 2027년 신년운과 월별 운세를 보여 주는 한국어 무료 사주 사이트입니다. 양력·음력 입력과 출생지 시간 보정을 지원하고, 부족한 오행에 맞춘 추천 상품 자리가 있습니다. 초록 바탕에 붉은 포인트를 쓴 만세력 계산기 형태의 웹페이지입니다.">
+<meta name="description" content="생년월일과 태어난 시간으로 사주팔자, 오행, 대운, 2027년 운세를 무료로 풀어 드려요. 양력·음력, 절기 시각까지 정확하게 계산합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오늘의 사주 | 무료 사주팔자 풀이">
+<meta property="og:description" content="생년월일시로 보는 내 사주팔자와 2027년 운세">
+<meta name="theme-color" content="#0d5c4e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><b>命</b><span id="siteName">오늘의 사주</span></a>
+    <nav><a href="#form">사주 보기</a></nav>
+  </div>
+</header>
+
+<section class="hero" id="form">
+  <div class="wrap">
+    <div>
+      <span class="kicker">2027 정미년 운세까지 무료</span>
+      <h1>생년월일시로 보는<br><em>내 사주팔자</em></h1>
+      <p class="lead">양력·음력, 태어난 시간까지 넣으면 절기가 바뀌는 시각을 분 단위로 따져 여덟 글자를 계산해요. 입력한 정보는 내 기기 안에서만 계산되고 어디에도 저장되지 않아요.</p>
+      <div class="zodiac" id="zodiacStrip" aria-label="12띠 동물"></div>
+      <ul class="chips"><li>사주팔자</li><li>오행 분포</li><li>십신</li><li>대운</li><li>2027 신년운</li><li>월별 운세</li></ul>
+      <svg class="wheel" viewBox="0 0 320 300" role="img" aria-label="오행이 서로 낳는 순서: 나무, 불, 흙, 쇠, 물">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,255,255,.7)"/></marker></defs>
+        <g fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2" marker-end="url(#ah)">
+          <path d="M193 52 A110 110 0 0 1 248 87"/>
+          <path d="M268 151 A110 110 0 0 1 250 207"/>
+          <path d="M190 246 A110 110 0 0 1 130 246"/>
+          <path d="M70 207 A110 110 0 0 1 52 151"/>
+          <path d="M72 87 A110 110 0 0 1 127 52"/>
+        </g>
+        <g font-family="Gowun Batang, serif" font-size="30" text-anchor="middle" fill="#fff">
+          <circle cx="160" cy="40" r="32" fill="#2f8a58"/><text x="160" y="51">木</text>
+          <circle cx="265" cy="116" r="32" fill="#d8462b"/><text x="265" y="127">火</text>
+          <circle cx="225" cy="239" r="32" fill="#c9952c"/><text x="225" y="250" fill="#1d1606">土</text>
+          <circle cx="95" cy="239" r="32" fill="#a9b0b7"/><text x="95" y="250" fill="#12171c">金</text>
+          <circle cx="55" cy="116" r="32" fill="#1f3f73"/><text x="55" y="127">水</text>
+        </g>
+        <g text-anchor="middle" fill="#fff">
+          <text x="160" y="148" font-family="Gowun Batang, serif" font-size="26">相生</text>
+          <text x="160" y="174" font-size="13" fill="rgba(255,255,255,.8)" font-family="Noto Sans KR, sans-serif">서로 낳고 돕는 다섯 기운</text>
+        </g>
+      </svg>
+    </div>
+
+    <form class="form" id="sajuForm" novalidate>
+      <h2>누구의 사주를 볼까요?</h2>
+      <p class="sub">가족, 친구 사주도 볼 수 있어요.</p>
+
+      <div class="field">
+        <label for="name">이름 (선택)</label>
+        <input type="text" id="name" maxlength="20" placeholder="예) 홍길동" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <span class="lab" id="genderLab">성별</span>
+        <div class="seg" role="radiogroup" aria-labelledby="genderLab">
+          <label><input type="radio" name="gender" id="gF" value="F" checked><span>여자</span></label>
+          <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lab" id="calLab">생년월일</span>
+        <div class="seg" role="radiogroup" aria-labelledby="calLab" style="margin-bottom:8px">
+          <label><input type="radio" name="cal" id="calS" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="cal" id="calL" value="lunar"><span>음력</span></label>
+        </div>
+        <div class="row">
+          <select id="year" aria-label="태어난 해"></select>
+          <select id="month" aria-label="태어난 달"></select>
+          <select id="day" aria-label="태어난 날"></select>
+        </div>
+        <label class="check" id="leapWrap" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+      </div>
+
+      <div class="field">
+        <span class="lab">태어난 시간</span>
+        <div class="row">
+          <select id="hour" aria-label="태어난 시"></select>
+          <select id="minute" aria-label="태어난 분"></select>
+        </div>
+        <p class="hint">시간을 모르면 '모름'을 고르세요. 시주를 빼고 여섯 글자로 풀어요.</p>
+      </div>
+
+      <div class="field">
+        <label for="place">태어난 곳</label>
+        <select id="place"></select>
+        <p class="hint">한국 표준시는 일본 기준이라 실제 해의 위치와 30분쯤 차이가 나요. 태어난 곳 경도로 시간을 맞춰 계산해요.</p>
+      </div>
+
+      <details class="adv">
+        <summary>자시(밤 11시~새벽 1시) 계산 방식</summary>
+        <div class="seg" role="radiogroup" aria-label="자시 계산 방식" style="margin-top:8px">
+          <label><input type="radio" name="jasi" id="jTrad" value="trad" checked><span>밤 11시에 날짜 바뀜</span></label>
+          <label><input type="radio" name="jasi" id="jSplit" value="split"><span>야자시 따로 보기</span></label>
+        </div>
+        <p class="hint">잘 모르면 기본값을 그대로 두세요.</p>
+      </details>
+
+      <button class="btn full" type="submit">사주풀이 보기</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </div>
+</section>
+
+<main id="result" hidden aria-live="polite">
+  <div class="rhead">
+    <div class="me-wrap"><div class="me" id="meCircle"></div><div class="ani-badge" id="meAnimal"></div></div>
+    <div class="eyebrow" id="sumEyebrow"></div>
+    <h2 id="sumTitle"></h2>
+    <p class="meta" id="sumMeta"></p>
+  </div>
+  <nav class="jump" aria-label="결과 바로가기">
+    <a href="#r-pillars">여덟 글자</a><a href="#r-elements">오행</a><a href="#r-stars">다섯 별</a><a href="#r-year">신년운</a><a href="#r-months">월별 운세</a><a href="#r-daeun">대운</a>
+  </nav>
+  <div class="wrap cards">
+    <section class="sec" id="r-pillars">
+      <div class="eyebrow">사주팔자</div>
+      <h2 id="pillarTitle">여덟 글자</h2>
+      <div class="pillars" id="pillars"></div>
+      <ul class="info" id="info"></ul>
+    </section>
+
+    <div class="two">
+      <section class="sec" id="r-elements">
+        <div class="eyebrow">오행 분포</div>
+        <h2 id="elTitle"></h2>
+        <div class="bars" id="bars"></div>
+        <p id="elStrong"></p>
+        <p class="callout" id="elWeak"></p>
+        <div class="fills" id="fills"></div>
+      </section>
+
+      <section class="sec" id="shop">
+        <div class="eyebrow">행운템</div>
+        <h2 id="shopTitle"></h2>
+        <p class="disc" id="disc1"></p>
+        <div class="products" id="products"></div>
+        <div class="banner" id="cpBanner">
+<!-- ===== 쿠팡 파트너스 링크·배너 시작: 이 사이의 내용을 바꾸면 추천 칸이 바뀌어요 ===== -->
+<a class="cp-cta" href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener">
+  <span class="cp-badge">행운</span>
+  <span class="cp-text"><b>내 행운템 보러 가기</b><small id="cpCtaSub">부족한 기운을 채워 줄 행운템을 쿠팡에서 만나 보세요</small></span>
+  <span class="cp-go" aria-hidden="true">→</span>
+</a>
+<!-- ===== 쿠팡 파트너스 링크·배너 끝 ===== -->
+        </div>
+      </section>
+    </div>
+
+    <div class="tip" id="tip1"></div>
+
+    <section class="sec" id="r-stars">
+      <div class="eyebrow">십신</div>
+      <h2>사주 속 다섯 개의 별</h2>
+      <p>나를 뺀 나머지 글자가 어떤 별인지 세어 봤어요. 많은 별이 그 사람의 성향과 운을 이끌어요.</p>
+      <div class="stars" id="stars"></div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="panel" id="panel" role="tabpanel"></div>
+    </section>
+
+    <section class="sec" id="r-year">
+      <div class="year">
+        <div class="ybox"><div class="ybadge" id="yearBadge"></div><div class="yani" id="yearAnimal"></div></div>
+        <div>
+          <div class="eyebrow" id="yearEyebrow"></div>
+          <h2 id="yearTitle"></h2>
+          <p id="yearText"></p>
+          <p class="rate" id="yearRate"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="r-months">
+      <div class="eyebrow" id="monthEyebrow"></div>
+      <h2>열두 달의 흐름</h2>
+      <p class="hint">달을 누르면 풀이가 바뀌어요.</p>
+      <div class="months" id="months"></div>
+      <div class="panel" id="monthPanel"></div>
+    </section>
+
+    <div class="tip" id="tip2"></div>
+
+    <section class="sec" id="r-daeun">
+      <div class="eyebrow">대운</div>
+      <h2>10년마다 바뀌는 큰 흐름</h2>
+      <p id="daeunLead"></p>
+      <div class="dgrid" id="daeun"></div>
+      <div class="panel" id="daeunPanel"></div>
+    </section>
+
+    <section class="sec">
+      <div class="actions">
+        <button class="btn" type="button" id="shareBtn">다른 사람에게 보내기</button>
+        <button class="btn ghost" type="button" id="copyBtn">결과 링크 복사</button>
+        <button class="btn ghost" type="button" id="againBtn">다른 사람 사주 보기</button>
+      </div>
+      <p class="toast" id="toast" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<div class="modal" id="cpModal" hidden role="dialog" aria-modal="true" aria-labelledby="cpModalTitle">
+  <div class="modal-back" data-close></div>
+  <div class="modal-box">
+    <button type="button" class="modal-x" data-close aria-label="팝업 닫기">×</button>
+    <div class="modal-badge">행운</div>
+    <h2 id="cpModalTitle">내 행운템을 찾았어요</h2>
+    <p id="cpModalText">사주풀이가 나왔어요. 부족한 기운을 채워 줄 행운템을 확인해 보세요.</p>
+    <a class="btn full" id="cpModalLink" href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener">내 행운템 보러 가기</a>
+    <button type="button" class="btn ghost full" data-close id="cpModalClose">닫고 결과 보기</button>
+    <p class="disc" id="cpModalDisc"></p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="disc-f" id="disc2"></p>
+    <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 생년월일은 서버로 보내지지 않고 브라우저 안에서만 계산돼요.</p>
+    <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
+  </div>
+</footer>
+
+<script src="js/vendor/korean-lunar-calendar.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/saju.js"></script>
+<script src="js/content.js"></script>
+<script src="js/animals.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
