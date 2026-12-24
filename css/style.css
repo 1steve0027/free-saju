@@ -439,3 +439,13 @@ input[type=number]:disabled{opacity:.45}
 .sub-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f7dff,#ff7ab8)}
 .match-detail h3{margin:20px 0 6px;font-size:17px}
 .match-detail p{line-height:1.75;opacity:.92}
+.top .wrap{flex-wrap:nowrap}
+.logo{white-space:nowrap;flex-shrink:0}
+.top nav{flex-shrink:0}
+.top nav a{white-space:nowrap}
+@media(max-width:480px){
+  .logo{font-size:18px;gap:7px}
+  .logo b{width:28px;height:28px}
+  .top nav a{font-size:13px;padding:6px 11px}
+  .top nav{gap:6px}
+}
