@@ -710,3 +710,14 @@ body.result-loading-open{overflow:hidden}
 .privacy{line-height:1.65}
 input.field-error,select.field-error{border:2px solid #ff7a90!important;box-shadow:0 0 0 3px rgba(255,122,144,.25)}
 .field-error-box .seg{outline:2px solid #ff7a90;outline-offset:2px;border-radius:12px}
+
+/* 모바일 세로 간격 통일: 히어로·카드 사이 20px */
+@media(max-width:860px){
+  .hero{padding:24px 0 0}
+  .hero .wrap{gap:20px}
+  .kicker{margin-bottom:20px}
+  .hero h1{margin-bottom:20px}
+  .cosmos{margin-top:0}
+  #ttiEntry,#tarot,#matchForm{padding-top:20px!important}
+  footer{margin-top:20px}
+}
