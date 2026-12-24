@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>관리자 | 오늘의 사주</title>
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzs">
+<link rel="stylesheet" href="css/style.css?v=20261225zzs">
+<style>
+.admin-wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+.admin-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}
+.admin-card h2{margin-top:0}
+.admin-table{width:100%;border-collapse:collapse}
+.admin-table th,.admin-table td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.admin-table th:last-child,.admin-table td:last-child{text-align:right}
+.admin-table img{height:22px;vertical-align:middle}
+.admin-links{display:grid;gap:10px}
+.admin-links label{display:grid;gap:5px;font-weight:700}
+.admin-links .row{display:flex;gap:8px}
+.admin-links input{flex:1;min-width:0}
+.admin-links button{flex:none}
+.admin-note{color:var(--mute);line-height:1.65}
+.admin-err{color:#ff9d8a;min-height:1.4em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="admin-wrap">
+  <p><a href="./">← 오늘의 사주</a></p>
+  <h1>관리자</h1>
+
+  <section class="admin-card" id="loginCard">
+    <h2>비밀번호 확인</h2>
+    <form id="loginForm">
+      <label for="adminPw">관리자 비밀번호</label>
+      <input id="adminPw" type="password" autocomplete="current-password" required style="width:100%;margin:8px 0 12px">
+      <button class="btn full" type="submit">유입 통계 보기</button>
+      <p class="admin-err" id="loginErr" role="alert"></p>
+    </form>
+    <p class="admin-note">비밀번호 원문은 저장하지 않고, 솔트를 섞은 PBKDF2 해시만 코드에 들어 있어요. 다만 정적 사이트라 확인도 브라우저 안에서 이뤄져요. 서버 로그인이 아니므로 강한 보안으로 보기는 어렵고, 카운터 주소 자체는 공개돼 있어요.</p>
+  </section>
+
+  <section id="stats" hidden>
+    <div class="admin-card">
+      <h2>유입 통계</h2>
+      <p class="admin-note">숫자는 <b>오늘 / 전체</b>예요. 배포 뒤 새 브라우저 세션이 처음 들어올 때 한 번씩 세며, 같은 세션에서 페이지를 옮겨 다녀도 다시 세지 않아요. 관리자 화면은 숫자를 올리지 않는 미리보기 배지로 읽어요.</p>
+      <table class="admin-table">
+        <thead><tr><th>유입된 곳</th><th>오늘 / 전체</th></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+      <p class="admin-note">카카오톡·인스타그램 앱 안에서는 이전 주소(referrer)가 비어 오는 경우가 많아요. 그런 방문은 아래처럼 <b>utm_source가 붙은 링크</b>로 들어올 때만 정확히 나뉘고, 아니면 직접/알 수 없음으로 잡힐 수 있어요. 오늘 날짜 기준은 카운터 서비스 기준이라 한국 날짜와 다를 수 있어요.</p>
+      <button class="btn" type="button" id="refreshBtn">새로고침</button>
+      <button class="btn" type="button" id="logoutBtn">잠그기</button>
+    </div>
+
+    <div class="admin-card">
+      <h2>채널별 홍보 링크</h2>
+      <p class="admin-note">프로필·설명란·공유 글에는 아래 링크를 쓰면 유입이 정확히 나뉘어요.</p>
+      <div class="admin-links" id="linkList"></div>
+      <p class="admin-err" id="copyMsg" role="status"></p>
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* 비밀번호 원문은 없습니다. 솔트 + PBKDF2-SHA256 해시만 보관합니다. */
+  var SALT_B64 = '2mLIl4f3l7My+mNdtj8wiQ==';
+  var HASH_B64 = 'gBJndzyFMZReyrXcWBi5Ba8rYDMuJa6R/MNxV7rLjV0=';
+  var ITERATIONS = 210000;
+  var SOURCES = [
+    ['instagram', '인스타그램'], ['google', '구글'], ['kakao', '카카오톡'],
+    ['youtube', '유튜브'], ['naver', '네이버'], ['threads', '스레드'],
+    ['facebook', '페이스북'], ['x', 'X'], ['tiktok', '틱톡'],
+    ['daum', '다음'], ['bing', 'Bing'], ['invite', '초대 링크'],
+    ['direct', '직접/알 수 없음'], ['other', '기타']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function b64ToBytes(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var s = '';
+    bytes.forEach(function (b) { s += String.fromCharCode(b); });
+    return btoa(s);
+  }
+  async function verify(pw) {
+    if (!window.crypto || !crypto.subtle) throw new Error('이 브라우저에서는 비밀번호 확인을 할 수 없어요.');
+    var key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt: b64ToBytes(SALT_B64), iterations: ITERATIONS, hash: 'SHA-256' }, key, 256);
+    return bytesToB64(new Uint8Array(bits)) === HASH_B64;
+  }
+
+  function badgeUrl(source) {
+    return 'https://hits.sh/free-saju.kro.kr/src-' + source + '.preview?view=today-total&label=today%2Ftotal&color=7B5CFF&_=' + Date.now();
+  }
+  function renderStats() {
+    $('statsBody').innerHTML = SOURCES.map(function (s) {
+      return '<tr><td>' + s[1] + '</td><td><img alt="' + s[1] + ' 오늘/전체" src="' + badgeUrl(s[0]) + '"></td></tr>';
+    }).join('') +
+    '<tr><td><b>기존 전체 방문자 카운터</b></td><td><img alt="기존 전체 방문자 오늘/전체" src="https://hits.sh/free-saju.kro.kr.preview?view=today-total&label=today%2Ftotal&color=7B5CFF&_=' + Date.now() + '"></td></tr>';
+  }
+  function renderLinks() {
+    var base = 'https://free-saju.kro.kr/';
+    var links = [
+      ['인스타그램 프로필', base + 'tti.html?utm_source=instagram&utm_medium=social'],
+      ['유튜브 설명란', base + '?utm_source=youtube&utm_medium=social'],
+      ['카카오톡 공유', base + '?utm_source=kakao&utm_medium=share'],
+      ['스레드', base + '?utm_source=threads&utm_medium=social'],
+      ['X', base + '?utm_source=x&utm_medium=social'],
+      ['틱톡', base + '?utm_source=tiktok&utm_medium=social']
+    ];
+    $('linkList').innerHTML = links.map(function (l, i) {
+      return '<label>' + l[0] + '<span class="row"><input readonly id="promoLink' + i + '" value="' + l[1] + '"><button class="btn" type="button" data-copy="' + i + '">복사</button></span></label>';
+    }).join('');
+    $('linkList').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-copy]'); if (!b) return;
+      var input = $('promoLink' + b.dataset.copy);
+      function done() { $('copyMsg').textContent = '복사했어요.'; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
+      else { input.select(); document.execCommand('copy'); done(); }
+    });
+  }
+  function unlock() {
+    $('loginCard').hidden = true;
+    $('stats').hidden = false;
+    renderStats();
+    renderLinks();
+  }
+
+  $('loginForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    $('loginErr').textContent = '확인 중이에요…';
+    try {
+      if (await verify($('adminPw').value)) {
+        $('adminPw').value = '';
+        try { sessionStorage.setItem('saju-admin-unlocked', '1'); } catch (err) {}
+        unlock();
+      } else {
+        $('loginErr').textContent = '비밀번호가 맞지 않아요.';
+      }
+    } catch (err) {
+      $('loginErr').textContent = err.message || '확인하지 못했어요.';
+    }
+  });
+  $('refreshBtn').addEventListener('click', renderStats);
+  $('logoutBtn').addEventListener('click', function () {
+    try { sessionStorage.removeItem('saju-admin-unlocked'); } catch (err) {}
+    location.reload();
+  });
+  try {
+    if (sessionStorage.getItem('saju-admin-unlocked') === '1') unlock();
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -68,7 +68,7 @@
   $('ttiSendBtn').addEventListener('click', function () {
     if (mine === null) { $('ttiToast').textContent = '먼저 내 띠를 골라 주세요.'; return; }
     count('send');
-    var url = 'https://free-saju.kro.kr/tti.html?from=' + mine;
+    var url = 'https://free-saju.kro.kr/tti.html?from=' + mine + '&utm_source=invite&utm_medium=share';
     var text = '🔮 우리 띠 궁합, 눌러서 봐 봐! ' + url;
     if (navigator.share) {
       navigator.share({ title: '띠 궁합 초대', text: text, url: url }).catch(function () {});

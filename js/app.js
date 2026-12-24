@@ -853,7 +853,7 @@
     var P = last.r.pillars;
     var text = '🔮 내 사주 결과\n' + $('spTitle').textContent + '\n' +
       [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ') + '\n' +
-      shareText() + '\n' + MAIN_URL;
+      shareText() + '\n' + MAIN_URL + '?utm_source=kakao&utm_medium=share';
     sendToKakao(text);
   }
   // 공유 링크는 https로 보내요(카카오에 https 도메인 등록됨). 사주·궁합·타로 공용.
@@ -888,7 +888,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      '너는 무슨 사주야?', MAIN_URL, '내 사주 보기', copyForKakao)) return;
+      '너는 무슨 사주야?', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -1187,7 +1187,7 @@
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:10px">궁합 결과 카톡으로 공유하기</button>' +
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
-    var shareUrl = MAIN_URL + '#m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
+    var shareUrl = MAIN_URL + '?utm_source=kakao&utm_medium=share#m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
       ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
       ($('mCal1').value === 'lunar' && $('mLeap1').checked ? '&l1=1' : '') + ($('mCal2').value === 'lunar' && $('mLeap2').checked ? '&l2=1' : '') +
       ($('mGender1').value ? '&g1=' + $('mGender1').value : '') + ($('mGender2').value ? '&g2=' + $('mGender2').value : '') +

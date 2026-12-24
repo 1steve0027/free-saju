@@ -1230,6 +1230,7 @@
   /* ---------- 공유 ---------- */
   var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
   var TAROT_URL = MAIN_URL + '#tarot';
+  var TAROT_SHARE_URL = MAIN_URL + '?utm_source=kakao&utm_medium=share#tarot';
   function toast(msg) { $('tarotToast').textContent = msg; }
   function copyText(text, done, fail) {
     function fb() {
@@ -1248,7 +1249,7 @@
     var M = MENUS[menu];
     var lines = drawn.map(function (d, i) { return M.pos[i] + ': ' + d.card.name + '(' + dirLabel(d) + ')'; }).join('\n');
     return '🔮 ' + M.title + ' 결과\n' + (question ? '질문: ' + question + '\n' : '') + lines +
-      '\n' + summaryText() + '\n너도 타로 봐 봐 👉 ' + TAROT_URL;
+      '\n' + summaryText() + '\n너도 타로 봐 봐 👉 ' + TAROT_SHARE_URL;
   }
   function wrap(x, text, cx, y, maxW, lh) {
     var words = String(text).split(' '), line = '', yy = y;
@@ -1376,7 +1377,7 @@
       };
       if (window.SAJU_KAKAO_SHARE && window.SAJU_KAKAO_SHARE(
         MENUS[menu].icon + ' ' + MENUS[menu].title + ' 결과',
-        '너도 카드 뽑아 봐!', TAROT_URL, '타로 보러 가기', fallback)) return;
+        '너도 카드 뽑아 봐!', TAROT_SHARE_URL, '타로 보러 가기', fallback)) return;
       fallback();
     });
     $('tarotCopyBtn').addEventListener('click', function () {
