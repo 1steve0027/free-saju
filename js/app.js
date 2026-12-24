@@ -837,7 +837,7 @@
       if (desc.length > maxDesc) desc = desc.slice(0, maxDesc).trim();
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/og-20261225.jpg', imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
