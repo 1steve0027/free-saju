@@ -125,7 +125,7 @@
     if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19650515', 'birth8'); return; }
     var y, m, d;
     if (b8.length === 8) { y = +b8.slice(0, 4); m = +b8.slice(4, 6); d = +b8.slice(6, 8); }
-    else if (!o.year || !o.month || !o.day) { fail('태어난 해, 달, 날을 모두 골라 주세요.', 'birth8'); return; }
+    else if (!o.year || !o.month || !o.day) { fail('생년월일 8자리를 넣어 주세요. 예: 19900515', 'birth8'); return; }
     else { y = +o.year; m = +o.month; d = +o.day; }
     if (y < 1901) { fail(y + '년은 계산할 수 있는 범위(1901년 이후)를 벗어났어요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
     if (m < 1 || m > 12) { fail(m + '월은 없는 달이에요. 생년월일 8자리 중 달 부분을 다시 확인해 주세요.', 'birth8'); return; }
@@ -255,12 +255,12 @@
     $('stars').innerHTML = T.groups.map(function (gr) {
       return '<div' + (gmax > 0 && groupCount[gr.key] === gmax ? ' class="top-star"' : '') + '><small>' + gr.label + '</small><b>' + groupCount[gr.key] + '</b><span>' + gr.name + '</span></div>';
     }).join('');
-    renderTabs(o, dsInfo, groupCount);
+    renderTabs(o, dsInfo, groupCount, r.solar.year);
 
     // 신년운
     renderYear(ds, counts, r.solar.year);
     // 월운
-    renderMonths(ds, counts);
+    renderMonths(ds, counts, r.solar.year);
     // 대운
     renderDaeun(r, s, counts);
     // 오늘의 운세
@@ -271,7 +271,8 @@
 
   function level(n) { return n >= 3 ? 'many' : n === 0 ? 'none' : 'mid'; }
 
-  function renderTabs(o, dsInfo, gc) {
+  function renderTabs(o, dsInfo, gc, birthYear) {
+    var minor = birthYear && (C.fortuneYear - birthYear) < 19;
     var tp = T.topics;
     var tabs = [
       ['trait', '나의 성향', function () {
@@ -295,7 +296,14 @@
         if (gc.sik >= 2) t += '<p>' + tp.love.sik + '</p>';
         return t + '<p class="callout">' + tp.love.tip + '</p>';
       }],
-      ['work', tp.work.title, function () {
+      ['work', minor ? '학업·진로운' : tp.work.title, function () {
+        if (minor && tp.workMinor) {
+          var w = tp.workMinor, t = '<p>' + w.gwan[level(gc.gwan)] + '</p>';
+          if (gc.sik >= 2) t += '<p>' + w.sik + '</p>';
+          if (gc.in >= 2) t += '<p>' + w.in + '</p>';
+          if (gc.jae >= 2) t += '<p>' + w.jae + '</p>';
+          return t + '<p class="callout">' + w.tip + '</p>';
+        }
         var t = '<p>' + tp.work.gwan[level(gc.gwan)] + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.work.sik + '</p>';
         if (gc.in >= 2) t += '<p>' + tp.work.in + '</p>';
@@ -358,7 +366,8 @@
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
-  function renderMonths(ds, counts) {
+  function renderMonths(ds, counts, birthYear) {
+    var minor = birthYear && (C.fortuneYear - birthYear) < 19;
     var Y = C.fortuneYear;
     $('monthEyebrow').textContent = Y + ' 월별 운세';
     monthData = [];
@@ -371,8 +380,8 @@
     }).join('');
     function show(i) {
       Array.prototype.forEach.call($('months').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
-      var d = monthData[i], G = T.god[d.god];
-      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + G.title + ' <span class="rate">' + starStr(d.sc) + '</span></h3><p>' + G.text + (G.advice ? ' ' + G.advice : '') + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
+      var d = monthData[i], G = T.god[d.god], MG = minor && T.godMinor ? T.godMinor[d.god] : null;
+      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + (MG ? MG.title : G.title) + ' <span class="rate">' + starStr(d.sc) + '</span></h3><p>' + (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : '')) + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     var now = new Date();
@@ -602,7 +611,7 @@
     $('hour').value = ''; $('minute').value = ''; syncTime();
     $('gF').checked = false; $('gM').checked = false;
     $('place').value = String(PLACE_DEFAULT); fillPlace2(0);
-    $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('name').focus();
+    $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('birth8').focus();
   });
   // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
   var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
