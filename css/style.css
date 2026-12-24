@@ -454,3 +454,5 @@ input[type=number]:disabled{opacity:.45}
   .logo span{display:none}
   .top nav a{font-size:14px;padding:7px 13px;line-height:1.2}
 }
+
+.match-inputs select{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(11,8,32,.55);color:inherit;font-size:16px}
