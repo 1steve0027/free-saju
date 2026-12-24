@@ -86,30 +86,104 @@
 
   /* 통용 해석과 어긋나는 숫자 카드는 개별 뜻을 써요 (숫자×슈트 공식 조합 대신) */
   var CARD_OVERRIDE = {
-    '소드 3': { kw: '상처·이별 · 판단·결단', yes: -2,
+    '소드 3': { kw: '상처·이별 · 판단·결단', yes: -2, revYes: 0,
       up: '마음 아픈 말이나 이별의 상처가 드러나는 때예요. 아픔을 인정하고 천천히 회복하세요.',
       rev: '상처가 조금씩 아물기 시작해요. 용서와 회복의 실마리가 보여요.' },
-    '소드 8': { kw: '속박·무력감 · 판단·결단', yes: -2,
+    '소드 8': { kw: '속박·무력감 · 판단·결단', yes: -2, revYes: 1,
       up: '스스로 만든 틀에 갇혀 움직이기 어려운 때예요. 생각의 매듭부터 하나씩 풀어 보세요.',
       rev: '묶였던 상황에서 벗어날 길이 보이기 시작해요. 작은 시도부터 해 보세요.' },
-    '소드 9': { kw: '불안·걱정 · 판단·결단', yes: -2,
+    '소드 9': { kw: '불안·걱정 · 판단·결단', yes: -2, revYes: 0,
       up: '걱정과 불안이 밤잠을 설치게 하는 때예요. 혼자 끌어안지 말고 나눠 보세요.',
       rev: '불안이 조금씩 가라앉고 걱정의 실체가 드러나요. 숨을 고를 여유가 생겨요.' },
-    '소드 10': { kw: '끝·바닥 · 판단·결단', yes: -2,
+    '소드 10': { kw: '끝·바닥 · 판단·결단', yes: -2, revYes: 0,
       up: '힘든 과정이 바닥을 치고 끝나는 때예요. 더 나빠지기보다 이제 회복이 시작돼요.',
       rev: '가장 힘든 고비를 넘기고 조금씩 일어서는 중이에요.' },
-    '컵 5': { kw: '상실·후회 · 감정·교감', yes: -1,
+    '컵 5': { kw: '상실·후회 · 감정·교감', yes: -1, revYes: 0,
       up: '잃은 것에 마음이 머물러 후회가 커지는 때예요. 남은 것에도 눈을 돌려 보세요.',
       rev: '슬픔에서 벗어나 남은 인연과 가능성을 다시 보기 시작해요.' },
-    '컵 9': { kw: '만족·소원 · 감정·교감', yes: 2,
+    '컵 9': { kw: '만족·소원 · 감정·교감', yes: 2, revYes: -1,
       up: '바라던 일이 이뤄지고 마음이 넉넉해지는 때예요. 만족을 누리세요.',
       rev: '겉으로는 괜찮아 보여도 속은 허전할 수 있어요. 진짜 원하는 것을 확인하세요.' },
-    '펜타클 5': { kw: '결핍·어려움 · 재물·안정', yes: -2,
+    '펜타클 5': { kw: '결핍·어려움 · 재물·안정', yes: -2, revYes: 0,
       up: '돈이나 건강 면에서 어려움이 느껴지는 때예요. 혼자 버티지 말고 도움을 청하세요.',
-      rev: '어려운 시기를 지나 회복의 기미가 보여요. 작은 도움부터 받아 보세요.' }
+      rev: '어려운 시기를 지나 회복의 기미가 보여요. 작은 도움부터 받아 보세요.' },
+    '완드 4': { kw: '축하·안정 · 열정·추진', yes: 2, revYes: 0,
+      up: '기쁜 소식을 나누고 안정된 기반을 축하할 때예요. 함께 기뻐하면 결속이 단단해져요.',
+      rev: '기쁜 일이 늦어지거나 집안·모임의 분위기가 어수선할 수 있어요. 작은 축하부터 챙기세요.' },
+    '완드 6': { kw: '승리·인정 · 열정·추진', yes: 2, revYes: -1,
+      up: '노력이 인정받고 앞자리로 나서는 때예요. 자신 있게 성과를 드러내세요.',
+      rev: '인정이 늦어지거나 자존심이 상할 수 있어요. 남의 평가에만 매달리지 마세요.' },
+    '완드 7': { kw: '방어·버팀 · 열정·추진', yes: 0, revYes: -1,
+      up: '내 자리를 지키며 맞서야 하는 때예요. 물러서지 않되 무리한 싸움은 피하세요.',
+      rev: '압박에 지쳐 방어가 흔들리기 쉬워요. 혼자 다 막으려 하지 말고 도움을 구하세요.' },
+    '완드 9': { kw: '인내·경계 · 열정·추진', yes: 0, revYes: -1,
+      up: '지쳤지만 마지막 고비를 버티는 때예요. 경계를 늦추지 않으면 지켜 낼 수 있어요.',
+      rev: '피로가 쌓여 방어적으로 굴기 쉬워요. 쉬면서 경계를 풀어도 되는 곳을 구분하세요.' },
+    '완드 10': { kw: '과중한 책임 · 열정·추진', yes: -1, revYes: 0,
+      up: '혼자 짊어진 짐이 너무 무거운 때예요. 일을 나누거나 내려놓을 것을 정하세요.',
+      rev: '짐을 나누고 책임을 덜어 낼 길이 보여요. 거절할 것은 거절하세요.' },
+    '컵 2': { kw: '마음의 연결·약속 · 감정·교감', yes: 2, revYes: -1,
+      up: '두 마음이 마주 보고 약속이 오가는 때예요. 서로를 존중하면 관계가 깊어져요.',
+      rev: '마음이 어긋나거나 약속이 흔들릴 수 있어요. 서운함을 말로 풀어 보세요.' },
+    '컵 3': { kw: '축하·우정 · 감정·교감', yes: 2, revYes: -1,
+      up: '친구들과 기쁨을 나누고 축하할 일이 생기는 때예요. 모임에서 좋은 인연이 이어져요.',
+      rev: '모임에서 소외감이나 삼각관계의 피로가 생길 수 있어요. 내 자리를 확인하세요.' },
+    '컵 4': { kw: '무기력·권태 · 감정·교감', yes: -1, revYes: 1,
+      up: '주어진 것에 마음이 움직이지 않고 권태가 드는 때예요. 놓치고 있는 제안을 다시 보세요.',
+      rev: '무기력에서 깨어나 새 제안과 기회에 눈이 가기 시작해요.' },
+    '컵 6': { kw: '추억·그리움 · 감정·교감', yes: 1, revYes: -1,
+      up: '옛 인연과 따뜻한 추억이 마음을 채우는 때예요. 순수했던 마음이 힘이 돼요.',
+      rev: '과거에 매여 지금을 놓치기 쉬워요. 추억은 추억으로 두고 앞으로 나아가세요.' },
+    '컵 7': { kw: '환상·선택지 · 감정·교감', yes: -1, revYes: 0,
+      up: '선택지가 많아 보이지만 환상도 섞여 있어요. 현실적인 것부터 골라내세요.',
+      rev: '환상이 걷히고 현실적인 선택지가 또렷해지기 시작해요.' },
+    '컵 8': { kw: '떠남·전환 · 감정·교감', yes: -1, revYes: 0,
+      up: '익숙했지만 마음이 채워지지 않는 곳을 떠나 더 깊은 것을 찾아 나설 때예요.',
+      rev: '떠나야 할지 머물러야 할지 망설임이 커요. 무엇이 마음을 비우는지 먼저 확인하세요.' },
+    '소드 2': { kw: '교착·결정 보류 · 판단·결단', yes: 0, revYes: -1,
+      up: '두 선택 사이에서 눈을 감고 결정을 미루는 때예요. 필요한 정보를 모아 보세요.',
+      rev: '미뤄 둔 결정이 압박으로 돌아오기 쉬워요. 정보를 확인하고 한쪽을 정하세요.' },
+    '소드 4': { kw: '휴식·회복 · 판단·결단', yes: 0, revYes: 0,
+      up: '싸움을 멈추고 쉬며 회복해야 하는 때예요. 조용한 시간이 다음 판단을 맑게 해요.',
+      rev: '쉬어야 하는데 다시 움직여야 하는 압박이 커요. 무리하지 않는 복귀 계획을 세우세요.' },
+    '소드 5': { kw: '갈등·패배감 · 판단·결단', yes: -2, revYes: -1,
+      up: '이겨도 남는 게 적은 다툼이 보여요. 자존심 싸움에서 한발 물러나는 편이 나아요.',
+      rev: '갈등의 후유증이 남아 있지만 화해의 실마리도 보여요. 먼저 손 내밀어 보세요.' },
+    '소드 6': { kw: '이동·전환 · 판단·결단', yes: 1, revYes: -1,
+      up: '힘든 곳을 떠나 잔잔한 곳으로 옮겨 가는 때예요. 이동과 전환이 회복을 도와요.',
+      rev: '떠나려던 계획이 늦어지거나 과거 문제가 따라붙기 쉬워요. 짐부터 가볍게 하세요.' },
+    '소드 7': { kw: '전략·숨김 · 판단·결단', yes: -1, revYes: 0,
+      up: '정면 돌파보다 전략이 필요하지만, 숨기는 일이 들통날 수도 있어요. 떳떳한 방법을 고르세요.',
+      rev: '숨겼던 일이 드러나거나 양심의 가책이 커져요. 솔직하게 정리하면 가벼워져요.' },
+    '펜타클 2': { kw: '균형·저글링 · 재물·안정', yes: 0, revYes: -1,
+      up: '두 가지 일을 저글링하며 균형을 잡는 때예요. 우선순위를 정하면 흔들림이 줄어요.',
+      rev: '일이 겹쳐 균형이 무너지기 쉬워요. 하나를 미루거나 도움을 받아 정리하세요.' },
+    '펜타클 3': { kw: '협력·기술 · 재물·안정', yes: 1, revYes: -1,
+      up: '기술을 인정받고 함께 만드는 일이 성과로 이어지는 때예요. 협업이 돈이 돼요.',
+      rev: '협력이 어긋나거나 실력이 제대로 평가받지 못할 수 있어요. 역할부터 분명히 하세요.' },
+    '펜타클 4': { kw: '지킴·인색함 · 재물·안정', yes: 0, revYes: -1,
+      up: '가진 것을 단단히 지키는 때예요. 다만 너무 움켜쥐면 흐름이 막힐 수 있어요.',
+      rev: '돈 걱정에 마음이 인색해지거나 반대로 지출이 풀리기 쉬워요. 기준을 정해 두세요.' },
+    '펜타클 6': { kw: '나눔·지원 · 재물·안정', yes: 1, revYes: -1,
+      up: '주고받는 도움이 균형을 이루는 때예요. 받을 때는 감사히, 줄 때는 아낌없이 나누세요.',
+      rev: '도움에 조건이 붙거나 빚진 마음이 무거워질 수 있어요. 주고받는 기준을 분명히 하세요.' },
+    '펜타클 7': { kw: '인내·점검 · 재물·안정', yes: 0, revYes: -1,
+      up: '씨를 뿌리고 수확을 기다리며 점검하는 때예요. 조급해하지 말고 자라는 것을 지켜보세요.',
+      rev: '들인 노력에 비해 성과가 더디게 느껴져요. 계속할지 바꿀지 냉정히 점검하세요.' },
+    '펜타클 8': { kw: '숙련·몰입 · 재물·안정', yes: 1, revYes: -1,
+      up: '한 가지 기술을 갈고닦는 몰입이 실력으로 쌓이는 때예요. 반복이 돈이 돼요.',
+      rev: '반복에 지쳐 대충 하게 되거나 완벽주의에 막히기 쉬워요. 속도를 조절하세요.' },
+    '펜타클 9': { kw: '풍요·자립 · 재물·안정', yes: 2, revYes: -1,
+      up: '스스로 일군 풍요를 누리는 때예요. 자립한 여유가 매력이 돼요.',
+      rev: '겉모습을 유지하느라 지출이 커지거나 의존이 깊어질 수 있어요. 내실을 챙기세요.' },
+    '펜타클 10': { kw: '유산·가족의 안정 · 재물·안정', yes: 2, revYes: -1,
+      up: '가족과 오래 이어지는 안정과 자산이 쌓이는 때예요. 긴 호흡의 결정이 좋아요.',
+      rev: '가족 사이의 돈 문제나 상속·생활비 갈등이 드러날 수 있어요. 숫자를 투명하게 나누세요.' },
   };
+  /* 역방향 점수는 역방향 문장과 같은 방향으로: 풀리는 카드는 양수, 잠시 가려진 카드는 약한 음수 */
+  var MAJOR_REV_YES = [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, -1, -1, 1, 0, -1, -1];
   var DECK = MAJOR.map(function (m, i) {
-    return { id: i, major: true, num: i, name: m[0], sym: m[1], kw: m[2], up: m[3], rev: m[4], yes: m[5], el: m[6], suit: '메이저 아르카나' };
+    return { id: i, major: true, num: i, name: m[0], sym: m[1], kw: m[2], up: m[3], rev: m[4], yes: m[5], revYes: MAJOR_REV_YES[i], el: m[6], suit: '메이저 아르카나' };
   });
   SUITS.forEach(function (s, si) {
     RANKS.forEach(function (r, ri) {
@@ -126,7 +200,7 @@
         rev: ov ? s.area + '에서는 ' + ov.rev
           : cup10 ? s.area + '에서는 가까운 사람과의 서운함이나 집안 갈등이 드러나기 쉬워요. ' + s.rev
           : s.area + '에서는 ' + r[3] + ' ' + s.rev,
-        ov: !!ov, yes: ov ? ov.yes : cup10 ? 2 : r[4], el: s.el, suit: s.name, suitIdx: si,
+        ov: !!ov, yes: ov ? ov.yes : cup10 ? 2 : r[4], revYes: ov ? ov.revYes : cup10 ? -1 : undefined, el: s.el, suit: s.name, suitIdx: si,
         rankUp: ov ? ov.up : cup10 ? '가까운 사람과 행복을 나누는 완성 단계예요.' : r[2],
         rankRev: ov ? ov.rev : cup10 ? '가까운 사람과의 서운함이나 집안 갈등이 드러나기 쉬워요.' : r[3]
       });
@@ -157,7 +231,7 @@
   var EL_NAME = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
 
   var menu = 'today', drawn = [], flipped = [], question = '';
-  var spreadPool = [], picked = [], autoFlipTimers = [];
+  var spreadPool = [], picked = [], autoFlipTimers = [], keyboardNav = false;
   function clearAutoFlip() { autoFlipTimers.forEach(clearTimeout); autoFlipTimers = []; }
 
   function rand() {
@@ -209,10 +283,9 @@
   /* 카드 한 장의 실제 방향 점수: 해석·조언·결론이 모두 이 값을 써서 앞뒤가 어긋나지 않게 해요 */
   function polarity(d) {
     if (!d.reversed) return d.card.yes;
-    if (d.card.yes > 0) return -d.card.yes;
-    if (d.card.yes === 0) return -1;
-    if (d.card.major && (d.card.num === 15 || d.card.num === 18)) return -d.card.yes; /* 악마·달 역방향은 풀리는 흐름 */
-    return -1; /* 매달린 사람·죽음·탑·5번 카드 역방향은 풀이가 여전히 부정적 */
+    if (typeof d.card.revYes === 'number') return d.card.revYes;
+    if (d.card.yes > 0) return -1; /* 정방향이 강한 카드도 역방향은 약한 음수까지만 */
+    return -1;
   }
   function isNegative(d) { return polarity(d) < 0; }
   /* 메뉴 주제에 맞는 해석. seen에 이미 쓴 문장이 있으면 대체 문장으로 바꿔 반복을 막는다 */
@@ -1012,6 +1085,7 @@
       function showTarotResult() {
         renderResult();
         $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (keyboardNav) $('tarotResult').focus({ preventScroll: true });
       }
       if (!window.SAJU_LOADING) showTarotResult();
       else if (!window.SAJU_LOADING(
@@ -1045,6 +1119,10 @@
     renderCards();
     syncActionButtons();
     $('tarotStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (keyboardNav) {
+      var first = $('tarotCards').querySelector('.tcard');
+      if (first) first.focus({ preventScroll: true });
+    }
     /* 고른 카드는 순서대로 자동으로 뒤집혀요 */
     clearAutoFlip();
     drawn.forEach(function (_, i) {
@@ -1053,9 +1131,16 @@
   }
   function pickSpread(i) {
     var need = MENUS[menu].count, at = picked.indexOf(i);
+    var hadFocus = document.activeElement && document.activeElement.classList &&
+      document.activeElement.classList.contains('spread-card');
     if (at >= 0) picked.splice(at, 1);
     else if (picked.length < need) picked.push(i);
     renderSpread();
+    /* 목록을 다시 그리면 눌렀던 버튼이 사라져 초점이 풀리므로 같은 카드로 되돌려요 */
+    if (hadFocus || keyboardNav) {
+      var btn = $('tarotSpreadCards').querySelector('.spread-card[data-i="' + i + '"]');
+      if (btn) btn.focus({ preventScroll: true });
+    }
     if (picked.length === need) setTimeout(finishPick, 450);
   }
   function startDraw() {
@@ -1203,6 +1288,11 @@
   /* ---------- 이벤트 연결 ---------- */
   function init() {
     if (!$('tarot')) return;
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') keyboardNav = true;
+    });
+    document.addEventListener('pointerdown', function () { keyboardNav = false; });
+    if ($('tarotResult')) $('tarotResult').setAttribute('tabindex', '-1');
     document.querySelectorAll('.tarot-menu').forEach(function (b) {
       b.addEventListener('click', function () { selectMenu(b.dataset.menu); });
     });

@@ -679,3 +679,10 @@ body.result-loading-open{overflow:hidden}
   .pillars .head{word-break:keep-all;line-height:1.35}
   .year .ybox{justify-self:start}
 }
+
+/* 키보드 초점: 타로 카드에서 초점이 눈에 보이게 */
+.spread-card:focus-visible,.tcard:focus-visible{outline:3px solid #ffcf7d;outline-offset:3px;z-index:2}
+.spread-card:focus-visible{transform:translateY(-6px)}
+.spread-card.picked:focus-visible{transform:translateY(-12px);outline-color:#fff}
+#tarotResult:focus{outline:none}
+#tarotResult:focus-visible{outline:3px solid #ffcf7d;outline-offset:4px;border-radius:16px}
