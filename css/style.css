@@ -545,3 +545,10 @@ input[type=number]:disabled{opacity:.45}
 .t-summary p{margin:0;line-height:1.7}
 .tarot-shop-title{font-size:20px;margin:22px 0 8px}
 @media(prefers-reduced-motion:reduce){.tcard-inner{transition:none}}
+/* 320px 폭에서 로고와 메뉴가 맞닿지 않게 */
+@media(max-width:360px){
+  .top .wrap{padding-left:12px;padding-right:12px;gap:10px}
+  .logo b{width:26px;height:26px;font-size:14px}
+  .top nav{gap:5px}
+  .top nav a{font-size:13px;padding:6px 9px}
+}
