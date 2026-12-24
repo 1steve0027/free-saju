@@ -580,13 +580,18 @@
     f.src = /Android/i.test(navigator.userAgent) ? 'intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end' : 'kakaotalk://launch';
     document.body.appendChild(f); setTimeout(function () { f.remove(); }, 3000);
   }
-  function copyForKakao() {
-    var fail = function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 카카오톡에 보내 주세요: ' + MAIN_URL; };
-    var done = function () {
-      $('toast').textContent = IS_PHONE ? '메시지와 링크를 복사했어요. 카카오톡 대화방에 붙여넣어 보내 주세요.' : '메시지와 링크를 복사했어요. PC 카카오톡에 붙여넣어 보내 주세요.';
-    };
-    copyText(shareText() + '\n' + MAIN_URL, done, fail);
+  function sendToKakao(text) {
+    if (IS_PHONE) {
+      copyText(text, function () {}, function () {});
+      $('toast').textContent = '카카오톡 공유 화면을 여는 중이에요. 안 열리면 복사된 내용을 붙여넣어 주세요.';
+      location.href = 'kakaotalk://send?text=' + encodeURIComponent(text);
+    } else {
+      copyText(text,
+        function () { $('toast').textContent = '메시지와 링크를 복사했어요. PC 카카오톡에 붙여넣어 보내 주세요.'; },
+        function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 카카오톡에 보내 주세요: ' + MAIN_URL; });
+    }
   }
+  function copyForKakao() { sendToKakao(shareText() + '\n' + MAIN_URL); }
   function doShare() {
     if (!last) return;
     if (kakaoReady()) {
@@ -611,9 +616,7 @@
     var text = '🔮 내 사주 결과\n' + $('spTitle').textContent + '\n' +
       [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ') + '\n' +
       C.fortuneYear + '년 운세와 오늘의 운세까지 무료로 봤어요. 너도 봐봐!\n' + MAIN_URL;
-    copyText(text,
-      function () { $('toast').textContent = '내 사주 결과를 복사했어요. 카톡 대화방에 붙여넣어 보내 주세요.'; },
-      function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
+    sendToKakao(text);
   });
   $('fabShare').addEventListener('click', doShare);
   function renderShare(o, r) {
