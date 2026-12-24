@@ -786,11 +786,26 @@
       '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
+    var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
+      ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
+      ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
-      sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n너도 궁합 봐봐 👉 ' + MAIN_URL);
+      sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var m = q.get('m');
+    if (m && /^\d{8}-\d{8}$/.test(m)) {
+      var parts = m.split('-');
+      $('mBirth1').value = parts[0]; $('mBirth2').value = parts[1];
+      if (q.get('n1')) $('mName1').value = q.get('n1');
+      if (q.get('n2')) $('mName2').value = q.get('n2');
+      $('matchBtn').click();
+    }
+  })();
 
   /* ---------- 결과 이미지 저장 ---------- */
   var EL_HEX = ['#2fae6f', '#f0553f', '#e0a63a', '#a9b2bf', '#3f6fe0'];
