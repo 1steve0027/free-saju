@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261224c">
+<link rel="stylesheet" href="css/style.css?v=20261224d">
 </head>
 <body>
 <header class="top">
@@ -59,7 +59,7 @@
       </svg>
     </div>
 
-    <form class="form" id="sajuForm" novalidate>
+    <form class="form" id="sajuForm" novalidate autocomplete="off">
       <h2>누구의 사주를 볼까요?</h2>
       <p class="sub">가족, 친구 사주도 볼 수 있어요.</p>
 
@@ -119,6 +119,7 @@
 
       <button class="btn full" type="submit">사주풀이 보기</button>
       <p class="err" id="err" role="alert"></p>
+      <p class="privacy">🔒 <b>개인정보는 절대 저장하지 않아요.</b><br>이름과 생년월일은 내 기기 안에서만 계산돼요.</p>
     </form>
   </div>
 </section>
@@ -256,7 +257,7 @@
 <footer>
   <div class="wrap">
     <p class="disc-f" id="disc2"></p>
-    <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 생년월일은 서버로 보내지지 않고 브라우저 안에서만 계산돼요.</p>
+    <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 이름과 생년월일은 저장하거나 서버로 보내지 않고, 브라우저 안에서만 계산해요.</p>
     <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
   </div>
 </footer>
@@ -268,7 +269,7 @@
 <script src="js/animals.js"></script>
 <script src="js/items.js"></script>
 <script src="js/config.js?v=20261224b"></script>
-<script src="js/app.js?v=20261224b"></script>
+<script src="js/app.js?v=20261224d"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

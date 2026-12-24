@@ -396,15 +396,6 @@
   }
 
   /* ---------- 공유 링크 ---------- */
-  function toQuery(o) {
-    var q = new URLSearchParams();
-    if (o.name) q.set('n', o.name);
-    q.set('g', o.gender); q.set('c', o.calendar === 'lunar' ? (o.leap ? 'l1' : 'l') : 's');
-    q.set('d', o.year + '-' + o.month + '-' + o.day);
-    if (o.hour !== null) q.set('t', o.hour + '-' + o.minute);
-    q.set('p', o.placeIndex); if (o.jasi === 'split') q.set('j', 's');
-    return q.toString();
-  }
   function fromQuery() {
     var q = new URLSearchParams(location.search);
     if (!q.get('d')) return false;
@@ -478,9 +469,10 @@
     $('name').value = ''; $('year').value = ''; $('month').value = ''; fillDays(); $('hour').value = ''; syncTime();
     $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('name').focus();
   });
-  function resultUrl() { return location.origin + location.pathname + '?' + toQuery(last.o); }
+  // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
+  var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
   function copyLink(msg) {
-    var url = resultUrl();
+    var url = MAIN_URL;
     var done = function () { $('toast').textContent = msg; };
     var show = function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + url; };
     try {
@@ -489,15 +481,13 @@
     } catch (e) { show(); }
   }
   $('copyBtn').addEventListener('click', function () {
-    if (last) copyLink('결과 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
+    if (last) copyLink('링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
   });
   function shareText() {
     var nature = T.dayStem[last.r.pillars.day.stem].nature;
-    var who = last.o.name ? last.o.name + '님은' : '나는';
-    return who + ' ' + nature + '의 사주래요 🔮 2027년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
+    return '나는 ' + nature + '의 사주래요 🔮 2027년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
   }
-  // 카카오톡 보내기: 항상 메인 주소로 보냄 (결과 링크는 '링크 복사'에서)
-  var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
+  // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   // 카카오 JavaScript 키는 등록한 도메인에서만 동작하므로 메인 주소에서만 불러옴
   if (C.kakaoJsKey && MAIN_URL.indexOf(location.origin + '/') === 0) {
@@ -528,7 +518,7 @@
         var link = { mobileWebUrl: MAIN_URL, webUrl: MAIN_URL };
         window.Kakao.Share.sendDefault({
           objectType: 'feed',
-          content: { title: $('spTitle').textContent, description: '2027년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+          content: { title: '나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠', description: '2027년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
           buttons: [{ title: '내 사주 보기', link: link }]
         });
         return;
@@ -548,7 +538,7 @@
     $('spOrb').className = 'sp-orb e' + stemEl(ds); $('spOrb').textContent = S.STEMS_HJ[ds];
     $('spTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠';
     $('spPillars').textContent = [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ');
-    var url = resultUrl(), txt = shareText();
+    var url = MAIN_URL, txt = shareText();
     $('shSms').href = 'sms:?body=' + encodeURIComponent(txt + ' ' + url);
     $('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
     $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(url);
@@ -692,7 +682,7 @@
       var name = '사주-' + (last.o.name || '결과') + '.png';
       var file = (typeof File === 'function') ? new File([blob], name, { type: 'image/png' }) : null;
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file], title: C.siteName, text: '내 사주 결과 이미지예요. ' + resultUrl() }).then(function () { $('toast').textContent = ''; }, function (e) {
+        navigator.share({ files: [file], title: C.siteName, text: '내 사주 결과 이미지예요. ' + MAIN_URL }).then(function () { $('toast').textContent = ''; }, function (e) {
           if (e && e.name === 'AbortError') { $('toast').textContent = ''; return; }
           download(blob, name);
         });
@@ -705,6 +695,10 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     $('toast').textContent = '결과 이미지를 저장했어요. 사진첩이나 다운로드 폴더에서 확인해 보세요.';
   }
-  if (fromQuery()) { run(readForm(), false); $('sharedBanner').hidden = false; }
+  // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
+  if (fromQuery()) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
+    run(readForm(), false); $('sharedBanner').hidden = false;
+  }
   $('myTurn').addEventListener('click', function () { $('sharedBanner').hidden = true; setTimeout(function () { $('againBtn').click(); }, 0); });
 })();
