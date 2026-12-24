@@ -63,10 +63,8 @@
     var h = opt('', '모름', true);
     for (i = 0; i < 24; i++) h += opt(i, (i < 10 ? '0' : '') + i + '시');
     $('hour').innerHTML = h;
-    var mi = '';
-    for (i = 0; i < 60; i++) mi += opt(i, (i < 10 ? '0' : '') + i + '분');
-    $('minute').innerHTML = mi;
-    $('place').innerHTML = REGIONS.map(function (p, k) { return opt(k, p[0], k === 0); }).join('');
+    // 태어난 곳 기본값은 '해외·모름(보정 안 함)'. 서울로 미리 골라 두면 다른 지역 사람이 틀린 보정을 받아요.
+    $('place').innerHTML = REGIONS.map(function (p, k) { return opt(k, p[0], k === REGIONS.length - 1); }).join('');
     fillPlace2(0);
   }
   function fillDays() {
@@ -88,12 +86,12 @@
     var pr = +$('place').value, pc = $('place2').hidden ? 0 : +$('place2').value, place = placeOf(pr, pc);
     return {
       name: $('name').value.trim(),
-      gender: $('gM').checked ? 'M' : 'F',
+      gender: $('gM').checked ? 'M' : ($('gF').checked ? 'F' : ''),
       calendar: $('calL').checked ? 'lunar' : 'solar',
       leap: $('calL').checked && $('leap').checked,
       year: $('year').value, month: $('month').value, day: $('day').value,
       hour: $('hour').value === '' ? null : +$('hour').value,
-      minute: +$('minute').value,
+      minute: Math.max(0, Math.min(59, +$('minute').value || 0)),
       lon: place.lon, placeLabel: place.label, placeIndex: pr + '-' + pc,
       jasi: $('jSplit').checked ? 'split' : 'trad'
     };
@@ -101,6 +99,7 @@
 
   function run(o, scroll) {
     $('err').textContent = '';
+    if (!o.gender) { $('err').textContent = '성별을 골라 주세요. 대운 방향 계산에 필요해요.'; $('gF').focus(); return; }
     if (!o.year || !o.month || !o.day) { $('err').textContent = '태어난 해, 달, 날을 모두 골라 주세요.'; return; }
     var r;
     try { r = S.calc(o); } catch (e) { $('err').textContent = e.message; return; }
@@ -197,16 +196,18 @@
     }).join('');
     $('elStrong').textContent = max >= 3 ? T.element[strongEls[0]].strong : '어느 한 기운이 지나치게 몰리지 않은 편이에요.';
     var W = T.element[weakest];
-    $('elWeak').textContent = W.weak;
+    $('elWeak').textContent = weakEls.length > 1
+      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요. 아래 행운템은 ' + EL_NAME[weakest] + ' 기운 기준으로 골랐어요.'
+      : W.weak;
     $('fills').innerHTML = [['채워 주는 색', W.color], ['채워 주는 음식', W.food], ['채워 주는 습관', W.habit], ['좋은 방향', W.dir]]
       .map(function (f) { return '<div><small>' + f[0] + '</small>' + f[1] + '</div>'; }).join('');
 
     // 쿠팡 추천
-    renderShop(weakest);
+    renderShop(weakest, weakEls);
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
-    $('tip1').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">' + esc(nick) + ', 행운의 색은 <b>' + W.color + '</b>' + josa(W.color, '이에요', '예요').slice(W.color.length) + '. ' + W.habit.split(',')[0] + '부터 해 봐요!</div>';
+    $('tip1').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">' + esc(nick) + ', 오행은 타고난 재료예요. 오늘 하루의 흐름은 아래 <b>오늘 운세</b>에서 확인해 봐요!</div>';
     $('tip2').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">이제 10년마다 바뀌는 <b>대운</b>을 볼 차례예요. 지금 내가 어느 시기에 있는지 확인해 봐요!</div>';
 
     // 십신 별
@@ -248,36 +249,47 @@
         var t = '<p>' + tp.money.jae[level(gc.jae)] + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.money.sik + '</p>';
         if (gc.bi >= 3) t += '<p>' + tp.money.bi + '</p>';
-        return t;
+        return t + '<p class="callout">' + tp.money.tip + '</p>';
       }],
       ['relation', tp.relation.title, function () {
         var t = '<p>' + tp.relation.bi[level(gc.bi)] + '</p>';
         if (gc.in >= 2) t += '<p>' + tp.relation.in + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.relation.sik + '</p>';
-        return t;
+        return t + '<p class="callout">' + tp.relation.tip + '</p>';
       }],
       ['love', tp.love.title, function () {
         var L = o.gender === 'M' ? tp.love.male : tp.love.female;
         var t = '<p>' + L[level(gc[L.star])] + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.love.sik + '</p>';
-        return t;
+        return t + '<p class="callout">' + tp.love.tip + '</p>';
       }],
       ['work', tp.work.title, function () {
         var t = '<p>' + tp.work.gwan[level(gc.gwan)] + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.work.sik + '</p>';
         if (gc.in >= 2) t += '<p>' + tp.work.in + '</p>';
         if (gc.jae >= 2) t += '<p>' + tp.work.jae + '</p>';
-        return t;
+        return t + '<p class="callout">' + tp.work.tip + '</p>';
       }]
     ];
     $('tabs').innerHTML = tabs.map(function (t, i) {
-      return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-selected="' + (i === 0) + '" data-i="' + i + '">' + t[1] + '</button>';
+      return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="panel" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-i="' + i + '">' + t[1] + '</button>';
     }).join('');
-    function show(i) {
-      Array.prototype.forEach.call($('tabs').children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); });
+    function show(i, focus) {
+      Array.prototype.forEach.call($('tabs').children, function (b, k) {
+        b.setAttribute('aria-selected', String(k === i));
+        b.tabIndex = k === i ? 0 : -1;
+      });
+      $('panel').setAttribute('aria-labelledby', 'tab-' + tabs[i][0]);
       $('panel').innerHTML = tabs[i][2]();
+      if (focus) $('tabs').children[i].focus();
     }
     $('tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+    $('tabs').onkeydown = function (e) {
+      var cur = Array.prototype.indexOf.call($('tabs').children, document.activeElement);
+      if (cur < 0) return;
+      if (e.key === 'ArrowRight') show((cur + 1) % tabs.length, true);
+      else if (e.key === 'ArrowLeft') show((cur + tabs.length - 1) % tabs.length, true);
+    };
     show(0);
   }
 
@@ -304,10 +316,10 @@
     $('yearTitle').textContent = G.title + '예요';
     var extra = '';
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
-    if (counts[ye] === 0 || counts[be] === 0) extra = ' 올해는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
+    if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    $('yearText').textContent = G.text + extra;
-    $('yearRate').textContent = '올해 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
+    $('yearText').textContent = G.text + extra + (G.advice ? ' ' + G.advice : '');
+    $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
   function renderMonths(ds, counts) {
@@ -324,11 +336,16 @@
     function show(i) {
       Array.prototype.forEach.call($('months').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
       var d = monthData[i], G = T.god[d.god];
-      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + G.title + ' <span class="rate">' + starStr(d.sc) + '</span></h3><p>' + G.text + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
+      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + G.title + ' <span class="rate">' + starStr(d.sc) + '</span></h3><p>' + G.text + (G.advice ? ' ' + G.advice : '') + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     var now = new Date();
-    show(now.getFullYear() === Y ? now.getMonth() : 0);
+    if (now.getFullYear() === Y) show(now.getMonth());
+    else { // 신년운을 미리 보는 시기에는 가장 흐름이 좋은 달부터 보여 줘요
+      var best = 0;
+      monthData.forEach(function (d, i) { if (d.sc > monthData[best].sc) best = i; });
+      show(best);
+    }
   }
 
   function renderDaeun(r, s, counts) {
@@ -350,49 +367,35 @@
       var se = stemEl(d.stem), be = S.BRANCH_ELEMENT[d.branch], note = '';
       if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 대운이에요.';
       else if (counts[se] >= 3 || counts[be] >= 3) note = ' 이미 강한 ' + EL_NAME[counts[se] >= 3 ? se : be] + ' 기운이 더해지니 지나치지 않게 조절하세요.';
-      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + G.text + note + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
+      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + G.text + note + (G.advice ? ' ' + G.advice : '') + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
     }
     $('daeun').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     show(nowIdx >= 0 ? nowIdx : 0);
   }
 
-  var shopReq = 0;
   function productCard(it, el) {
     var key = EL_KEYS[el];
     var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
       : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, key) + '</div>' : '');
     var price = it.price ? '<span>' + Number(it.price).toLocaleString('ko-KR') + '원' + (it.rocket ? ' · 로켓배송' : '') + '</span>' : (it.desc ? '<span>' + esc(it.desc) + '</span>' : '');
-    var url = it.url || C.coupang.popupLink;
+    // 상품별 파트너스 링크(url)가 있으면 그걸 쓰고, 없으면 그 상품의 쿠팡 검색 결과로 보내요.
+    // (예전에는 네 카드가 모두 같은 쿠팡 홈 링크로 가서 눌러도 상품을 찾을 수 없었어요)
+    var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
-    return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>행운템 보러 가기 →</em></a>';
+    var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
+    var go = it.url ? '행운템 보러 가기 →' : '쿠팡에서 검색하기 →';
+    return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
-  function renderShop(el) {
-    var key = EL_KEYS[el], my = ++shopReq;
-    var ph = document.querySelector('#cpBanner .banner-ph');
-    var title = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 행운템';
-    if ($('cpCtaSub')) $('cpCtaSub').textContent = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운, 행운의 색 ' + T.element[el].color + ' 아이템을 쿠팡에서 만나 보세요';
+  function renderShop(el, weakEls) {
+    var key = EL_KEYS[el];
     $('disc1').textContent = C.coupang.disclosure;
-    $('shopTitle').textContent = '나의 행운템';
-    $('products').hidden = true;
-    if (ph) ph.hidden = false;
-    // 1) 직접 넣은 상품 링크
-    var items = ((C.coupang.products && C.coupang.products[key]) || []).filter(function (it) { return it.url || C.coupang.popupLink; });
-    if (C.coupang.showProducts && items.length) {
-      $('shopTitle').textContent = title;
-      $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
-      $('products').hidden = false;
-      if (ph) ph.hidden = true;
-      return;
-    }
-    // 2) 쿠팡 파트너스 API (Cloudflare 서버 함수 _worker.js가 있어야 동작)
-    if (!C.coupang.api || !window.fetch) return;
-    fetch('api/coupang?el=' + key).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (my !== shopReq || !d || !d.ok || !d.items || !d.items.length) return;
-      $('shopTitle').textContent = title;
-      $('products').innerHTML = d.items.map(function (it) { return productCard(it, el); }).join('');
-      $('products').hidden = false;
-      if (ph) ph.hidden = true;
-    }).catch(function () {});
+    $('shopTitle').textContent = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 행운템';
+    $('shopNote').textContent = weakEls && weakEls.length > 1
+      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해서, ' + EL_NAME[el] + ' 기운 아이템부터 골랐어요.'
+      : '';
+    var items = (C.coupang.products && C.coupang.products[key]) || [];
+    $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
+    $('products').hidden = !items.length;
   }
 
   /* ---------- 공유 링크 ---------- */
@@ -430,9 +433,31 @@
   $('hour').addEventListener('change', syncTime);
   $('sajuForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    modalShownFor = null; // 새 결과에서는 팝업을 한 번만, 오늘 운세까지 본 뒤에 띄워요
     run(readForm(), true);
-    if (last && !$('result').hidden) openModal();
   });
+  // 생년월일 숫자 8자리 빠른 입력 ↔ 연/월/일 선택 동기화
+  $('birth8').addEventListener('input', function () {
+    var v = $('birth8').value.replace(/\D/g, '').slice(0, 8);
+    $('birth8').value = v;
+    if (v.length !== 8) return;
+    $('year').value = String(+v.slice(0, 4));
+    $('month').value = String(+v.slice(4, 6));
+    fillDays();
+    $('day').value = String(+v.slice(6, 8));
+  });
+  ['year', 'month', 'day'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      var y = $('year').value, m = $('month').value, d = $('day').value;
+      if (y && m && d) $('birth8').value = y + ('0' + m).slice(-2) + ('0' + d).slice(-2);
+    });
+  });
+  // 첫 화면 신년운 연도 문구
+  (function () {
+    var Y = C.fortuneYear;
+    var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
+    $('kicker').textContent = Y + ' ' + gzKo(yp) + '년 운세까지 무료';
+  })();
 
   /* ---------- 쿠팡 팝업 ---------- */
   var lastFocus = null;
@@ -445,13 +470,12 @@
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
-    $('cpModalLink').focus();
+    $('cpModalClose').focus();
   }
   function closeModal() {
     if ($('cpModal').hidden) return;
     $('cpModal').hidden = true;
     document.body.classList.remove('locked');
-    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   $('cpModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
@@ -465,27 +489,53 @@
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     }
   });
+  // 팝업은 결과를 먼저 본 뒤에: 오늘 운세 칸이 화면에 들어오면 한 번만 띄워요
+  var modalShownFor = null;
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && last && modalShownFor !== last && C.coupang.popup) {
+          modalShownFor = last;
+          setTimeout(function () { if (last === modalShownFor && !$('result').hidden) openModal(); }, 1200);
+        }
+      });
+    }, { threshold: 0.35 }).observe($('r-today'));
+  }
   $('againBtn').addEventListener('click', function () {
-    $('name').value = ''; $('year').value = ''; $('month').value = ''; fillDays(); $('hour').value = ''; syncTime();
+    $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
+    $('hour').value = ''; $('minute').value = ''; syncTime();
+    $('gF').checked = false; $('gM').checked = false;
+    $('place').value = String(REGIONS.length - 1); fillPlace2(0);
     $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('name').focus();
   });
   // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
   var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    return ok;
+  }
+  function copyText(text, done, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { if (fallbackCopy(text)) done(); else fail(); });
+    } else if (fallbackCopy(text)) done();
+    else fail();
+  }
   function copyLink(msg) {
-    var url = MAIN_URL;
-    var done = function () { $('toast').textContent = msg; };
-    var show = function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + url; };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, show);
-      else show();
-    } catch (e) { show(); }
+    copyText(MAIN_URL,
+      function () { $('toast').textContent = msg; },
+      function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
   }
   $('copyBtn').addEventListener('click', function () {
     if (last) copyLink('링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
   });
   function shareText() {
     var nature = T.dayStem[last.r.pillars.day.stem].nature;
-    return '나는 ' + nature + '의 사주래요 🔮 2027년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
+    return '나는 ' + nature + '의 사주래요 🔮 ' + C.fortuneYear + '년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
   }
   // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -509,7 +559,7 @@
       $('toast').textContent = IS_PHONE ? '메시지와 링크를 복사했어요. 카카오톡 대화방에 붙여넣어 보내 주세요.' : '메시지와 링크를 복사했어요. PC 카카오톡에 붙여넣어 보내 주세요.';
       if (IS_PHONE) openKakaoTalk();
     };
-    try { navigator.clipboard.writeText(shareText() + '\n' + MAIN_URL).then(done, fail); } catch (e) { fail(); }
+    copyText(shareText() + '\n' + MAIN_URL, done, fail);
   }
   function doShare() {
     if (!last) return;
@@ -518,7 +568,7 @@
         var link = { mobileWebUrl: MAIN_URL, webUrl: MAIN_URL };
         window.Kakao.Share.sendDefault({
           objectType: 'feed',
-          content: { title: '나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠', description: '2027년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+          content: { title: '나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠', description: C.fortuneYear + '년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
           buttons: [{ title: '내 사주 보기', link: link }]
         });
         return;
@@ -531,6 +581,8 @@
       });
     } else copyForKakao();
   }
+  // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
+  if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '카카오톡에 붙여넣을 메시지 복사';
   $('shareBtn').addEventListener('click', doShare);
   $('fabShare').addEventListener('click', doShare);
   function renderShare(o, r) {
