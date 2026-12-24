@@ -26,8 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zj">
-<link rel="stylesheet" href="css/style.css?v=20261224zj">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zk">
+<link rel="stylesheet" href="css/style.css?v=20261224zk">
 </head>
 <body>
 <header class="top">
@@ -37,6 +37,7 @@
   </div>
 </header>
 
+<main>
 <section class="hero" id="form">
   <div class="wrap">
     <div>
@@ -58,27 +59,12 @@
         <div class="pv-head"><span>결과 미리보기</span><b>가입 없이 바로 확인</b></div>
         <div class="pv-pillars"><span>辛<small>시주</small></span><span class="pv-me">庚<small>일주(나)</small></span><span>辛<small>월주</small></span><span>庚<small>연주</small></span></div>
         <p>“바위의 사주 · 말띠”처럼 내 기운, 오행 분포, 오늘 운세, 2027년 신년운, 대운까지 한 번에 나와요.</p>
-        <div class="pv-tags"><span>오행 분석</span><span>오늘 운세</span><span>궁합</span><span>행운템</span></div>
       </div>
     </div>
 
     <form class="form" id="sajuForm" novalidate autocomplete="off">
       <h2>누구의 사주를 볼까요?</h2>
       <p class="sub">가족, 친구 사주도 볼 수 있어요.</p>
-
-      <div class="field">
-        <label for="name">이름 (선택)</label>
-        <input type="text" id="name" maxlength="20" placeholder="예) 홍길동" autocomplete="off">
-      </div>
-
-      <div class="field">
-        <span class="lab" id="genderLab">성별</span>
-        <div class="seg" role="radiogroup" aria-labelledby="genderLab">
-          <label><input type="radio" name="gender" id="gF" value="F"><span>여자</span></label>
-          <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
-        </div>
-        <p class="hint">대운이 흘러가는 방향을 계산할 때 써요.</p>
-      </div>
 
       <div class="field">
         <span class="lab" id="calLab">생년월일</span>
@@ -93,6 +79,20 @@
           <select id="day" aria-label="태어난 날"></select>
         </div>
         <label class="check" id="leapWrap" hidden><input type="checkbox" id="leap"> 윤달이에요</label>
+      </div>
+
+      <div class="field">
+        <label for="name">이름 (선택)</label>
+        <input type="text" id="name" maxlength="20" placeholder="예) 홍길동" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <span class="lab" id="genderLab">성별</span>
+        <div class="seg" role="radiogroup" aria-labelledby="genderLab">
+          <label><input type="radio" name="gender" id="gF" value="F"><span>여자</span></label>
+          <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
+        </div>
+        <p class="hint">대운이 흘러가는 방향을 계산할 때 써요.</p>
       </div>
 
       <div class="field">
@@ -150,7 +150,7 @@
   </div>
 </section>
 
-<main id="result" hidden aria-live="polite">
+<section id="result" hidden aria-live="polite">
   <div class="rhead">
     <div class="me-wrap" id="meOrbit" role="img" aria-label="나의 일간과 오행 분포"><div class="ring r2"></div><div class="ring r1"></div><div class="me" id="meCircle"></div><div class="ani-badge" id="meAnimal"></div></div>
     <div class="eyebrow" id="sumEyebrow"></div>
@@ -230,8 +230,6 @@
       <div class="panel" id="monthPanel"></div>
     </section>
 
-    <div class="cp-banner" data-cp-id="1071735" data-cp-w="300" data-cp-h="250" aria-label="쿠팡 파트너스 배너"></div>
-
     <div class="tip" id="tip2"></div>
 
     <section class="sec" id="r-daeun">
@@ -248,8 +246,6 @@
       <div class="mgrid" id="matchGrid"></div>
       <p class="hint">태어난 해의 띠로 보는 궁합이에요. 재미로 참고해 주세요.</p>
     </section>
-
-    <div class="cp-banner" data-cp-id="1071734" data-cp-w="680" data-cp-h="140" aria-label="쿠팡 파트너스 배너"></div>
 
     <section class="sec share" id="r-share">
       <div class="eyebrow">친구에게 자랑하기</div>
@@ -273,7 +269,7 @@
       <button class="again" type="button" id="againBtn">다른 사람 사주도 보기 →</button>
     </section>
   </div>
-</main>
+</section>
 
 <button class="fab" type="button" id="fabShare" hidden aria-label="카카오톡으로 보내기"><img class="ktalk" src="icons/kakaotalk.png" width="28" height="28" alt="">공유</button>
 
@@ -299,22 +295,24 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <div class="wrap">
     <p class="disc-f" id="disc2"></p>
     <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 이름과 생년월일은 저장하거나 서버로 보내지 않고, 브라우저 안에서만 계산해요. 단, 궁합 결과 공유 링크는 예외로 두 사람의 이름과 생년월일시가 링크 주소에 포함돼요.</p>
     <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
-    <p>방문자수 <img src="https://hits.sh/free-saju.kro.kr.svg?style=flat-square&label=today%2Ftotal&color=7B5CFF" alt="방문자수" style="vertical-align:middle;height:20px"></p>
+    <p>방문자수 <img src="https://hits.sh/free-saju.kro.kr.svg?view=today-total&style=flat-square&label=today%2Ftotal&color=7B5CFF" alt="오늘/전체 방문자수" style="vertical-align:middle;height:20px"></p>
   </div>
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zj"></script>
-<script src="js/saju.js?v=20261224zj"></script>
-<script src="js/content.js?v=20261224zj"></script>
-<script src="js/animals.js?v=20261224zj"></script>
-<script src="js/items.js?v=20261224zj"></script>
-<script src="js/config.js?v=20261224zj"></script>
-<script src="js/app.js?v=20261224zj"></script>
+<script src="js/data.js?v=20261224zk"></script>
+<script src="js/saju.js?v=20261224zk"></script>
+<script src="js/content.js?v=20261224zk"></script>
+<script src="js/animals.js?v=20261224zk"></script>
+<script src="js/items.js?v=20261224zk"></script>
+<script src="js/config.js?v=20261224zk"></script>
+<script src="js/app.js?v=20261224zk"></script>
 </body>
 </html>

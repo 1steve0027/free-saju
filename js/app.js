@@ -121,18 +121,20 @@
       $('err').scrollIntoView({block:'center'});
       if (focusId) $(focusId).focus({preventScroll:true});
     }
-    if (!o.gender) { fail('성별을 골라 주세요. 대운 방향 계산에 필요해요.', 'gF'); return; }
     var b8 = $('birth8').value.replace(/\D/g, '');
     if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19650515', 'birth8'); return; }
-    if (!o.year || !o.month || !o.day) { fail('태어난 해, 달, 날을 모두 골라 주세요.', 'birth8'); return; }
-    var y = +o.year, m = +o.month, d = +o.day;
-    if (m < 1 || m > 12) { fail(m + '월은 없는 달이에요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
+    var y, m, d;
+    if (b8.length === 8) { y = +b8.slice(0, 4); m = +b8.slice(4, 6); d = +b8.slice(6, 8); }
+    else if (!o.year || !o.month || !o.day) { fail('태어난 해, 달, 날을 모두 골라 주세요.', 'birth8'); return; }
+    else { y = +o.year; m = +o.month; d = +o.day; }
+    if (y < 1901) { fail(y + '년은 계산할 수 있는 범위(1901년 이후)를 벗어났어요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
+    if (m < 1 || m > 12) { fail(m + '월은 없는 달이에요. 생년월일 8자리 중 달 부분을 다시 확인해 주세요.', 'birth8'); return; }
     var maxDay = o.calendar === 'lunar' ? 30 : new Date(y, m, 0).getDate();
-    if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
-    if (o.calendar !== 'lunar') {
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      if (new Date(y, m - 1, d) > today) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
-    }
+    if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일 8자리 중 날 부분을 다시 확인해 주세요.', 'birth8'); return; }
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (y > today.getFullYear() || (o.calendar !== 'lunar' && new Date(y, m - 1, d) > today)) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
+    if (!o.gender) { fail('성별을 골라 주세요. 대운 방향 계산에 필요해요.', 'gF'); return; }
+    o.year = y; o.month = m; o.day = d;
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;
     try { r = S.calc(o); } catch (e) { fail(e.message); return; }
@@ -256,7 +258,7 @@
     renderTabs(o, dsInfo, groupCount);
 
     // 신년운
-    renderYear(ds, counts);
+    renderYear(ds, counts, r.solar.year);
     // 월운
     renderMonths(ds, counts);
     // 대운
@@ -336,7 +338,18 @@
   }
   function starStr(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
 
-  function renderYear(ds, counts) {
+  function minorText(t) {
+    return t.replace(/독립·이직·새 프로젝트/g, '새 동아리·공부 프로젝트')
+      .replace(/이직·전환·기획/g, '진로·전공 선택과 발표')
+      .replace(/이직·전환/g, '진로·전공 선택').replace(/이직/g, '진로 선택')
+      .replace(/승진·합격·계약/g, '시험·진학').replace(/승진/g, '좋은 성적').replace(/합격/g, '진학')
+      .replace(/자격 준비/g, '공부 습관').replace(/자격·연구·전문 기술/g, '공부·탐구 활동')
+      .replace(/영업·유통·사람을 만나는 일/g, '발표·동아리 활동')
+      .replace(/투자·사업 제안/g, '용돈·저축 계획').replace(/사업/g, '활동')
+      .replace(/월급·계약/g, '용돈·저축').replace(/부동산/g, '저축').replace(/계약/g, '약속')
+      .replace(/윗사람/g, '선생님').replace(/직장/g, '학교');
+  }
+  function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
     var g = S.tenGod(ds, yp.stem), G = T.god[g];
@@ -349,8 +362,10 @@
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    $('yearText').textContent = (G.year || G.text).replace('올해는', Y + '년은') + extra + (G.advice ? ' ' + G.advice : '');
-    $('yearTopics').innerHTML = [['💰 재물', YD.money], ['💗 연애', YD.love], ['💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
+    var minor = birthYear && (Y - birthYear) < 19;
+    var yearBody = (G.year || G.text).replace('올해는', Y + '년은') + extra + (G.advice ? ' ' + G.advice : '');
+    $('yearText').textContent = minor ? minorText(yearBody) : yearBody;
+    $('yearTopics').innerHTML = [['💰 재물', YD.money], ['💗 연애', YD.love], [minor ? '📚 학업' : '💼 직업', minor && YD.work ? minorText(YD.work) : YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
@@ -435,7 +450,7 @@
     $('products').hidden = !items.length;
     loadBanners();
   }
-  // 쿠팡 다이나믹 배너 3개: 결과가 보일 때 한 번만 불러와요
+  // 쿠팡 다이나믹 배너 1개: 결과가 보일 때 한 번만 불러와요
   var bannersLoaded = false;
   function loadBanners() {
     if (bannersLoaded) return;
@@ -694,12 +709,12 @@
     $('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
     $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(url);
   }
-  // 결과가 보이는 동안 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
+  // 여덟 글자 칸을 지난 뒤에만 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
   var fabOn = false;
   function syncFab() {
-    if ($('result').hidden) { $('fabShare').hidden = true; return; }
-    var r = $('result').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
-    var show = r.top < vh * 0.2 && s.top > vh;
+    if ($('result').hidden) { fabOn = false; $('fabShare').hidden = true; return; }
+    var p = $('r-pillars').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
+    var show = p.bottom <= 72 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
   }
   window.addEventListener('scroll', syncFab, { passive: true });
@@ -792,7 +807,7 @@
       return { t: '삼합', s: 14, d: '함께하면 일이 술술 풀리는 최고의 조합 중 하나예요' };
     if (YUKHAP[a] === b) return { t: '육합', s: 12, d: '서로 끌리고 감싸 주는 인연의 합이에요' };
     if ((a + 6) % 12 === b) return { t: '충', s: -12, d: '성향이 정반대라 부딪히기 쉽지만, 그만큼 자극과 성장이 커요' };
-    return { t: '무난', s: 2, d: '큰 충돌 없이 맞춰 갈 수 있는 조합이에요' };
+    return { t: '무난한', s: 2, d: '큰 충돌 없이 맞춰 갈 수 있는 조합이에요' };
   }
   function elRel(e1, e2, n1, n2) {
     n1 = n1 || '첫 번째 사람'; n2 = n2 || '두 번째 사람';
@@ -928,6 +943,7 @@
       if (q.get('h1') !== null && q.get('h1') !== '') $('mHour1').value = q.get('h1');
       if (q.get('h2') !== null && q.get('h2') !== '') $('mHour2').value = q.get('h2');
       $('matchBtn').click();
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     }
   })();
 
