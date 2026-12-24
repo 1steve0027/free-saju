@@ -980,8 +980,18 @@
     } else renderCards();
     syncActionButtons();
     if (allFlipped()) {
-      renderResult();
-      $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      function showTarotResult() {
+        renderResult();
+        $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (!window.SAJU_LOADING) showTarotResult();
+      else if (!window.SAJU_LOADING(
+        '카드의 뜻을 읽는 중이에요',
+        '고른 카드들의 흐름을 이어보고 있어요',
+        showTarotResult
+      )) {
+        setTimeout(showTarotResult, 1050);
+      }
     }
   }
   function renderSpread() {
@@ -1009,7 +1019,7 @@
     /* 고른 카드는 순서대로 자동으로 뒤집혀요 */
     clearAutoFlip();
     drawn.forEach(function (_, i) {
-      autoFlipTimers.push(setTimeout(function () { flip(i); }, 450 + i * 500));
+      autoFlipTimers.push(setTimeout(function () { flip(i); }, 300 + i * 350));
     });
   }
   function pickSpread(i) {

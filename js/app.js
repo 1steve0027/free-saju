@@ -125,7 +125,7 @@
     };
   }
 
-  function run(o, scroll) {
+  function run(o, scroll, onDone) {
     $('err').textContent = '';
     function fail(msg, focusId) {
       disarmModal();
@@ -150,13 +150,23 @@
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;
     try { r = S.calc(o); } catch (e) { fail(e.message); return; }
-    last = { o: o, r: r };
-    render(o, r);
-    $('result').hidden = false;
-    renderShare(o, r); syncFab();
-    if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    // 쿠팡 팝업: 결과를 바로 가리지 않고, 10년 흐름까지 내려본 뒤 한 번만 띄워요
-    armModal();
+    function showResult() {
+      last = { o: o, r: r };
+      render(o, r);
+      $('result').hidden = false;
+      renderShare(o, r); syncFab();
+      if (onDone) onDone();
+      if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // 쿠팡 팝업: 결과를 바로 가리지 않고, 10년 흐름까지 내려본 뒤 한 번만 띄워요
+      armModal();
+    }
+    if (!window.SAJU_LOADING || !window.SAJU_LOADING(
+      '사주팔자를 풀어보는 중이에요',
+      '여덟 글자의 기운을 모으고 있어요',
+      showResult
+    )) {
+      if (!window.SAJU_LOADING) showResult();
+    }
   }
 
   function render(o, r) {
@@ -976,6 +986,7 @@
       genderHtml += '<p class="hint">성별을 선택하면 음양 조화와 연애·결혼 풀이까지 더 자세히 나와요.</p>';
     }
     var box = $('matchResult');
+    function showMatchResult() {
     box.hidden = false;
     box.innerHTML =
       '<div class="match-score">' + score + '점</div>' +
@@ -1010,6 +1021,14 @@
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (!window.SAJU_LOADING || !window.SAJU_LOADING(
+      '두 사람의 기운을 맞춰보는 중이에요',
+      '띠와 성향의 호흡을 살펴보고 있어요',
+      showMatchResult
+    )) {
+      if (!window.SAJU_LOADING) showMatchResult();
+    }
   });
 
   function syncMatchLeap() {
@@ -1122,7 +1141,7 @@
   // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
   if (fromQuery()) {
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
-    run(readForm(), false); $('sharedBanner').hidden = false;
+    run(readForm(), false, function () { $('sharedBanner').hidden = false; });
   }
   $('myTurn').addEventListener('click', function () { $('sharedBanner').hidden = true; setTimeout(function () { $('againBtn').click(); }, 0); });
 })();

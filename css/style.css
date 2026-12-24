@@ -643,3 +643,22 @@ input[type=number]:disabled{opacity:.45}
 .tti-invite p{margin:0;line-height:1.6}
 .mgrid{grid-template-columns:repeat(5,1fr)}
 @media(max-width:420px){.tti-grid{grid-template-columns:repeat(3,1fr)}.tti-pick .ani{width:48px}.mgrid{gap:5px}.mt b{font-size:13px}.mt small{font-size:12px}}
+
+/* 결과 조회 1초 로딩 */
+body.result-loading-open{overflow:hidden}
+.result-loading{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(7,5,26,.72);backdrop-filter:blur(7px);opacity:1;transition:opacity .16s ease}
+.result-loading.is-done{opacity:0;pointer-events:none}
+.result-loading-box{width:min(340px,100%);padding:30px 24px 24px;text-align:center;border:1px solid rgba(196,182,255,.34);border-radius:26px;background:linear-gradient(180deg,rgba(36,28,85,.96),rgba(18,13,51,.97));box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 54px rgba(143,125,255,.28);animation:resultLoadingIn .24s ease both}
+.result-loading-orbit{position:relative;width:104px;height:104px;margin:0 auto 18px;border:1px dashed rgba(196,182,255,.42);border-radius:50%;animation:resultLoadingSpin 1s linear infinite}
+.result-loading-orbit::before{content:"";position:absolute;inset:13px;border:1px solid rgba(196,182,255,.18);border-radius:50%}
+.result-loading-core{position:absolute;inset:29px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c3cbd6 58%,#7d8796);color:#1d1550;font-family:"Gowun Batang","Noto Serif KR",serif;font-size:25px;font-weight:700;box-shadow:0 0 24px rgba(200,210,235,.55);animation:resultLoadingCounter 1s linear infinite}
+.result-loading-orbit i{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);transform:rotate(var(--a)) translateY(-52px)}
+.result-loading-title{margin:0;color:#f1edff;font-size:19px;font-weight:800;line-height:1.45}
+.result-loading-sub{margin:5px 0 0;color:#c9c1ef;font-size:14px;line-height:1.5}
+.result-loading-bar{height:5px;margin-top:20px;overflow:hidden;border-radius:999px;background:rgba(196,182,255,.18)}
+.result-loading-bar i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--grad);transform-origin:left;animation:resultLoadingBar .84s ease-out both}
+@keyframes resultLoadingIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes resultLoadingSpin{to{transform:rotate(360deg)}}
+@keyframes resultLoadingCounter{to{transform:rotate(-360deg)}}
+@keyframes resultLoadingBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.result-loading,.result-loading-box,.result-loading-orbit,.result-loading-core,.result-loading-bar i{animation:none!important;transition:none!important}.result-loading-bar i{transform:scaleX(1)}}
