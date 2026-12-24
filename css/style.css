@@ -686,3 +686,13 @@ body.result-loading-open{overflow:hidden}
 .spread-card.picked:focus-visible{transform:translateY(-12px);outline-color:#fff}
 #tarotResult:focus{outline:none}
 #tarotResult:focus-visible{outline:3px solid #ffcf7d;outline-offset:4px;border-radius:16px}
+
+/* 결과 중간 쿠팡 간편링크 */
+.cp-inline a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border:2px solid color-mix(in srgb,#e4533a 45%,var(--line));border-radius:16px;padding:14px 16px;background:linear-gradient(180deg,color-mix(in srgb,#e4533a 8%,var(--paper)),var(--paper));box-shadow:0 6px 18px rgba(216,70,43,.12)}
+.cp-inline-tag{flex:none;font-size:12px;font-weight:800;color:#fff;background:#d63c1e;border-radius:999px;padding:4px 9px}
+.cp-inline-text{flex:1;min-width:0}
+.cp-inline-text b{display:block;font-size:16px;line-height:1.35}
+.cp-inline-text small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px;line-height:1.4}
+.cp-inline-go{flex:none;font-weight:800;color:#c93a1c;font-size:14.5px;white-space:nowrap}
+.cp-inline-disc{margin:8px 2px 0;font-size:12.5px}
+@media(max-width:480px){.cp-inline a{flex-wrap:wrap}.cp-inline-go{margin-left:auto}}

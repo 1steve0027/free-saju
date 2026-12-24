@@ -546,6 +546,21 @@
     var go = it.url ? '쿠팡에서 보기 →' : '쿠팡에서 검색 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
+
+  // 결과 중간중간 넣는 쿠팡 간편링크: 부족한 기운 상품을 한 개씩 번갈아 보여 줘요.
+  function renderInlineLinks(el, items) {
+    var slots = document.querySelectorAll('[data-cp-slot]');
+    slots.forEach(function (box, i) {
+      var it = items && items.length ? items[i % items.length] : null;
+      if (!it || !it.url) { box.hidden = true; box.innerHTML = ''; return; }
+      box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
+        + '<span class="cp-inline-tag">광고 · 행운템</span>'
+        + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b><small>부족한 ' + EL_NAME[el] + ' 기운 채우기 · ' + esc(it.desc || '') + '</small></span>'
+        + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
+        + (i === 0 ? '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>' : '');
+      box.hidden = false;
+    });
+  }
   function renderShop(el, weakEls) {
     var key = EL_KEYS[el];
     $('disc1').textContent = C.coupang.disclosure;
@@ -558,6 +573,7 @@
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
+    renderInlineLinks(el, items);
     loadBanners();
   }
   // 쿠팡 다이나믹 배너 1개: 결과가 보일 때 한 번만 불러와요
