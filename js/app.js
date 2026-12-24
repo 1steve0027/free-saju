@@ -281,7 +281,8 @@
     // 대운
     renderDaeun(r, s, counts);
     // 오늘의 운세
-    renderToday(ds, counts, weakest);
+    var personSeed = [P.year, P.month, P.day, P.hour].filter(Boolean).reduce(function (a, x, i) { return a + (x.stem + 1) * (17 + i * 31) + (x.branch + 1) * (43 + i * 13); }, ds * 101 + counts.join('') * 7);
+    renderToday(ds, counts, weakest, personSeed);
     // 띠 궁합
     renderMatch(P.year.branch);
   }
@@ -362,6 +363,18 @@
     return Math.max(1, Math.min(5, sc));
   }
   function starStr(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+  /* 별점과 풀이 문구의 방향을 맞추는 공통 문장 */
+  function flowLabel(sc) {
+    return sc >= 5 ? '아주 좋은 흐름' : sc === 4 ? '좋은 흐름' : sc === 3 ? '무난한 흐름' : sc === 2 ? '조심하며 가는 흐름' : '쉬어 가는 흐름';
+  }
+  function flowText(sc, period) {
+    var when = period || '이 시기';
+    if (sc >= 5) return when + '는 별점만큼 흐름이 아주 좋아요. 준비한 일을 적극적으로 밀고 나가도 좋아요.';
+    if (sc === 4) return when + '는 별점만큼 흐름이 좋은 편이에요. 계획한 일을 차근차근 진행해 보세요.';
+    if (sc === 3) return when + '는 별점만큼 무난한 흐름이에요. 크게 벌이기보다 하던 일을 꾸준히 이어 가세요.';
+    if (sc === 2) return when + '는 별점이 낮은 만큼 조심하며 가는 흐름이에요. 큰 결정과 무리한 약속은 서두르지 마세요.';
+    return when + '는 별점이 낮은 만큼 쉬어 가는 흐름이에요. 무리한 결정은 미루고 몸과 마음을 먼저 챙기세요.';
+  }
 
   function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
@@ -372,15 +385,18 @@
     $('yearAnimal').innerHTML = ani(yp.branch);
     var minor = birthYear && (Y - birthYear) < 19;
     var YD = ((minor ? T.yearDetailMinor : T.yearDetail) || {})[g] || {};
-    $('yearTitle').textContent = (YD.title || G.title) + '예요';
+    /* 신년운은 최저 2개까지만 낮추고, 낮은 별점에서는 긍정 제목 대신 조심하는 제목을 써요 */
+    var yearSc = Math.max(2, score(ds, counts, yp.stem, yp.branch));
+    $('yearTitle').textContent = yearSc <= 2 ? '천천히 다지며 가는 해예요' : (YD.title || G.title) + '예요';
     var extra = '';
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    var yearBody = ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은') + extra;
+    var yearBody = flowText(yearSc, Y + '년') + ' ' + ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은') + extra +
+      (yearSc <= 2 ? ' 아래 분야별 풀이도 이 흐름을 감안해 무리하지 않는 쪽으로 읽어 주세요.' : '');
     $('yearText').textContent = yearBody;
     $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), YD.money], ['💗 ' + (minor ? '친구' : '연애'), YD.love], [minor ? '📚 학업' : '💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
-    $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
+    $('yearRate').textContent = Y + '년 흐름 ' + starStr(yearSc) + ' · ' + flowLabel(yearSc);
   }
 
   function renderMonths(ds, counts, birthYear) {
@@ -398,7 +414,7 @@
     function show(i) {
       Array.prototype.forEach.call($('months').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
       var d = monthData[i], G = T.god[d.god], MG = minor && T.godMinor ? T.godMinor[d.god] : null;
-      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + (MG ? MG.title : G.title) + ' <span class="rate">' + starStr(d.sc) + '</span></h3><p>' + (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : '')) + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
+      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + (MG ? MG.title : G.title) + ' <span class="rate">' + starStr(d.sc) + ' · ' + flowLabel(d.sc) + '</span></h3><p>' + flowText(d.sc, d.m + '월') + ' ' + (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : '')) + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     var now = new Date();
@@ -645,7 +661,7 @@
     $('gF').checked = false; $('gM').checked = false;
     $('calS').checked = true; $('leap').checked = false; $('jTrad').checked = true; syncCal();
     $('place').value = String(PLACE_DEFAULT); fillPlace2(0);
-    $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('birth8').focus();
+    $('result').hidden = true; syncFab(); $('form').scrollIntoView({ behavior: 'smooth' }); $('birth8').focus();
   });
   // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
   var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
@@ -744,11 +760,20 @@
   // 여덟 글자 칸을 지난 뒤에만 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
   var fabOn = false;
   function syncFab() {
-    if ($('result').hidden) { fabOn = false; $('fabShare').hidden = true; return; }
+    var back = $('backResult');
+    if ($('result').hidden) { fabOn = false; $('fabShare').hidden = true; if (back) back.hidden = true; return; }
     var p = $('r-personality').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
     var show = p.bottom <= 72 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
+    /* 타로·궁합·띠별 운세 쪽으로 벗어났을 때 내 결과로 바로 돌아가는 길 */
+    if (back) {
+      var rr = $('result').getBoundingClientRect();
+      back.hidden = !(rr.bottom < 0 || rr.top > vh);
+    }
   }
+  if ($('backResult')) $('backResult').addEventListener('click', function () {
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   window.addEventListener('scroll', syncFab, { passive: true });
   window.addEventListener('resize', syncFab);
 
@@ -770,30 +795,33 @@
     var d = new Date(Date.now() + 9 * 3600000);
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() };
   }
-  function renderToday(ds, counts, weakest) {
+  function renderToday(ds, counts, weakest, personSeed) {
     var t = todayKST();
     var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
     var g = S.tenGod(ds, tp.stem), D = DAILY[g] || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
     var sc = score(ds, counts, tp.stem, tp.branch), W = T.element[weakest];
     // 일진(오늘의 천간·지지) 오행으로 행운 정보를 날마다 다르게 골라요
     var dayEl = stemEl(tp.stem), brEl = S.BRANCH_ELEMENT[tp.branch];
-    var seed = t.y * 372 + t.m * 31 + t.d + tp.stem * 7 + tp.branch * 13;
+    /* 날짜만이 아니라 내 사주 글자까지 섞어 사람마다 행운 정보가 다르게 나와요 */
+    var seed = t.y * 372 + t.m * 31 + t.d + tp.stem * 7 + tp.branch * 13 + (personSeed || ds * 101) + counts.reduce(function (a, c, i) { return a + c * (i + 3) * 19; }, 0);
     var COLORS = [['초록', '연두', '청록'], ['빨강', '주황', '분홍'], ['노랑', '베이지', '황토'], ['흰색', '은색', '연회색'], ['검정', '남색', '청보라']];
     var DIRS = [['동쪽', '동남쪽'], ['남쪽', '남동쪽'], ['가운데', '남서쪽'], ['서쪽', '북서쪽'], ['북쪽', '북동쪽']];
     var ITEMS = [['작은 화분', '나무 연필', '초록 손수건'], ['따뜻한 차 한 잔', '붉은 립밤', '향초'], ['도자기 머그컵', '잡곡 간식', '베이지 쿠션'], ['은색 액세서리', '다이어리', '흰 셔츠'], ['물 한 병', '입욕제', '남색 우산']];
-    var HABITS = ['아침 햇살 받으며 걷기', '좋아하는 사람에게 먼저 연락하기', '책상 한 칸 정리하기', '할 일 목록에서 하나 지우기', '일찍 자고 물 자주 마시기'];
+    var HABITS = ['아침 햇살 받으며 걷기', '좋아하는 사람에게 먼저 연락하기', '책상 한 칸 정리하기', '할 일 목록에서 하나 지우기', '일찍 자고 물 자주 마시기',
+      '점심 뒤 10분 산책하기', '고마운 사람에게 짧게 인사하기', '지갑과 가방 속 정리하기', '오늘 할 일 세 가지만 적기', '잠들기 전 내일 옷 골라 두기'];
     var luckyColor = COLORS[weakest][seed % 3];
-    var luckyDir = DIRS[dayEl][seed % 2];
-    var luckyItem = ITEMS[brEl][seed % 3];
-    var luckyHabit = HABITS[(seed + dayEl) % 5];
-    var n = ((seed * 7 + weakest * 3) % 9) + 1;
+    /* 좋은 방향은 아래 오행 풀이의 '좋은 방향'(부족한 기운 기준)과 똑같이 맞춰요 */
+    var luckyDir = W.dir;
+    var luckyItem = ITEMS[weakest][Math.floor(seed / 3) % 3];
+    var luckyHabit = HABITS[(seed + dayEl + ds) % HABITS.length];
+    var n = LUCKY_NUM[weakest][seed % 2];
     $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
-    $('todayTitle').textContent = D[0];
-    $('todayText').textContent = D[1];
-    $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc);
+    $('todayTitle').textContent = sc <= 2 ? '조심하며 가는 날' : D[0];
+    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? D[0] + ' 기운이 있어도 ' : '') + D[1];
+    $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc) + ' · ' + flowLabel(sc);
     $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
       .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
-    lastToday = { title: D[0], sc: sc };
+    lastToday = { title: sc <= 2 ? '조심하며 가는 날' : D[0], sc: sc };
   }
   var lastToday = null;
 

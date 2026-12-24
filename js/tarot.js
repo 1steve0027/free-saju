@@ -89,13 +89,19 @@
   });
   SUITS.forEach(function (s, si) {
     RANKS.forEach(function (r, ri) {
+      /* 컵 10은 일반 '완성·책임' 문구 대신 가족·가까운 사람과의 행복/갈등으로 풀어야
+         정방향의 강한 긍정, 역방향의 부정 결론과 해석이 일치해요 */
+      var cup10 = s.name === '컵' && r[0] === '10';
       DECK.push({
         id: 22 + si * 14 + ri, major: false, num: ri, name: s.name + ' ' + r[0], sym: s.sym,
-        kw: r[1] + ' · ' + s.kw,
-        up: s.area + '에서는 ' + r[2] + ' ' + s.up,
-        rev: s.area + '에서는 ' + r[3] + ' ' + s.rev,
-        yes: r[4], el: s.el, suit: s.name, suitIdx: si,
-        rankUp: r[2], rankRev: r[3]
+        kw: cup10 ? '행복·가족 · ' + s.kw : r[1] + ' · ' + s.kw,
+        up: cup10 ? s.area + '에서는 가까운 사람과 행복을 나누는 완성된 기운이에요. ' + s.up
+          : s.area + '에서는 ' + r[2] + ' ' + s.up,
+        rev: cup10 ? s.area + '에서는 가까운 사람과의 서운함이나 집안 갈등이 드러나기 쉬워요. ' + s.rev
+          : s.area + '에서는 ' + r[3] + ' ' + s.rev,
+        yes: cup10 ? 2 : r[4], el: s.el, suit: s.name, suitIdx: si,
+        rankUp: cup10 ? '가까운 사람과 행복을 나누는 완성 단계예요.' : r[2],
+        rankRev: cup10 ? '가까운 사람과의 서운함이나 집안 갈등이 드러나기 쉬워요.' : r[3]
       });
     });
   });

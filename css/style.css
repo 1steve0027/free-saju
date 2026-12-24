@@ -589,3 +589,6 @@ input[type=number]:disabled{opacity:.45}
 .install-btn[hidden]{display:none}
 .install-foot{padding:10px 18px;border:1px solid rgba(196,182,255,.45);border-radius:999px;background:rgba(123,92,255,.15);color:#e6deff;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
 @media(max-width:860px){.hero .install-btn{order:3;align-self:center}}
+
+.back-result{position:fixed;left:16px;bottom:18px;z-index:40;border:0;border-radius:999px;padding:0 18px;min-height:52px;background:#1a1442;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(196,182,255,.45) inset;animation:rise .3s ease both}
+@media(max-width:760px){.back-result{left:12px;bottom:calc(12px + env(safe-area-inset-bottom));min-height:46px;padding:0 14px;font-size:14px}}
