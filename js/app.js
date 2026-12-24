@@ -694,6 +694,51 @@
     $('matchMe').innerHTML = ani(b);
   }
 
+
+  /* ---------- 두 사람 궁합 ---------- */
+  function parseBirth8(v) {
+    v = (v || '').replace(/\D/g, '');
+    if (v.length !== 8) return null;
+    return { year: +v.slice(0, 4), month: +v.slice(4, 6), day: +v.slice(6, 8) };
+  }
+  $('matchBtn').addEventListener('click', function () {
+    var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
+    if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
+    var r1, r2;
+    try {
+      r1 = S.calc({ calendar: 'solar', year: b1.year, month: b1.month, day: b1.day, hour: null, lon: null });
+      r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null });
+    } catch (e) { $('matchErr').textContent = e.message; return; }
+    $('matchErr').textContent = '';
+    var score = 70, lines = [];
+    var br1 = r1.pillars.year.branch, br2 = r2.pillars.year.branch;
+    var sameGrp = SAMHAP.some(function (g) { return g.indexOf(br1) >= 0 && g.indexOf(br2) >= 0; });
+    if (br1 === br2) { score += 6; lines.push('같은 ' + r1.animal + '띠라 서로를 잘 이해해요.'); }
+    else if (sameGrp) { score += 14; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 삼합이라 호흡이 잘 맞아요.'); }
+    else if (YUKHAP[br1] === br2) { score += 12; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 육합이라 서로 끌려요.'); }
+    else if ((br1 + 6) % 12 === br2) { score -= 12; lines.push(r1.animal + '띠와 ' + r2.animal + '띠는 부딪히기 쉬워 배려가 필요해요.'); }
+    else lines.push(r1.animal + '띠와 ' + r2.animal + '띠, 무난하게 어울리는 조합이에요.');
+    var e1 = Math.floor(r1.pillars.day.stem / 2), e2 = Math.floor(r2.pillars.day.stem / 2);
+    if (e1 === e2) { score += 5; lines.push('일간 오행이 둘 다 ' + S.ELEMENTS[e1] + '이라 성향이 비슷해요.'); }
+    else if ((e1 + 1) % 5 === e2 || (e2 + 1) % 5 === e1) { score += 11; lines.push('일간 ' + S.ELEMENTS[e1] + '와 ' + S.ELEMENTS[e2] + '가 상생이라 서로 키워 줘요.'); }
+    else if ((e1 + 2) % 5 === e2 || (e2 + 2) % 5 === e1) { score -= 7; lines.push('일간 ' + S.ELEMENTS[e1] + '와 ' + S.ELEMENTS[e2] + '가 상극이라 의견 차이를 조율하면 좋아요.'); }
+    var weak1 = r1.counts.indexOf(Math.min.apply(null, r1.counts));
+    if (r2.counts[weak1] >= 2) { score += 6; lines.push('상대가 내 부족한 ' + S.ELEMENTS[weak1] + ' 기운을 채워 줘요.'); }
+    score = Math.max(45, Math.min(98, score));
+    var n1 = $('mName1').value.trim() || '첫 번째 사람', n2 = $('mName2').value.trim() || '두 번째 사람';
+    var verdict = score >= 90 ? '천생연분급 궁합이에요 💕' : score >= 80 ? '아주 잘 맞는 궁합이에요 💗' : score >= 70 ? '좋은 궁합이에요 💓' : score >= 60 ? '노력하면 더 좋아지는 궁합이에요' : '서로 배려가 많이 필요한 궁합이에요';
+    var box = $('matchResult');
+    box.hidden = false;
+    box.innerHTML = '<div class="match-score">' + score + '점</div><p class="match-lines"><b>' +
+      n1.replace(/</g, '&lt;') + ' (' + r1.animal + '띠) × ' + n2.replace(/</g, '&lt;') + ' (' + r2.animal + '띠)</b><br>' +
+      verdict + '<br>' + lines.join('<br>') + '</p>' +
+      '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
+    $('matchShareBtn').addEventListener('click', function () {
+      sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n너도 궁합 봐봐 👉 ' + MAIN_URL);
+    });
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   /* ---------- 결과 이미지 저장 ---------- */
   var EL_HEX = ['#2fae6f', '#f0553f', '#e0a63a', '#a9b2bf', '#3f6fe0'];
   function svgImg(svg) {
