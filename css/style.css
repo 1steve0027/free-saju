@@ -100,7 +100,7 @@ details.adv summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:3
 .eyebrow{font-size:14px;color:var(--red-ink);font-weight:700;margin-bottom:6px}
 .sec h2{font-size:clamp(23px,3.2vw,30px);margin-bottom:10px}
 .sec p{max-width:46em}
-.sec p.match-lines,.sec p.spread-guide,.sec p[style*="text-align:center"]{margin-inline:auto}
+.sec p.match-lines,.sec p.spread-guide,.sec p.t-yes-text,.sec p[style*="text-align:center"]{margin-inline:auto}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
 
@@ -672,7 +672,6 @@ body.result-loading-open{overflow:hidden}
 .match-inputs label.check{align-self:start}
 .sub-row{grid-template-columns:minmax(92px,110px) minmax(0,1fr) 48px}
 .sub-row span{white-space:nowrap}
-#matchResult .btn.full,.year .btn.full{max-width:none}
 @media(max-width:600px){
   .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .sub-row{grid-template-columns:92px minmax(0,1fr) 44px;gap:8px}

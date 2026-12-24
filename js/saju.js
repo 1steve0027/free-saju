@@ -177,7 +177,9 @@
       }
       var A = new Date(shifted);
       var ay = A.getUTCFullYear(), am = A.getUTCMonth() + 1, ad = A.getUTCDate(), ah = A.getUTCHours(), amin = A.getUTCMinutes();
-      adj = { year: ay, month: am, day: ad, hour: ah, minute: amin };
+      // 표시 시각만 분 단위로 반올림해요(예: 서울 약 32분 보정 시 13:47이 아닌 13:48). 기둥 계산은 정확한 시각 그대로예요.
+      var D = new Date(Math.round(shifted / MIN) * MIN);
+      adj = { year: D.getUTCFullYear(), month: D.getUTCMonth() + 1, day: D.getUTCDate(), hour: D.getUTCHours(), minute: D.getUTCMinutes() };
       var dIdx = dayIndex(ay, am, ad);
       var hourBranch = Math.floor((ah * 60 + amin + 60) / 120) % 12;
       var stemDayForHour;
