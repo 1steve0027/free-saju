@@ -146,6 +146,8 @@ details.adv summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:3
 .prod.off{border-style:dashed}
 .prod.off em{color:var(--mute)}
 .banner{margin:6px 0 0;text-align:center;overflow:hidden}
+.cp-banner{text-align:center;overflow:hidden;border-radius:14px;min-height:60px}
+.cp-banner iframe{max-width:100%;border:0}
 .banner iframe{max-width:100%}
 .cp-cta{display:flex;align-items:center;gap:14px;text-align:start;text-decoration:none;color:#fff;border-radius:18px;padding:18px;min-height:84px;background:linear-gradient(135deg,#e4533a,#b8361d);box-shadow:0 8px 22px rgba(216,70,43,.3);transition:transform .1s}
 .cp-cta:hover{transform:translateY(-1px)}

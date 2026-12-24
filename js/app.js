@@ -406,6 +406,31 @@
       $('stickyShopLink').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운 행운템 보기 →';
     }
     $('products').hidden = !items.length;
+    loadBanners();
+  }
+  // 쿠팡 다이나믹 배너 3개: 결과가 보일 때 한 번만 불러와요
+  var bannersLoaded = false;
+  function loadBanners() {
+    if (bannersLoaded) return;
+    bannersLoaded = true;
+    var boxes = document.querySelectorAll('.cp-banner');
+    if (!boxes.length) return;
+    var g = document.createElement('script');
+    g.src = 'https://ads-partners.coupang.com/g.js';
+    g.onload = function () {
+      boxes.forEach(function (box) {
+        var holder = document.createElement('div');
+        box.appendChild(holder);
+        // PartnersCoupang.G는 document.write 대신 현재 스크립트 위치에 그려서,
+        // 임시 스크립트를 상자 안에 넣고 그 자리에서 실행해요
+        var sc = document.createElement('script');
+        sc.textContent = 'new PartnersCoupang.G({"id":' + box.dataset.cpId +
+          ',"template":"carousel","trackingCode":"AF6912305","width":"' + box.dataset.cpW +
+          '","height":"' + box.dataset.cpH + '","tsource":""});';
+        holder.appendChild(sc);
+      });
+    };
+    document.head.appendChild(g);
   }
 
   /* ---------- 공유 링크 ---------- */
