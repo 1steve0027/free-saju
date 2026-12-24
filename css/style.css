@@ -568,3 +568,18 @@ input[type=number]:disabled{opacity:.45}
 .t-conclusion{margin-top:16px}
 @media(max-width:420px){.spread-card{width:calc(20% - 7px);min-width:50px}}
 @media(prefers-reduced-motion:reduce){.spread-card{transition:none}}
+
+/* 첫 화면: 모바일에서 생년월일 칸이 바로 보이게 (미리보기는 입력 아래로) */
+.preview-card .pv-text{margin-top:10px}
+@media(max-width:860px){
+  .hero{padding:18px 0 34px}
+  .hero .wrap{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+  .hero .wrap>div{display:contents}
+  .hero .kicker{order:1;align-self:center;margin-bottom:0}
+  .hero h1{order:2;font-size:32px;margin-bottom:0}
+  .hero .today-tarot-btn{order:3;align-self:center}
+  .hero .form{order:4;width:100%}
+  .hero .preview-card{order:5;margin-top:0}
+  .form{padding:20px 18px 18px}
+  .form .sub{margin-bottom:12px}
+}

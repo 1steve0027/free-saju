@@ -101,21 +101,25 @@
   });
 
   var MENUS = {
-    today: { title: '오늘의 타로', icon: '☀️', desc: '오늘 하루의 흐름을 세 장으로 봐요. 오늘 카드는 하루 동안 같아요.', count: 3,
-      pos: ['과거', '현재', '미래'],
-      advice: ['지나온 일을 돌아보면 오늘의 힌트가 보여요.', '지금 이 흐름에 맞춰 하루를 움직여 보세요.', '이 기운을 알고 준비하면 하루가 한결 수월해요.'],
-      adviceNeg: ['지난 일에 매여 오늘을 놓치지 마세요.', '오늘은 무리해서 밀어붙이기보다 한 박자 쉬어 가세요.', '서두르면 실수가 늘 수 있으니 여유 있게 준비하세요.'] },
+    today: { title: '오늘의 타로', icon: '☀️', desc: '오늘 아침·낮·저녁 흐름을 세 장으로 봐요. 오늘 카드는 하루 동안 같아요.', count: 3,
+      pos: ['아침', '낮', '저녁'],
+      advice: ['아침부터 가볍게 시작하면 하루 흐름을 타기 좋아요.', '낮에는 지금 흐름에 맞춰 움직여 보세요.', '저녁에는 이 기운을 알고 마무리하면 한결 수월해요.'],
+      adviceNeg: ['아침부터 무리하지 말고 천천히 시작하세요.', '낮에는 밀어붙이기보다 한 박자 쉬어 가세요.', '저녁에는 서두르지 말고 여유 있게 마무리하세요.'],
+      adviceNeu: ['아침에는 상황을 먼저 살펴보고 움직이세요.', '낮에는 무리하지 않는 선에서 할 일을 챙기세요.', '저녁에는 오늘 일을 정리하며 쉬어 가세요.'] },
     love: { title: '연애 타로', icon: '💗', desc: '그 사람과의 마음 흐름을 세 장으로 봐요.', count: 3,
       pos: ['과거', '현재', '미래'],
       advice: ['두 사람 사이에 쌓인 시간이 지금 마음의 바탕이에요.', '지금은 솔직한 표현이 마음을 움직여요.', '이 흐름대로라면 관계가 한 걸음 나아갈 수 있어요.'],
-      adviceNeg: ['지난 서운함이 지금 마음을 무겁게 하고 있어요.', '지금은 재촉하기보다 상대의 속도를 존중해 주세요.', '당장은 속도를 늦추고 마음을 확인하는 편이 좋아요.'] },
+      adviceNeg: ['지난 서운함이 지금 마음을 무겁게 하고 있어요.', '지금은 재촉하기보다 상대의 속도를 존중해 주세요.', '당장은 속도를 늦추고 마음을 확인하는 편이 좋아요.'],
+      adviceNeu: ['지난 일은 참고만 하고 지금 마음을 보세요.', '지금은 상대 반응을 살피며 천천히 다가가세요.', '앞으로는 서두르지 말고 마음을 확인하며 가세요.'] },
     money: { title: '재물 타로', icon: '🪙', desc: '돈의 흐름과 기회를 세 장으로 봐요.', count: 3,
       pos: ['과거', '현재', '미래'],
       advice: ['돈을 써 온 방식이 지금 지갑 사정을 만들었어요.', '지금은 새는 곳을 막는 게 버는 것만큼 중요해요.', '준비한 만큼 재물 흐름이 열릴 수 있어요.'],
-      adviceNeg: ['과거의 지출 습관이 지금 부담으로 남아 있어요.', '지금은 새 지출보다 새는 곳을 막는 게 먼저예요.', '큰돈이 드는 결정은 조금 미루고 다시 계산해 보세요.'] },
+      adviceNeg: ['과거의 지출 습관이 지금 부담으로 남아 있어요.', '지금은 새 지출보다 새는 곳을 막는 게 먼저예요.', '큰돈이 드는 결정은 조금 미루고 다시 계산해 보세요.'],
+      adviceNeu: ['과거 지출을 돌아보며 기준을 세워 보세요.', '지금은 계획한 지출만 하고 새는 곳을 살펴보세요.', '앞으로는 큰 결정 전에 한 번 더 계산해 보세요.'] },
     yesno: { title: 'YES / NO 타로', icon: '🔮', desc: '궁금한 질문 하나를 떠올리고 카드 한 장을 뽑아요.', count: 1,
       pos: ['답'], advice: ['카드가 가리키는 방향을 참고해 결정해 보세요.'],
-      adviceNeg: ['카드가 가리키는 방향을 참고해 결정해 보세요.'] }
+      adviceNeg: ['카드가 가리키는 방향을 참고해 결정해 보세요.'],
+      adviceNeu: ['카드가 가리키는 방향을 참고해 결정해 보세요.'] }
   };
   var EL_NAME = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
 
@@ -168,7 +172,15 @@
 
   function meaning(d) { return d.reversed ? d.card.rev : d.card.up; }
   function dirLabel(d) { return d.reversed ? '역방향' : '정방향'; }
-  function isNegative(d) { return d.reversed || d.card.yes < 0; }
+  /* 카드 한 장의 실제 방향 점수: 해석·조언·결론이 모두 이 값을 써서 앞뒤가 어긋나지 않게 해요 */
+  function polarity(d) {
+    if (!d.reversed) return d.card.yes;
+    if (d.card.yes > 0) return -d.card.yes;
+    if (d.card.yes === 0) return -1;
+    if (d.card.major && (d.card.num === 15 || d.card.num === 18)) return -d.card.yes; /* 악마·달 역방향은 풀리는 흐름 */
+    return -1; /* 매달린 사람·죽음·탑·5번 카드 역방향은 풀이가 여전히 부정적 */
+  }
+  function isNegative(d) { return polarity(d) < 0; }
   /* 메뉴 주제에 맞는 해석. seen에 이미 쓴 문장이 있으면 대체 문장으로 바꿔 반복을 막는다 */
   function meaningFor(d, posIdx, seen) {
     seen = seen || {};
@@ -178,8 +190,9 @@
       return '';
     }
     var topic = (menu === 'love' || menu === 'money') ? menu : null;
+    var todayLeads = ['오늘 아침에는 ', '오늘 낮에는 ', '오늘 저녁에는 '];
     if (d.card.major) {
-      if (!topic) return pick(meaning(d));
+      if (!topic) return menu === 'today' ? (todayLeads[posIdx] || todayLeads[1]) + meaning(d) : pick(meaning(d));
       var leads = topic === 'love'
         ? ['지나온 연애에서는 ', '지금 연애에서는 ', '앞으로의 연애에서는 ']
         : ['지나온 재물 흐름에서는 ', '지금 재물 흐름에서는 ', '앞으로의 재물 흐름에서는 '];
@@ -197,17 +210,12 @@
       var tail = pick(d.reversed ? t.rev : t.up, d.reversed ? t.revAlt : t.upAlt);
       return head + (tail ? ' ' + tail : '');
     }
-    var head2 = suit.area + '에서는 ' + pick(rankText, rankAlt);
+    var head2 = (menu === 'today' ? (todayLeads[posIdx] || todayLeads[1]) : suit.area + '에서는 ') + pick(rankText, rankAlt);
     var tail2 = pick(d.reversed ? suit.rev : suit.up, d.reversed ? suit.revAlt : suit.upAlt);
     return head2 + (tail2 ? ' ' + tail2 : '');
   }
   function yesAnswer(d) {
-    var s;
-    if (!d.reversed) s = d.card.yes;
-    else if (d.card.yes > 0) s = -d.card.yes;
-    else if (d.card.yes === 0) s = -1; /* 중립 카드도 역방향이면 풀이가 부정적이라 NO 쪽 */
-    else if (d.card.major && (d.card.num === 15 || d.card.num === 18)) s = -d.card.yes; /* 악마·달 역방향은 풀리는 흐름 */
-    else s = -1; /* 매달린 사람·죽음·탑·5번 카드 역방향은 풀이가 여전히 부정적 */
+    var s = polarity(d);
     if (s >= 2) return { label: 'YES', text: '카드가 강하게 예라고 말해요. 자신 있게 밀고 나가도 좋아요.' };
     if (s === 1) return { label: 'YES에 가까워요', text: '긍정적인 흐름이에요. 준비를 갖추면 잘 풀릴 가능성이 커요.' };
     if (s === 0) return { label: '아직 몰라요', text: '지금은 답이 정해지지 않았어요. 조금 더 지켜보고 다시 물어보세요.' };
@@ -890,14 +898,36 @@
   function summaryText() {
     var M = MENUS[menu];
     if (menu === 'yesno') return yesAnswer(drawn[0]).label + ' — ' + yesAnswer(drawn[0]).text;
+    var scores = drawn.map(polarity);
+    /* 현재·미래(오늘은 낮·저녁)에 무게를 둔 총점 하나로 결론을 정해요 */
+    var total = scores[0] + scores[1] * 2 + scores[2] * 2;
+    var verdict;
+    if (menu === 'love') {
+      verdict = total >= 5 ? '결론부터 말하면, 지금 다가가도 좋아요. 솔직하게 마음을 표현해 보세요.'
+        : total >= 1 ? '결론부터 말하면, 조심스럽게 다가가면 돼요. 가벼운 연락부터 시작해 보세요.'
+        : total >= -3 ? '결론부터 말하면, 지금은 기다리며 상대 마음을 확인하는 편이 좋아요.'
+        : '결론부터 말하면, 지금은 거리를 두는 편이 좋아요. 재촉하면 더 멀어질 수 있어요.';
+    } else if (menu === 'money') {
+      verdict = total >= 5 ? '결론부터 말하면, 돈 흐름이 좋은 때예요. 계획한 지출이나 기회는 잡아도 좋아요.'
+        : total >= 1 ? '결론부터 말하면, 계획한 지출은 괜찮아요. 충동구매만 조심하세요.'
+        : total >= -3 ? '결론부터 말하면, 큰 지출은 조금 미루는 편이 좋아요. 새는 곳부터 막으세요.'
+        : '결론부터 말하면, 지금은 지갑을 닫는 편이 좋아요. 투자와 큰돈 결정은 미루세요.';
+    } else {
+      verdict = total >= 5 ? '결론부터 말하면, 오늘은 흐름이 좋은 날이에요. 하고 싶은 일을 적극적으로 해 보세요.'
+        : total >= 1 ? '결론부터 말하면, 오늘은 무난하게 풀리는 날이에요. 하던 대로 움직이면 돼요.'
+        : total >= -3 ? '결론부터 말하면, 오늘은 조심하며 가는 날이에요. 무리한 약속은 줄이세요.'
+        : '결론부터 말하면, 오늘은 쉬어 가는 날이에요. 큰 결정은 내일로 미루세요.';
+    }
+    var s = verdict;
+    var best = 0, worst = 0;
+    scores.forEach(function (v, i) { if (v > scores[best]) best = i; if (v < scores[worst]) worst = i; });
+    if (scores[best] > 0) s += ' 좋은 신호는 ' + M.pos[best] + ' 자리의 ' + drawn[best].card.name + ' 카드(' + dirLabel(drawn[best]) + ')예요.';
+    if (scores[worst] < 0) s += ' 조심할 카드는 ' + M.pos[worst] + ' 자리의 ' + drawn[worst].card.name + ' 카드(' + dirLabel(drawn[worst]) + ')예요.';
     var majors = drawn.filter(function (d) { return d.card.major; }).length;
     var revs = drawn.filter(function (d) { return d.reversed; }).length;
-    var last = drawn[drawn.length - 1];
-    var s = '미래 자리에는 ' + last.card.name + ' 카드(' + dirLabel(last) + ')가 나왔어요. ' +
-      (isNegative(last) ? '미래에는 서두르지 말고 점검하며 가는 편이 좋아요.' : '미래 흐름은 비교적 밝게 열려 있어요.');
-    if (majors >= 2) s += ' 메이저 카드가 ' + majors + '장이라 인생의 큰 흐름이 움직이는 시기예요.';
-    if (revs >= 2) s += ' 역방향이 많아 지금은 속도를 줄이고 점검할 때예요.';
-    else if (revs === 0) s += ' 세 장 모두 정방향이라 흐름이 곧게 뻗어 있어요.';
+    if (majors >= 2) s += ' 메이저 카드가 ' + majors + '장이라 큰 흐름이 움직이는 시기예요.';
+    if (revs >= 2 && total < 1) s += ' 역방향이 많아 속도를 줄이고 점검할 때예요.';
+    else if (revs === 0 && total >= 1) s += ' 세 장 모두 정방향이라 흐름이 곧게 뻗어 있어요.';
     return s;
   }
 
@@ -913,7 +943,7 @@
     if (menu !== 'yesno') html += '<div class="t-summary t-conclusion"><h3>결론부터</h3><p>' + esc(summaryText()) + '</p></div>';
     var seen = {};
     html += drawn.map(function (d, i) {
-      var advice = isNegative(d) ? M.adviceNeg[i] : M.advice[i];
+      var advice = polarity(d) > 0 ? M.advice[i] : polarity(d) < 0 ? M.adviceNeg[i] : (M.adviceNeu || M.advice)[i];
       return '<div class="t-read"><h3>' + M.pos[i] + ' · ' + esc(d.card.name) + ' <span class="tdir' + (d.reversed ? ' rev' : '') + '">' + dirLabel(d) + '</span></h3>' +
         '<p class="t-kw">' + esc(d.card.kw) + '</p><p>' + esc(meaningFor(d, i, seen)) + ' ' + advice + '</p></div>';
     }).join('');
@@ -1182,6 +1212,10 @@
     if (!C.kakaoJsKey && !IS_PHONE) $('tarotShareLabel').textContent = '공유 메시지 복사';
     $('tarotKakaoBtn').addEventListener('click', function () {
       if (!drawn.length) return;
+      var firstLine = summaryText().split('. ')[0] + '.';
+      if (window.SAJU_KAKAO_SHARE && window.SAJU_KAKAO_SHARE(
+        MENUS[menu].icon + ' ' + MENUS[menu].title + ' 결과',
+        firstLine + ' 너도 카드 뽑아 봐!', TAROT_URL, '타로 보러 가기')) return;
       var text = shareText();
       if (IS_PHONE) {
         copyText(text, function () {}, function () {});
@@ -1202,5 +1236,5 @@
   }
   init();
 
-  window.TAROT = { cards: DECK, menus: MENUS, draw: drawCards, yesAnswer: yesAnswer, art: cardArt, backArt: cardBackArt, numeral: cardNumeral, meaningFor: meaningFor, isNegative: isNegative };
+  window.TAROT = { cards: DECK, menus: MENUS, draw: drawCards, yesAnswer: yesAnswer, art: cardArt, backArt: cardBackArt, numeral: cardNumeral, meaningFor: meaningFor, isNegative: isNegative, polarity: polarity, summaryText: function (m, cards) { var om = menu, od = drawn; menu = m; drawn = cards; var s = summaryText(); menu = om; drawn = od; return s; } };
 })();

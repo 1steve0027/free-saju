@@ -108,7 +108,7 @@
   }
 
   /* ---------- 계산과 출력 ---------- */
-  var last = null, monthData = [];
+  var last = null, monthData = [], modalShownFor = null, modalTimer = null;
 
   function readForm() {
     var pr = +$('place').value, pc = $('place2').hidden ? 0 : +$('place2').value, place = placeOf(pr, pc);
@@ -154,6 +154,13 @@
     $('result').hidden = false;
     renderShare(o, r); syncFab();
     if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // 쿠팡 팝업: 조건 없이 결과 나온 뒤 한 번만 바로 띄워요
+    if (scroll && C.coupang.popup && modalShownFor !== last) {
+      modalShownFor = last;
+      clearTimeout(modalTimer);
+      var shownFor = last;
+      modalTimer = setTimeout(function () { if (last === shownFor && !$('result').hidden) openModal(); }, 900);
+    }
   }
 
   function render(o, r) {
@@ -509,7 +516,6 @@
   $('hour').addEventListener('change', syncTime);
   $('sajuForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    modalShownFor = null; // 새 결과에서는 팝업을 한 번만, 오늘 운세까지 본 뒤에 띄워요
     run(readForm(), true);
   });
   // 생년월일 숫자 8자리 빠른 입력 ↔ 연/월/일 선택 동기화
@@ -600,21 +606,6 @@
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     }
   });
-  // 팝업은 결과를 먼저 본 뒤에: 오늘 운세 칸이 화면에 들어오면 한 번만 띄워요
-  var modalShownFor = null;
-  if (window.IntersectionObserver) {
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (e.isIntersecting && last && modalShownFor !== last && C.coupang.popup) {
-          modalShownFor = last;
-          setTimeout(function () {
-            // 이미 행운템 칸까지 내려왔거나 다른 걸 누른 사람에게는 팝업을 띄우지 않아요 (첫 클릭 가로채기 방지)
-            if (last === modalShownFor && !$('result').hidden && $('shop').getBoundingClientRect().top > window.innerHeight * 0.5) openModal();
-          }, 2000);
-        }
-      });
-    }, { threshold: 0.35 }).observe($('r-daeun'));
-  }
 
   $('againBtn').addEventListener('click', function () {
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
@@ -656,7 +647,7 @@
   // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   // 카카오 JavaScript 키는 등록한 도메인에서만 동작하므로 메인 주소에서만 불러옴
-  if (C.kakaoJsKey && MAIN_URL.indexOf(location.origin + '/') === 0) {
+  if (C.kakaoJsKey) {
     var ks = document.createElement('script');
     ks.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js'; ks.async = true;
     ks.onload = function () { try { if (!window.Kakao.isInitialized()) window.Kakao.init(C.kakaoJsKey); } catch (e) { /* 아래 공유창 방식으로 대신함 */ } };
@@ -687,19 +678,25 @@
       shareText() + '\n' + MAIN_URL;
     sendToKakao(text);
   }
+  // 등록된 카카오 도메인(https)으로 링크를 맞춰 친구 선택창을 바로 열어요. 사주·궁합·타로 공용.
+  function kakaoShareFeed(title, description, url, buttonTitle) {
+    if (!kakaoReady()) return false;
+    try {
+      var httpsUrl = String(url).replace(/^http:\/\//, 'https://');
+      var link = { mobileWebUrl: httpsUrl, webUrl: httpsUrl };
+      window.Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: { title: title, description: description, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        buttons: [{ title: buttonTitle || '결과 보기', link: link }]
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  window.SAJU_KAKAO_SHARE = kakaoShareFeed;
   function doShare() {
     if (!last) return;
-    if (kakaoReady()) {
-      try {
-        var link = { mobileWebUrl: MAIN_URL, webUrl: MAIN_URL };
-        window.Kakao.Share.sendDefault({
-          objectType: 'feed',
-          content: { title: '나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠', description: C.fortuneYear + '년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', imageUrl: MAIN_URL + 'og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
-          buttons: [{ title: '내 사주 보기', link: link }]
-        });
-        return;
-      } catch (e) { /* 아래 방식으로 대신함 */ }
-    }
+    if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
+      C.fortuneYear + '년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', MAIN_URL, '내 사주 보기')) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -940,6 +937,7 @@
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
+      if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', verdict + ' 눌러서 우리 결과 그대로 보기', shareUrl, '궁합 결과 보기')) return;
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
