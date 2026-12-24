@@ -178,7 +178,14 @@
       var A = new Date(shifted);
       var ay = A.getUTCFullYear(), am = A.getUTCMonth() + 1, ad = A.getUTCDate(), ah = A.getUTCHours(), amin = A.getUTCMinutes();
       // 표시 시각만 분 단위로 반올림해요(예: 서울 약 32분 보정 시 13:47이 아닌 13:48). 기둥 계산은 정확한 시각 그대로예요.
+      // 단, 반올림이 시(時) 경계나 날짜를 넘으면(예: 실제 12:59:55 → 표시 13:00인데 시주는 오시)
+      // 표시와 시주가 어긋나 보이므로 그때는 버림으로 표시해요.
       var D = new Date(Math.round(shifted / MIN) * MIN);
+      var branchOf = function (h, mi) { return Math.floor((h * 60 + mi + 60) / 120) % 12; };
+      if (D.getUTCDate() !== ad || D.getUTCMonth() + 1 !== am || D.getUTCFullYear() !== ay ||
+          branchOf(D.getUTCHours(), D.getUTCMinutes()) !== branchOf(ah, amin)) {
+        D = new Date(Math.floor(shifted / MIN) * MIN);
+      }
       adj = { year: D.getUTCFullYear(), month: D.getUTCMonth() + 1, day: D.getUTCDate(), hour: D.getUTCHours(), minute: D.getUTCMinutes() };
       var dIdx = dayIndex(ay, am, ad);
       var hourBranch = Math.floor((ah * 60 + amin + 60) / 120) % 12;

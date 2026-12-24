@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261225g'
+CSSV = '20261225zzr'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -176,7 +176,7 @@ def page(k, d):
     ]
     ld = [
         {'@context': 'https://schema.org', '@type': 'Article', 'headline': '%d년 %s 운세' % (YEAR, name),
-         'description': desc, 'inLanguage': 'ko', 'mainEntityOfPage': url, 'image': SITE + 'og.jpg',
+         'description': desc, 'inLanguage': 'ko', 'mainEntityOfPage': url, 'image': SITE + 'og-20261225.jpg',
          'datePublished': '2026-12-24', 'dateModified': '2026-12-25',
          'author': {'@type': 'Organization', 'name': '오늘의 사주'},
          'publisher': {'@type': 'Organization', 'name': '오늘의 사주'}},
@@ -205,7 +205,7 @@ def page(k, d):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{ogt}">
 <meta property="og:description" content="{summary}">
-<meta property="og:image" content="{site}og.jpg">
+<meta property="og:image" content="{site}og-20261225.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../fonts/fonts.css?v={cssv}">
@@ -259,7 +259,10 @@ def page(k, d):
     <div class="zodiac-links">{links}</div>
   </section>
 </main>
-<footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p></div></footer>
+<section class="wrap" style="padding-bottom:26px">
+  <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
+</section>
+<footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">문의·개인정보 안내</a></p></div></footer>
 </body>
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 %s 운세' % (YEAR, name)), summary=e(summary),
@@ -294,7 +297,7 @@ def index_page(data):
 <meta property="og:url" content="{url}">
 <meta property="og:title" content="{ogt}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{site}og.jpg">
+<meta property="og:image" content="{site}og-20261225.jpg">
 <link rel="icon" href="../icons/icon-192.png">
 <link rel="stylesheet" href="../fonts/fonts.css?v={cssv}">
 <link rel="stylesheet" href="../css/style.css?v={cssv}">
@@ -310,7 +313,10 @@ def index_page(data):
     <a class="btn full" href="../#form" style="margin-top:16px">가입 없이 내 사주 바로 보기</a>
   </section>
 </main>
-<footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p></div></footer>
+<section class="wrap" style="padding-bottom:26px">
+  <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
+</section>
+<footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">문의·개인정보 안내</a></p></div></footer>
 </body>
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 띠별 운세' % YEAR), site=SITE, cssv=CSSV, year=YEAR,

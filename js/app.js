@@ -267,7 +267,7 @@
       .map(function (f) { return '<div><small>' + f[0] + '</small>' + f[1] + '</div>'; }).join('');
 
     // 쿠팡 추천
-    renderShop(weakest, weakEls);
+    renderShop(weakest, weakEls, counts);
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
@@ -297,7 +297,7 @@
     renderDaeun(r, s, counts);
     // 오늘의 운세
     var personSeed = [P.year, P.month, P.day, P.hour].filter(Boolean).reduce(function (a, x, i) { return a + (x.stem + 1) * (17 + i * 31) + (x.branch + 1) * (43 + i * 13); }, ds * 101 + counts.join('') * 7);
-    renderToday(ds, counts, weakest, personSeed);
+    renderToday(ds, counts, weakest, personSeed, r.solar.year);
     // 띠 궁합
     renderMatch(P.year.branch);
   }
@@ -419,14 +419,14 @@
   var LOW_YEAR_MINOR = {
     '비견': '친구와 비교하거나 힘을 겨루기 쉬운 해예요. 내 몫과 약속은 분명히 하세요.',
     '겁재': '경쟁이 겹치고 용돈이 새기 쉬운 해예요. 큰 지출은 한 번 미루고 확인하세요.',
-    '식신': '하고 싶은 일은 많지만 체력이 먼저 떨어질 수 있어요. 속도를 낮추면 오래 갑니다.',
+    '식신': '하고 싶은 일은 많지만 체력이 먼저 떨어질 수 있어요. 속도를 낮추면 오래 가요.',
     '상관': '말이 앞서 오해가 생기기 쉬운 해예요. 중요한 말은 적어 보고 전하세요.',
     '편재': '재미있어 보이는 일이 많지만 변동도 큰 해예요. 새로 벌이기보다 하던 일을 지키세요.',
     '정재': '계획이 흔들리기 쉬운 해예요. 용돈과 공부 습관을 지키는 쪽이 좋아요.',
     '편관': '부담이 몰리기 쉬운 해예요. 혼자 끌어안지 말고 어른이나 친구에게 나누세요.',
-    '정관': '규칙과 평가에서 실수가 드러나기 쉬운 해예요. 제출 전 확인이 중요합니다.',
+    '정관': '규칙과 평가에서 실수가 드러나기 쉬운 해예요. 제출 전 확인이 중요해요.',
     '편인': '생각이 많아 결정이 늦어질 수 있는 해예요. 혼자 고민만 하지 말고 작게 시작하세요.',
-    '정인': '도움을 기다리다 기회를 놓칠 수 있는 해예요. 스스로 챙기는 준비가 필요합니다.'
+    '정인': '도움을 기다리다 기회를 놓칠 수 있는 해예요. 스스로 챙기는 준비가 필요해요.'
   };
   var LOW_MONTH_MINOR = {
     '비견': '친구와 비교하거나 힘을 겨루기 쉬운 달이에요. 약속은 분명히 하세요.',
@@ -547,21 +547,30 @@
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
 
-  // 결과 중간중간 넣는 쿠팡 간편링크: 부족한 기운 상품을 한 개씩 번갈아 보여 줘요.
+  /* 결과 중간중간 넣는 쿠팡 링크: 자리마다 형식을 바꿔요
+     (슬림 간편링크 → 그림 미니 카드 → 큰 CTA 버튼 → 문장 링크).
+     상품은 행운템 카드(가장 약한 기운)와 겹치지 않게 두 번째로 약한 기운에서 골라요. */
   function renderInlineLinks(el, items) {
     var slots = document.querySelectorAll('[data-cp-slot]');
+    var forms = ['cp-f-slim', 'cp-f-mini', 'cp-f-cta', 'cp-f-text'];
     slots.forEach(function (box, i) {
       var it = items && items.length ? items[i % items.length] : null;
       if (!it || !it.url) { box.hidden = true; box.innerHTML = ''; return; }
+      box.className = 'cp-inline ' + forms[i % forms.length];
+      var art = (i % forms.length === 1 && it.art && window.ITEM_SVG)
+        ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '';
+      var sub = i % forms.length === 0 ? ''
+        : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
+      var go = i % forms.length === 2 ? '→' : '쿠팡에서 보기 →';
       box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
-        + '<span class="cp-inline-tag">광고 · 행운템</span>'
-        + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b><small>부족한 ' + EL_NAME[el] + ' 기운 채우기 · ' + esc(it.desc || '') + '</small></span>'
-        + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
+        + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
+        + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
+        + '<span class="cp-inline-go">' + go + '</span></a>'
         + (i === 0 ? '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>' : '');
       box.hidden = false;
     });
   }
-  function renderShop(el, weakEls) {
+  function renderShop(el, weakEls, counts) {
     var key = EL_KEYS[el];
     $('disc1').textContent = C.coupang.disclosure;
     $('shopTitle').textContent = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 행운템';
@@ -573,7 +582,13 @@
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
-    renderInlineLinks(el, items);
+    /* 인라인 링크는 행운템 카드와 같은 상품이 반복되지 않게 두 번째로 약한 기운 상품으로 */
+    var order = [0, 1, 2, 3, 4].sort(function (a, b) {
+      return ((counts ? counts[a] : 0) - (counts ? counts[b] : 0)) || (a - b);
+    });
+    var altEl = order.filter(function (i) { return i !== el; })[0];
+    var altItems = (C.coupang.products && C.coupang.products[EL_KEYS[altEl]]) || items;
+    renderInlineLinks(altItems.length ? altEl : el, altItems.length ? altItems : items);
     loadBanners();
   }
   // 쿠팡 다이나믹 배너 1개: 결과가 보일 때 한 번만 불러와요
@@ -792,14 +807,31 @@
   }
   // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  // 카카오 JavaScript 키는 등록한 도메인에서만 동작하므로 메인 주소에서만 불러옴
-  if (C.kakaoJsKey) {
+  function kakaoReady() { try { return !!(window.Kakao && window.Kakao.isInitialized() && window.Kakao.Share); } catch (e) { return false; } }
+  /* 카카오 SDK는 공유 버튼을 눌렀을 때만 불러와요 (안내 페이지 문구와 실제 동작 일치) */
+  var kakaoLoading = false, kakaoQueue = [];
+  function loadKakao(cb) {
+    if (kakaoReady()) { cb(true); return; }
+    if (!C.kakaoJsKey) { cb(false); return; }
+    kakaoQueue.push(cb);
+    if (kakaoLoading) return;
+    kakaoLoading = true;
+    var done = false;
+    function flush(ok) {
+      if (done) return; done = true;
+      var q = kakaoQueue; kakaoQueue = [];
+      q.forEach(function (f) { f(ok); });
+    }
     var ks = document.createElement('script');
     ks.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js'; ks.async = true;
-    ks.onload = function () { try { if (!window.Kakao.isInitialized()) window.Kakao.init(C.kakaoJsKey); } catch (e) { /* 아래 공유창 방식으로 대신함 */ } };
+    ks.onload = function () {
+      try { if (!window.Kakao.isInitialized()) window.Kakao.init(C.kakaoJsKey); } catch (e) { /* 아래 공유창 방식으로 대신함 */ }
+      flush(kakaoReady());
+    };
+    ks.onerror = function () { flush(false); };
+    setTimeout(function () { flush(kakaoReady()); }, 6000);
     document.head.appendChild(ks);
   }
-  function kakaoReady() { try { return !!(window.Kakao && window.Kakao.isInitialized() && window.Kakao.Share); } catch (e) { return false; } }
   function openKakaoTalk() {
     // 앱 열기를 막는 브라우저에서 화면이 오류로 바뀌지 않도록 숨은 프레임으로 엶
     var f = document.createElement('iframe'); f.style.display = 'none';
@@ -825,7 +857,16 @@
     sendToKakao(text);
   }
   // 공유 링크는 https로 보내요(카카오에 https 도메인 등록됨). 사주·궁합·타로 공용.
-  function kakaoShareFeed(title, description, url, buttonTitle) {
+  function kakaoShareFeed(title, description, url, buttonTitle, fallback) {
+    if (!C.kakaoJsKey) return false;
+    loadKakao(function (ok) {
+      if (!ok || !tryKakaoFeed(title, description, url, buttonTitle)) {
+        if (fallback) fallback();
+      }
+    });
+    return true;
+  }
+  function tryKakaoFeed(title, description, url, buttonTitle) {
     if (!kakaoReady()) return false;
     try {
       var httpsUrl = String(url).replace(/^http:\/\//, 'https://');
@@ -847,7 +888,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      '너는 무슨 사주야?', MAIN_URL, '내 사주 보기')) return;
+      '너는 무슨 사주야?', MAIN_URL, '내 사주 보기', copyForKakao)) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -905,15 +946,41 @@
     '편인': '생각이 많아져 결정이 늦어질 수 있어요. 혼자 끌어안지 말고 가볍게 상의하세요.',
     '정인': '도움을 기다리기보다 스스로 챙기는 편이 나아요. 서류와 일정은 미리 확인하세요.'
   };
+  /* 미성년자용 오늘 운세 (돈 거래·윗사람 같은 성인 문구 대신 용돈·친구·학업으로) */
+  var DAILY_MINOR = {
+    '비견': ['친구와 함께하면 힘이 되는 날', '친구와 힘을 합치면 일이 잘 풀려요. 내 고집은 조금만 내려놓아요.'],
+    '겁재': ['용돈을 지키는 날', '경쟁하는 일이 생기기 쉬워요. 충동구매는 내일로 미뤄요.'],
+    '식신': ['마음이 편안한 날', '먹을 복이 있고 여유가 생겨요. 좋아하는 일을 하면 운이 더 커져요.'],
+    '상관': ['아이디어가 빛나는 날', '말과 생각이 잘 통해요. 다만 선생님·어른 앞에서는 한 번 더 생각하고 말해요.'],
+    '편재': ['기회가 찾아오는 날', '뜻밖의 제안이나 용돈이 들어올 수 있어요. 평소보다 사람을 넓게 만나 보세요.'],
+    '정재': ['차곡차곡 쌓는 날', '계획대로 모으고 정리하기 좋아요. 정해 둔 대로 하면 손해가 없어요.'],
+    '편관': ['침착함이 필요한 날', '급한 일이나 부담이 생길 수 있어요. 서두르지 말고 하나씩 처리해요.'],
+    '정관': ['인정받는 날', '약속과 규칙을 잘 지키면 칭찬이 따라와요. 단정한 모습이 도움이 돼요.'],
+    '편인': ['배우기 좋은 날', '혼자 생각하고 공부하기 좋아요. 새로 배운 것이 오래 남아요.'],
+    '정인': ['도움이 오는 날', '좋은 소식이나 고마운 도움을 받을 수 있어요. 감사 인사를 전해 보세요.']
+  };
+  var DAILY_LOW_MINOR = {
+    '비견': '혼자 밀어붙이기보다 한 발 물러서서 상황을 살펴보세요. 친구와 돈 약속은 오늘 정하지 않는 편이 좋아요.',
+    '겁재': '경쟁과 지출이 겹치기 쉬운 날이에요. 충동구매는 내일로 미루세요.',
+    '식신': '무리하면 체력이 먼저 떨어져요. 먹는 것과 쉬는 시간을 챙기며 천천히 가세요.',
+    '상관': '말이 앞서면 오해가 생기기 쉬워요. 중요한 말은 한 번 적어 보고 전하세요.',
+    '편재': '뜻밖의 제안은 바로 잡지 말고 조건을 꼼꼼히 확인하세요. 큰 지출은 미루세요.',
+    '정재': '계획이 흔들리기 쉬워요. 새 지출보다 정리와 복습에 집중하세요.',
+    '편관': '부담이 몰리기 쉬운 날이에요. 급한 일부터 하나씩, 무리한 약속은 줄이세요.',
+    '정관': '규칙과 약속에서 실수가 나기 쉬워요. 제출 전 한 번 더 확인하세요.',
+    '편인': '생각이 많아져 결정이 늦어질 수 있어요. 혼자 끌어안지 말고 가볍게 상의하세요.',
+    '정인': '도움을 기다리기보다 스스로 챙기는 편이 나아요. 준비물과 일정은 미리 확인하세요.'
+  };
   var LUCKY_NUM = [[3, 8], [2, 7], [5, 10], [4, 9], [1, 6]];
   function todayKST() {
     var d = new Date(Date.now() + 9 * 3600000);
     return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay() };
   }
-  function renderToday(ds, counts, weakest, personSeed) {
+  function renderToday(ds, counts, weakest, personSeed, birthYear) {
     var t = todayKST();
     var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
-    var g = S.tenGod(ds, tp.stem), D = DAILY[g] || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
+    var minor = birthYear && (t.y - birthYear) < 19;
+    var g = S.tenGod(ds, tp.stem), D = (minor ? DAILY_MINOR[g] : DAILY[g]) || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
     var sc = score(ds, counts, tp.stem, tp.branch), W = T.element[weakest];
     // 일진(오늘의 천간·지지) 오행으로 행운 정보를 날마다 다르게 골라요
     var dayEl = stemEl(tp.stem), brEl = S.BRANCH_ELEMENT[tp.branch];
@@ -932,7 +999,7 @@
     var n = LUCKY_NUM[weakest][seed % 2];
     $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
     $('todayTitle').textContent = sc <= 2 ? '조심하며 가는 날' : D[0];
-    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? (DAILY_LOW[g] || '무리하지 말고 하던 일을 꾸준히 해 보세요.') : D[1]);
+    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? ((minor ? DAILY_LOW_MINOR[g] : DAILY_LOW[g]) || '무리하지 말고 하던 일을 꾸준히 해 보세요.') : D[1]);
     $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc) + ' · ' + flowLabel(sc);
     $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
       .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
@@ -1087,6 +1154,14 @@
     var animalNotes = [[r1, n1], [r2, n2]].filter(function (x) { return x[0].sajuYear < x[0].solar.year; })
       .map(function (x) { return josa(x[1], '은', '는') + ' 입춘(2월 초) 전에 태어나 ' + x[0].solar.year + '년 띠가 아닌 ' + x[0].animal + '띠로 봐요.'; });
     var box = $('matchResult');
+    var matchCpItem = ((C.coupang.products || {})[EL_KEYS[weak1]] || [])[0];
+    var matchCp = matchCpItem && matchCpItem.url
+      ? '<div class="cp-inline cp-f-text match-cp"><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
+        + '<span class="cp-inline-tag">광고 · 행운템</span>'
+        + '<span class="cp-inline-text"><b>두 사람에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + esc(matchCpItem.title) + '으로 채워 보세요</b></span>'
+        + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
+        + '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p></div>'
+      : '';
     function showMatchResult() {
     box.hidden = false;
     box.innerHTML =
@@ -1108,6 +1183,7 @@
       genderHtml +
       '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div>' +
+      matchCp +
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:10px">궁합 결과 카톡으로 공유하기</button>' +
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
@@ -1119,8 +1195,9 @@
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
-      if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', '눌러서 결과 보기', shareUrl, '궁합 결과 보기')) return;
-      sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
+      var fallback = function () { sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl); };
+      if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', '눌러서 결과 보기', shareUrl, '궁합 결과 보기', fallback)) return;
+      fallback();
     });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
