@@ -726,18 +726,18 @@
       shareText() + '\n' + MAIN_URL;
     sendToKakao(text);
   }
-  // 인증서 발급 전까지 링크는 http로 보내요(카카오에 http·https 둘 다 등록됨). 사주·궁합·타로 공용.
+  // 공유 링크는 https로 보내요(카카오에 https 도메인 등록됨). 사주·궁합·타로 공용.
   function kakaoShareFeed(title, description, url, buttonTitle) {
     if (!kakaoReady()) return false;
     try {
-      var httpUrl = String(url).replace(/^https:\/\//, 'http://');
-      var link = { mobileWebUrl: httpUrl, webUrl: httpUrl };
+      var httpsUrl = String(url).replace(/^http:\/\//, 'https://');
+      var link = { mobileWebUrl: httpsUrl, webUrl: httpsUrl };
       /* 설명이 길면 카톡 카드에서 잘려 링크가 안 보여요. 짧게 줄이고 끝에 주소만 붙여요. */
       var desc = String(description || '');
       if (desc.length > 42) desc = desc.slice(0, 42).trim() + '…';
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: desc + '\n👉 http://free-saju.kro.kr', imageUrl: 'http://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: desc + '\n👉 https://free-saju.kro.kr', imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
