@@ -495,7 +495,7 @@
   function openModal() {
     if (!C.coupang.popup) return;
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
-    $('cpModalText').textContent = '사주풀이가 나왔어요. 부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 ' + (last.o.name ? last.o.name + '님의 ' : '나의 ') + '행운템을 확인해 보세요.';
+    $('cpModalText').textContent = '사주풀이가 나왔어요. 부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 ' + '나의 ' + '행운템을 확인해 보세요.';
     $('cpModalDisc').textContent = C.coupang.disclosure;
     if (C.coupang.popupLink) $('cpModalLink').href = C.coupang.popupLink;
     lastFocus = document.activeElement;
