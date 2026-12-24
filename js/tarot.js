@@ -124,7 +124,8 @@
   var EL_NAME = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
 
   var menu = 'today', drawn = [], flipped = [], question = '';
-  var spreadPool = [], picked = [];
+  var spreadPool = [], picked = [], autoFlipTimers = [];
+  function clearAutoFlip() { autoFlipTimers.forEach(clearTimeout); autoFlipTimers = []; }
 
   function rand() {
     if (window.crypto && crypto.getRandomValues) {
@@ -190,29 +191,20 @@
       return '';
     }
     var topic = (menu === 'love' || menu === 'money') ? menu : null;
-    var todayLeads = ['오늘 아침에는 ', '오늘 낮에는 ', '오늘 저녁에는 '];
-    if (d.card.major) {
-      if (!topic) return menu === 'today' ? (todayLeads[posIdx] || todayLeads[1]) + meaning(d) : pick(meaning(d));
-      var leads = topic === 'love'
-        ? ['지나온 연애에서는 ', '지금 연애에서는 ', '앞으로의 연애에서는 ']
-        : ['지나온 재물 흐름에서는 ', '지금 재물 흐름에서는 ', '앞으로의 재물 흐름에서는 '];
-      return (leads[posIdx] || leads[1]) + meaning(d);
-    }
+    /* 자리 이름은 제목에 이미 있으니, 시제가 어긋나는 앞말 없이 카드 뜻만 이어요 */
+    if (d.card.major) return pick(meaning(d));
     var suit = SUITS[d.card.suitIdx];
     var rankText = d.reversed ? d.card.rankRev : d.card.rankUp;
     var rankAlt = '이 카드의 키워드는 ' + d.card.kw + '예요.';
+    var head = pick(rankText, rankAlt);
+    var tail = '';
     if (topic) {
       var t = SUIT_TOPIC[topic][d.card.suitIdx];
-      var tLeads = topic === 'love'
-        ? ['지나온 연애에서는 ', '지금 연애에서는 ', '앞으로의 연애에서는 ']
-        : ['지나온 재물 흐름에서는 ', '지금 재물 흐름에서는 ', '앞으로의 재물 흐름에서는 '];
-      var head = (tLeads[posIdx] || tLeads[1]) + pick(rankText, rankAlt);
-      var tail = pick(d.reversed ? t.rev : t.up, d.reversed ? t.revAlt : t.upAlt);
-      return head + (tail ? ' ' + tail : '');
+      tail = pick(d.reversed ? t.rev : t.up, d.reversed ? t.revAlt : t.upAlt);
+    } else {
+      tail = pick(d.reversed ? suit.rev : suit.up, d.reversed ? suit.revAlt : suit.upAlt);
     }
-    var head2 = (menu === 'today' ? (todayLeads[posIdx] || todayLeads[1]) : suit.area + '에서는 ') + pick(rankText, rankAlt);
-    var tail2 = pick(d.reversed ? suit.rev : suit.up, d.reversed ? suit.revAlt : suit.upAlt);
-    return head2 + (tail2 ? ' ' + tail2 : '');
+    return head + (tail ? ' ' + tail : '');
   }
   function yesAnswer(d) {
     var s = polarity(d);
@@ -852,8 +844,8 @@
   function streakLabel() {
     var st = readStreak();
     if (!st.count) return '';
-    if (st.last === kstDateStr(0)) return '🔥 ' + st.count + '일 연속으로 보고 있어요';
-    if (st.last === kstDateStr(-1)) return '🔥 어제까지 ' + st.count + '일 연속! 오늘도 보면 이어져요';
+    if (st.last === kstDateStr(0)) return st.count <= 1 ? '🔥 오늘 타로를 시작했어요. 내일도 보면 2일 연속이에요' : '🔥 ' + st.count + '일 연속으로 보고 있어요';
+    if (st.last === kstDateStr(-1)) return st.count <= 1 ? '🔥 어제 타로를 시작했어요! 오늘도 보면 2일 연속이에요' : '🔥 어제까지 ' + st.count + '일 연속! 오늘도 보면 이어져요';
     return '';
   }
   function syncStreak() {
@@ -861,7 +853,7 @@
     var box = $('tarotStreak');
     if (box) { box.textContent = label; box.hidden = !label; }
     var top = $('tarotStreakTop');
-    if (top) { var st = readStreak(); top.textContent = st.count && (st.last === kstDateStr(0) || st.last === kstDateStr(-1)) ? '· 🔥 ' + st.count + '일 연속' : ''; }
+    if (top) { var st = readStreak(); top.textContent = st.count && (st.last === kstDateStr(0) || st.last === kstDateStr(-1)) ? (st.count <= 1 ? '· 🔥 오늘 시작' : '· 🔥 ' + st.count + '일 연속') : ''; }
   }
   function recordStreak() {
     var st = readStreak(), today = kstDateStr(0);
@@ -880,7 +872,7 @@
       return '<div class="tcard-wrap">' +
         '<button type="button" class="tcard' + (flipped[i] ? ' flipped' : '') + '" data-i="' + i + '" aria-label="' + M.pos[i] + ' 카드 ' + (flipped[i] ? d.card.name + ' ' + dirLabel(d) : '뒤집기') + '">' +
         '<span class="tcard-inner">' +
-        '<span class="tface tback">' + cardBackArt() + '<small class="tback-hint">눌러서 뒤집기</small></span>' +
+        '<span class="tface tback">' + cardBackArt() + '<small class="tback-hint">곧 뒤집혀요</small></span>' +
         '<span class="tface tfront te-' + d.card.el + '">' +
         '<span class="ttop"><span class="tcorner">' + corner + '</span>' +
         '<b class="tnum">' + cardNumeral(d.card) + '</b>' +
@@ -903,32 +895,33 @@
     var total = scores[0] + scores[1] * 2 + scores[2] * 2;
     var verdict;
     if (menu === 'love') {
-      verdict = total >= 5 ? '결론부터 말하면, 지금 다가가도 좋아요. 솔직하게 마음을 표현해 보세요.'
-        : total >= 1 ? '결론부터 말하면, 조심스럽게 다가가면 돼요. 가벼운 연락부터 시작해 보세요.'
-        : total >= -3 ? '결론부터 말하면, 지금은 기다리며 상대 마음을 확인하는 편이 좋아요.'
-        : '결론부터 말하면, 지금은 거리를 두는 편이 좋아요. 재촉하면 더 멀어질 수 있어요.';
+      verdict = total >= 5 ? '지금 다가가도 좋아요. 솔직하게 표현해 보세요.'
+        : total >= 1 ? '조심스럽게 다가가면 돼요. 가벼운 연락부터 시작해 보세요.'
+        : total >= -3 ? '지금은 기다리며 상대 마음을 확인하는 편이 좋아요.'
+        : '지금은 거리를 두는 편이 좋아요. 재촉하면 더 멀어질 수 있어요.';
     } else if (menu === 'money') {
-      verdict = total >= 5 ? '결론부터 말하면, 돈 흐름이 좋은 때예요. 계획한 지출이나 기회는 잡아도 좋아요.'
-        : total >= 1 ? '결론부터 말하면, 계획한 지출은 괜찮아요. 충동구매만 조심하세요.'
-        : total >= -3 ? '결론부터 말하면, 큰 지출은 조금 미루는 편이 좋아요. 새는 곳부터 막으세요.'
-        : '결론부터 말하면, 지금은 지갑을 닫는 편이 좋아요. 투자와 큰돈 결정은 미루세요.';
+      verdict = total >= 5 ? '돈 흐름이 좋은 때예요. 계획한 기회나 지출은 잡아도 좋아요.'
+        : total >= 1 ? '계획한 지출은 괜찮아요. 충동구매만 조심하세요.'
+        : total >= -3 ? '큰 지출은 조금 미루는 편이 좋아요. 새는 곳부터 막으세요.'
+        : '지금은 지갑을 닫는 편이 좋아요. 투자와 큰돈 결정은 미루세요.';
     } else {
-      verdict = total >= 5 ? '결론부터 말하면, 오늘은 흐름이 좋은 날이에요. 하고 싶은 일을 적극적으로 해 보세요.'
-        : total >= 1 ? '결론부터 말하면, 오늘은 무난하게 풀리는 날이에요. 하던 대로 움직이면 돼요.'
-        : total >= -3 ? '결론부터 말하면, 오늘은 조심하며 가는 날이에요. 무리한 약속은 줄이세요.'
-        : '결론부터 말하면, 오늘은 쉬어 가는 날이에요. 큰 결정은 내일로 미루세요.';
+      verdict = total >= 5 ? '오늘은 흐름이 좋은 날이에요. 하고 싶은 일을 적극적으로 해 보세요.'
+        : total >= 1 ? '오늘은 무난하게 풀리는 날이에요. 하던 대로 움직이면 돼요.'
+        : total >= -3 ? '오늘은 조심하며 가는 날이에요. 무리한 약속은 줄이세요.'
+        : '오늘은 쉬어 가는 날이에요. 큰 결정은 내일로 미루세요.';
     }
-    var s = verdict;
-    var best = 0, worst = 0;
-    scores.forEach(function (v, i) { if (v > scores[best]) best = i; if (v < scores[worst]) worst = i; });
-    if (scores[best] > 0) s += ' 좋은 신호는 ' + M.pos[best] + ' 자리의 ' + drawn[best].card.name + ' 카드(' + dirLabel(drawn[best]) + ')예요.';
-    if (scores[worst] < 0) s += ' 조심할 카드는 ' + M.pos[worst] + ' 자리의 ' + drawn[worst].card.name + ' 카드(' + dirLabel(drawn[worst]) + ')예요.';
-    var majors = drawn.filter(function (d) { return d.card.major; }).length;
-    var revs = drawn.filter(function (d) { return d.reversed; }).length;
-    if (majors >= 2) s += ' 메이저 카드가 ' + majors + '장이라 큰 흐름이 움직이는 시기예요.';
-    if (revs >= 2 && total < 1) s += ' 역방향이 많아 속도를 줄이고 점검할 때예요.';
-    else if (revs === 0 && total >= 1) s += ' 세 장 모두 정방향이라 흐름이 곧게 뻗어 있어요.';
-    return s;
+    /* 지난 자리(과거·아침)의 카드는 결론을 뒤집지 않으니, 현재·미래의 반대 신호 하나만 덧붙여요 */
+    var best = -1, worst = -1;
+    [1, 2].forEach(function (i) {
+      if (scores[i] > 0 && (best < 0 || scores[i] > scores[best])) best = i;
+      if (scores[i] < 0 && (worst < 0 || scores[i] < scores[worst])) worst = i;
+    });
+    if (total >= 1 && worst >= 0) {
+      verdict += ' 다만 ' + M.pos[worst] + '의 ' + drawn[worst].card.name + ' 카드(' + dirLabel(drawn[worst]) + ')가 걸리니, 그 부분만 천천히 확인하세요.';
+    } else if (total < 1 && best >= 0) {
+      verdict += ' 그래도 ' + M.pos[best] + '의 ' + drawn[best].card.name + ' 카드(' + dirLabel(drawn[best]) + ')는 좋은 신호예요.';
+    }
+    return verdict;
   }
 
   function renderResult() {
@@ -968,9 +961,8 @@
 
   function allFlipped() { return flipped.length && flipped.every(Boolean); }
   function syncActionButtons() {
-    /* 오늘의 타로는 다시 뽑기 없음, 한 장 메뉴·다 뒤집은 뒤에는 모두 뒤집기 숨김 */
+    /* 오늘의 타로는 다시 뽑기 없음 */
     $('tarotRedrawBtn').hidden = menu === 'today';
-    $('tarotFlipAllBtn').hidden = drawn.length <= 1 || allFlipped();
   }
   function flip(i) {
     if (flipped[i]) return;
@@ -989,8 +981,8 @@
   function renderSpread() {
     var need = MENUS[menu].count;
     $('spreadGuide').textContent = need === 1
-      ? '마음이 가는 카드 한 장을 골라 보세요.'
-      : '마음이 가는 카드 ' + need + '장을 골라 보세요. 고른 순서대로 ' + MENUS[menu].pos.join(' · ') + ' 자리예요. (' + picked.length + '/' + need + ')';
+      ? '마음이 가는 카드 한 장을 골라 보세요. 고르면 자동으로 뒤집혀요.'
+      : '마음이 가는 카드 ' + need + '장을 골라 보세요. 고른 순서대로 ' + MENUS[menu].pos.join(' · ') + ' 자리이고, 다 고르면 자동으로 뒤집혀요. (' + picked.length + '/' + need + ')';
     $('tarotSpreadCards').innerHTML = spreadPool.map(function (d, i) {
       var at = picked.indexOf(i);
       return '<button type="button" class="spread-card' + (at >= 0 ? ' picked' : '') + '" data-i="' + i + '" aria-pressed="' + (at >= 0) + '" aria-label="' + (i + 1) + '번째 카드' + (at >= 0 ? ' ' + MENUS[menu].pos[at] + ' 자리로 고름' : ' 고르기') + '">' +
@@ -1008,6 +1000,11 @@
     renderCards();
     syncActionButtons();
     $('tarotStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* 고른 카드는 순서대로 자동으로 뒤집혀요 */
+    clearAutoFlip();
+    drawn.forEach(function (_, i) {
+      autoFlipTimers.push(setTimeout(function () { flip(i); }, 450 + i * 500));
+    });
   }
   function pickSpread(i) {
     var need = MENUS[menu].count, at = picked.indexOf(i);
@@ -1017,6 +1014,7 @@
     if (picked.length === need) setTimeout(finishPick, 450);
   }
   function startDraw() {
+    clearAutoFlip();
     question = $('tarotQuestion').value.trim();
     spreadPool = drawCards();
     picked = []; drawn = []; flipped = [];
@@ -1041,6 +1039,7 @@
     $('tarotSpread').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function selectMenu(key) {
+    clearAutoFlip();
     menu = key;
     document.querySelectorAll('.tarot-menu').forEach(function (b) {
       var on = b.dataset.menu === key;
@@ -1183,12 +1182,6 @@
     });
     syncStreak();
     $('tarotRedrawBtn').addEventListener('click', startDraw);
-    $('tarotFlipAllBtn').addEventListener('click', function () {
-      drawn.forEach(function (_, i) { flipped[i] = true; });
-      renderCards();
-      syncActionButtons();
-      if (allFlipped()) { renderResult(); $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    });
     $('tarotCards').addEventListener('click', function (e) {
       var b = e.target.closest('.tcard');
       if (b) flip(+b.dataset.i);

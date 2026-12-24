@@ -108,7 +108,7 @@
   }
 
   /* ---------- 계산과 출력 ---------- */
-  var last = null, monthData = [], modalShownFor = null, modalTimer = null;
+  var last = null, monthData = [], modalShownFor = null, modalTimer = null, modalCleanup = null;
 
   function readForm() {
     var pr = +$('place').value, pc = $('place2').hidden ? 0 : +$('place2').value, place = placeOf(pr, pc);
@@ -128,6 +128,7 @@
   function run(o, scroll) {
     $('err').textContent = '';
     function fail(msg, focusId) {
+      disarmModal();
       $('result').hidden = true; last = null;
       $('err').textContent = msg;
       $('err').scrollIntoView({block:'center'});
@@ -154,13 +155,8 @@
     $('result').hidden = false;
     renderShare(o, r); syncFab();
     if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    // 쿠팡 팝업: 조건 없이 결과 나온 뒤 한 번만 바로 띄워요
-    if (scroll && C.coupang.popup && modalShownFor !== last) {
-      modalShownFor = last;
-      clearTimeout(modalTimer);
-      var shownFor = last;
-      modalTimer = setTimeout(function () { if (last === shownFor && !$('result').hidden) openModal(); }, 900);
-    }
+    // 쿠팡 팝업: 결과를 바로 가리지 않고, 10년 흐름까지 내려본 뒤 한 번만 띄워요
+    armModal();
   }
 
   function render(o, r) {
@@ -294,6 +290,8 @@
 
   function renderTabs(o, dsInfo, gc, birthYear) {
     var minor = birthYear && (C.fortuneYear - birthYear) < 19;
+    $('starsTitle').textContent = minor ? '친구·학업, 내 성향으로 보기' : '연애·재물, 내 성향으로 보기';
+    $('jumpStars').textContent = minor ? '친구·학업' : '연애·재물';
     var tp = T.topics;
     var tabs = [
       ['money', tp.money.title, function () {
@@ -578,10 +576,43 @@
 
   /* ---------- 쿠팡 팝업 ---------- */
   var lastFocus = null;
+  function disarmModal() {
+    clearTimeout(modalTimer); modalTimer = null;
+    if (modalCleanup) { modalCleanup(); modalCleanup = null; }
+  }
+  function armModal() {
+    disarmModal();
+    if (!C.coupang.popup || !last || modalShownFor === last) return;
+    var shownFor = last, target = $('r-daeun');
+    if (!target) return;
+    function trigger() {
+      if (modalShownFor === shownFor) return;
+      modalShownFor = shownFor;
+      disarmModal();
+      modalTimer = setTimeout(function () {
+        if (last === shownFor && !$('result').hidden && $('cpModal').hidden) openModal();
+      }, 600);
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) trigger();
+      }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+      io.observe(target);
+      modalCleanup = function () { io.disconnect(); };
+    } else {
+      var onScroll = function () {
+        var r = target.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.85 && r.bottom > 0) trigger();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      modalCleanup = function () { window.removeEventListener('scroll', onScroll); };
+      onScroll();
+    }
+  }
   function openModal() {
     if (!C.coupang.popup) return;
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
-    $('cpModalText').textContent = '사주풀이가 나왔어요. 부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 ' + '나의 ' + '행운템을 확인해 보세요.';
+    $('cpModalText').textContent = '10년 흐름까지 보셨네요. 부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 나의 행운템도 확인해 보세요.';
     $('cpModalDisc').textContent = C.coupang.disclosure;
     if (C.coupang.popupLink) $('cpModalLink').href = C.coupang.popupLink;
     lastFocus = document.activeElement;
@@ -608,6 +639,7 @@
   });
 
   $('againBtn').addEventListener('click', function () {
+    disarmModal();
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
     $('gF').checked = false; $('gM').checked = false;

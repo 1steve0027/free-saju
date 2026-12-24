@@ -26,8 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zv">
-<link rel="stylesheet" href="css/style.css?v=20261224zv">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zw">
+<link rel="stylesheet" href="css/style.css?v=20261224zw">
 </head>
 <body>
 <header class="top">
@@ -58,7 +58,7 @@
       </svg>
       <div class="preview-card" aria-label="결과 미리보기 예시">
         <div class="pv-head"><span>결과 미리보기</span><b>가입 없이 바로 확인</b></div>
-        <p class="pv-text">“나는 <b>바위</b>의 사주예요. 2027년은 자리와 인정이 따라오는 해, 오늘은 인정받는 날이에요.”<br><small>생년월일 8자리만 넣으면 이런 풀이가 바로 나와요.</small></p>
+        <p class="pv-text">“나는 <b>바위</b>의 사주예요. 2027년은 자리와 인정이 따라오는 해, 오늘은 인정받는 날이에요.”<br><small>생년월일 8자리와 성별만 고르면 이런 풀이가 바로 나와요.</small></p>
       </div>
     </div>
 
@@ -82,12 +82,12 @@
       </div>
 
       <div class="field">
-        <span class="lab" id="genderLab">성별</span>
+        <span class="lab" id="genderLab">성별 (꼭 골라 주세요)</span>
         <div class="seg" role="radiogroup" aria-labelledby="genderLab">
           <label><input type="radio" name="gender" id="gF" value="F"><span>여자</span></label>
           <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
         </div>
-        <p class="hint">10년 흐름이 흘러가는 방향을 계산할 때 써요.</p>
+        <p class="hint">성별을 고르지 않으면 결과가 나오지 않아요. 10년 흐름이 흘러가는 방향을 계산할 때 써요.</p>
       </div>
 
       <div class="field">
@@ -137,7 +137,7 @@
   <div class="sec tarot-sec">
     <div class="eyebrow">타로점</div>
     <h2>카드 세 장으로 보는 내 운세</h2>
-    <p class="hint">메뉴를 고르고 질문을 떠올린 뒤 카드를 뽑아 한 장씩 뒤집어 보세요. 78장 전체 카드에서 뽑아요.</p>
+    <p class="hint">메뉴를 고르고 질문을 떠올린 뒤 카드를 골라 보세요. 고른 카드는 순서대로 자동으로 뒤집혀요.</p>
     <div class="tarot-menus" role="group" aria-label="타로 메뉴">
       <button type="button" class="tarot-menu" data-menu="today" aria-pressed="true"><span>☀️</span><b>오늘의 타로</b><small>오늘 하루 흐름</small></button>
       <button type="button" class="tarot-menu" data-menu="love" aria-pressed="false"><span>💗</span><b>연애 타로</b><small>그 사람과의 마음</small></button>
@@ -159,7 +159,6 @@
     <div id="tarotStage" hidden>
       <div class="tarot-cards n3" id="tarotCards" aria-live="polite"></div>
       <div class="tarot-actions">
-        <button class="btn ghost" type="button" id="tarotFlipAllBtn">모두 뒤집기</button>
         <button class="btn ghost" type="button" id="tarotRedrawBtn">다시 뽑기</button>
       </div>
     </div>
@@ -207,7 +206,7 @@
   </div>
   <div class="shared-banner" id="sharedBanner" hidden><span>친구가 보낸 사주 결과예요</span><a href="#form" id="myTurn">내 사주도 보기</a></div>
   <nav class="jump" aria-label="결과 바로가기">
-    <a href="#r-personality">내 성격</a><a href="#r-year">2027 운세</a><a href="#r-stars">연애·재물</a><a href="#r-today">오늘 운세</a><a href="#shop">행운템</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">여덟 글자</a><a href="#r-elements">오행</a>
+    <a href="#r-personality">내 성격</a><a href="#r-year">2027 운세</a><a href="#r-stars" id="jumpStars">연애·재물</a><a href="#r-today">오늘 운세</a><a href="#shop">행운템</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">여덟 글자</a><a href="#r-elements">오행</a>
   </nav>
   <div class="wrap cards">
     <section class="sec" id="r-personality">
@@ -239,7 +238,7 @@
 
     <section class="sec" id="r-stars">
       <div class="eyebrow">다섯 가지 성향</div>
-      <h2>연애·재물, 내 성향으로 보기</h2>
+      <h2 id="starsTitle">연애·재물, 내 성향으로 보기</h2>
       <p>내 사주 글자를 다섯 가지 성향으로 나눠 세어 봤어요. 숫자가 큰 성향이 내 삶에서 강하게 드러나요.</p>
       <div class="stars" id="stars"></div>
       <div class="tabs" role="tablist" id="tabs"></div>
@@ -356,13 +355,13 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zv"></script>
-<script src="js/saju.js?v=20261224zv"></script>
-<script src="js/content.js?v=20261224zv"></script>
-<script src="js/animals.js?v=20261224zv"></script>
-<script src="js/items.js?v=20261224zv"></script>
-<script src="js/config.js?v=20261224zv"></script>
-<script src="js/app.js?v=20261224zv"></script>
-<script src="js/tarot.js?v=20261224zv"></script>
+<script src="js/data.js?v=20261224zw"></script>
+<script src="js/saju.js?v=20261224zw"></script>
+<script src="js/content.js?v=20261224zw"></script>
+<script src="js/animals.js?v=20261224zw"></script>
+<script src="js/items.js?v=20261224zw"></script>
+<script src="js/config.js?v=20261224zw"></script>
+<script src="js/app.js?v=20261224zw"></script>
+<script src="js/tarot.js?v=20261224zw"></script>
 </body>
 </html>
