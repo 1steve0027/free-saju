@@ -732,12 +732,14 @@
     try {
       var httpsUrl = String(url).replace(/^http:\/\//, 'https://');
       var link = { mobileWebUrl: httpsUrl, webUrl: httpsUrl };
-      /* 설명이 길면 카톡 카드에서 잘려 링크가 안 보여요. 짧게 줄이고 끝에 주소만 붙여요. */
-      var desc = String(description || '');
-      if (desc.length > 42) desc = desc.slice(0, 42).trim() + '…';
+      /* 카톡 카드는 설명을 두 줄쯤에서 잘라요. 링크 포함 전체 40자 이내로 줄여야 주소가 보여요. */
+      var linkText = '👉 https://free-saju.kro.kr';
+      var desc = String(description || '').trim();
+      var maxDesc = 40 - linkText.length - 1;
+      if (desc.length > maxDesc) desc = desc.slice(0, maxDesc).trim();
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: desc + '\n👉 https://free-saju.kro.kr', imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/og.jpg', imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
@@ -747,7 +749,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      C.fortuneYear + '년 운세와 오늘의 운세까지 무료! 너는 무슨 사주야?', MAIN_URL, '내 사주 보기')) return;
+      '너는 무슨 사주야?', MAIN_URL, '내 사주 보기')) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -1000,7 +1002,7 @@
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
-      if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', verdict + ' 눌러서 우리 결과 그대로 보기', shareUrl, '궁합 결과 보기')) return;
+      if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', '눌러서 결과 보기', shareUrl, '궁합 결과 보기')) return;
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });

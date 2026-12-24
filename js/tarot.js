@@ -1194,10 +1194,9 @@
     if (!C.kakaoJsKey && !IS_PHONE) $('tarotShareLabel').textContent = '공유 메시지 복사';
     $('tarotKakaoBtn').addEventListener('click', function () {
       if (!drawn.length) return;
-      var firstLine = summaryText().split('. ')[0] + '.';
       if (window.SAJU_KAKAO_SHARE && window.SAJU_KAKAO_SHARE(
         MENUS[menu].icon + ' ' + MENUS[menu].title + ' 결과',
-        firstLine + ' 너도 카드 뽑아 봐!', TAROT_URL, '타로 보러 가기')) return;
+        '너도 카드 뽑아 봐!', TAROT_URL, '타로 보러 가기')) return;
       var text = shareText();
       if (IS_PHONE) {
         copyText(text, function () {}, function () {});
