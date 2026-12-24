@@ -204,7 +204,6 @@
 
     // 쿠팡 추천
     renderShop(weakest, weakEls);
-    setTimeout(function () { if (last && modalShownFor !== last && !$('result').hidden) { modalShownFor = last; openModal(); } }, 2500);
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
@@ -777,8 +776,8 @@
       '편관': '긴장감과 카리스마로 끌리는 존재', '정관': '존중과 책임감을 느끼게 하는 존재',
       '편인': '깊은 이해와 위로를 주는 존재', '정인': '포근하게 감싸 주는 존재'
     };
-    var genderHtml = '<h3>서로에게 어떤 존재인가</h3><p>' + n1 + '에게 ' + n2 + '은(는) ' + god12 + ' — ' + (GOD_MEAN[god12] || '특별한 존재') + '예요. ' +
-      n2 + '에게 ' + n1 + '은(는) ' + god21 + ' — ' + (GOD_MEAN[god21] || '특별한 존재') + '예요.</p>';
+    var genderHtml = '<h3>서로에게 어떤 존재인가</h3><p>' + n1 + '에게 ' + josa(n2, '은', '는') + ' ' + god12 + ' — ' + (GOD_MEAN[god12] || '특별한 존재') + '예요. ' +
+      n2 + '에게 ' + josa(n1, '은', '는') + ' ' + god21 + ' — ' + (GOD_MEAN[god21] || '특별한 존재') + '예요.</p>';
     if (g1 && g2) {
       genderHtml += '<h3>성별·음양 조화</h3><p>' + (g1 !== g2
         ? '남녀 음양이 맞아 서로 다른 매력이 끌림으로 작용해요. ' +
@@ -788,9 +787,9 @@
             ? '여자에게 상대가 관성(남편·연인 자리)으로 들어와 진지한 인연으로 발전하기 쉬워요.'
             : '연애에서 결혼까지 단계가 자연스럽게 이어지는 편이에요.')
         : '같은 성별끼리라 공감대가 넓고 친구 같은 편안함이 강점이에요. 역할 분담을 정해 두면 더 오래가요.') + '</p>';
-      genderHtml += '<h3>연애 스타일</h3><p>' + n1 + '은(는) ' + EL_LOVE[e1] + '. ' + n2 + '은(는) ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
+      genderHtml += '<h3>연애 스타일</h3><p>' + josa(n1, '은', '는') + ' ' + EL_LOVE[e1] + '. ' + josa(n2, '은', '는') + ' ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
       genderHtml += '<h3>결혼·동거하면</h3><p>배우자궁이 ' + dayRel.t + '이라 생활 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
-        ((r1.counts[3] >= r2.counts[3]) ? n1 : n2) + '이(가) 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
+        josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
       genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
         ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
         : '크게 부딪히는 조합은 아니에요. 다만 속마음을 쌓아 두면 한 번에 터지니 그때그때 말하세요.') + '</p>';
@@ -804,8 +803,8 @@
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
       '<div class="match-subs">' + bars + '</div>' +
       '<div class="match-detail">' +
-      '<h3>두 사람의 기운</h3><p>' + n1 + '은(는) 일간 ' + S.ELEMENTS[e1] + ' — ' + EL_TRAIT[e1] + '이에요. ' +
-      n2 + '은(는) 일간 ' + S.ELEMENTS[e2] + ' — ' + EL_TRAIT[e2] + '이에요.</p>' +
+      '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' 일간 ' + S.ELEMENTS[e1] + ' — ' + EL_TRAIT[e1] + '이에요. ' +
+      josa(n2, '은', '는') + ' 일간 ' + S.ELEMENTS[e2] + ' — ' + EL_TRAIT[e2] + '이에요.</p>' +
       '<h3>띠 궁합 · ' + yearRel.t + '</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
       '<h3>일간 궁합 · ' + stemRel.t + '</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
       '<h3>배우자궁(일지) · ' + dayRel.t + '</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
@@ -817,9 +816,7 @@
       '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
-    var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
-      ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
-      ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
+    var shareUrl = MAIN_URL; // 공유 링크에 이름·생년월일을 넣지 않아요
     $('matchShareBtn').addEventListener('click', function () {
       sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl);
     });
