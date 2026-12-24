@@ -946,6 +946,14 @@
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  function syncMatchLeap() {
+    $('mLeapWrap1').hidden = $('mCal1').value !== 'lunar';
+    $('mLeapWrap2').hidden = $('mCal2').value !== 'lunar';
+  }
+  $('mCal1').addEventListener('change', syncMatchLeap);
+  $('mCal2').addEventListener('change', syncMatchLeap);
+  syncMatchLeap();
+
   (function () {
     var q = new URLSearchParams(location.search);
     var m = q.get('m');
@@ -962,6 +970,7 @@
       if (q.get('g2') === 'M' || q.get('g2') === 'F') $('mGender2').value = q.get('g2');
       if (q.get('h1') !== null && q.get('h1') !== '') $('mHour1').value = q.get('h1');
       if (q.get('h2') !== null && q.get('h2') !== '') $('mHour2').value = q.get('h2');
+      syncMatchLeap();
       $('matchBtn').click();
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     }

@@ -453,6 +453,8 @@ input[type=number]:disabled{opacity:.45}
   .top nav a{font-size:14px;padding:7px 13px;line-height:1.2}
 }
 
+.match-inputs label.check{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.match-inputs label.check input{width:auto;padding:0}
 .match-inputs select{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(11,8,32,.55);color:inherit;font-size:16px}
 
 /* Claude 평가 반영: 미리보기·접기·띠별 링크 */
