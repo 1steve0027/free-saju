@@ -120,6 +120,7 @@
   var EL_NAME = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
 
   var menu = 'today', drawn = [], flipped = [], question = '';
+  var spreadPool = [], picked = [];
 
   function rand() {
     if (window.crypto && crypto.getRandomValues) {
@@ -159,7 +160,8 @@
     for (var i = pool.length - 1; i > 0; i--) {
       var j = Math.floor(rng() * (i + 1)), tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
     }
-    return pool.slice(0, MENUS[menu].count).map(function (card) {
+    var spreadCount = MENUS[menu].count === 1 ? 7 : 9;
+    return pool.slice(0, spreadCount).map(function (card) {
       return { card: card, reversed: rng() < 0.3 };
     });
   }
@@ -827,6 +829,40 @@
   }
 
 
+  /* 오늘의 타로 연속일수 (이 기기에만 저장) */
+  function kstDateStr(offsetDays) {
+    var d = new Date(Date.now() + 9 * 3600000 + (offsetDays || 0) * 86400000);
+    return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  }
+  function readStreak() {
+    try {
+      var v = JSON.parse(localStorage.getItem('tarotStreak') || 'null');
+      if (v && v.last && v.count) return v;
+    } catch (e) { /* 무시 */ }
+    return { last: '', count: 0 };
+  }
+  function streakLabel() {
+    var st = readStreak();
+    if (!st.count) return '';
+    if (st.last === kstDateStr(0)) return '🔥 ' + st.count + '일 연속으로 보고 있어요';
+    if (st.last === kstDateStr(-1)) return '🔥 어제까지 ' + st.count + '일 연속! 오늘도 보면 이어져요';
+    return '';
+  }
+  function syncStreak() {
+    var label = streakLabel();
+    var box = $('tarotStreak');
+    if (box) { box.textContent = label; box.hidden = !label; }
+    var top = $('tarotStreakTop');
+    if (top) { var st = readStreak(); top.textContent = st.count && (st.last === kstDateStr(0) || st.last === kstDateStr(-1)) ? '· 🔥 ' + st.count + '일 연속' : ''; }
+  }
+  function recordStreak() {
+    var st = readStreak(), today = kstDateStr(0);
+    if (st.last === today) { syncStreak(); return; }
+    st = { last: today, count: st.last === kstDateStr(-1) ? st.count + 1 : 1 };
+    try { localStorage.setItem('tarotStreak', JSON.stringify(st)); } catch (e) { /* 무시 */ }
+    syncStreak();
+  }
+  function todayPickKey() { return 'tarotTodayPick-' + kstDateStr(0); }
   function renderCards() {
     var M = MENUS[menu];
     $('tarotCards').innerHTML = drawn.map(function (d, i) {
@@ -866,6 +902,7 @@
   }
 
   function renderResult() {
+    if (menu === 'today') recordStreak();
     var M = MENUS[menu];
     var html = '';
     if (question) html += '<p class="t-question">“' + esc(question) + '”</p>';
@@ -873,13 +910,13 @@
       var a = yesAnswer(drawn[0]);
       html += '<div class="t-yes">' + a.label + '</div><p class="t-yes-text">' + a.text + '</p>';
     }
+    if (menu !== 'yesno') html += '<div class="t-summary t-conclusion"><h3>결론부터</h3><p>' + esc(summaryText()) + '</p></div>';
     var seen = {};
     html += drawn.map(function (d, i) {
       var advice = isNegative(d) ? M.adviceNeg[i] : M.advice[i];
       return '<div class="t-read"><h3>' + M.pos[i] + ' · ' + esc(d.card.name) + ' <span class="tdir' + (d.reversed ? ' rev' : '') + '">' + dirLabel(d) + '</span></h3>' +
         '<p class="t-kw">' + esc(d.card.kw) + '</p><p>' + esc(meaningFor(d, i, seen)) + ' ' + advice + '</p></div>';
     }).join('');
-    html += '<div class="t-summary"><h3>한줄 정리</h3><p>' + esc(summaryText()) + '</p></div>';
     $('tarotResult').innerHTML = html;
     $('tarotResult').hidden = false;
     $('tarotShare').hidden = false;
@@ -919,18 +956,59 @@
       $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+  function renderSpread() {
+    var need = MENUS[menu].count;
+    $('spreadGuide').textContent = need === 1
+      ? '마음이 가는 카드 한 장을 골라 보세요.'
+      : '마음이 가는 카드 ' + need + '장을 골라 보세요. 고른 순서대로 ' + MENUS[menu].pos.join(' · ') + ' 자리예요. (' + picked.length + '/' + need + ')';
+    $('tarotSpreadCards').innerHTML = spreadPool.map(function (d, i) {
+      var at = picked.indexOf(i);
+      return '<button type="button" class="spread-card' + (at >= 0 ? ' picked' : '') + '" data-i="' + i + '" aria-pressed="' + (at >= 0) + '" aria-label="' + (i + 1) + '번째 카드' + (at >= 0 ? ' ' + MENUS[menu].pos[at] + ' 자리로 고름' : ' 고르기') + '">' +
+        cardBackArt() + (at >= 0 ? '<span class="spread-pos">' + MENUS[menu].pos[at] + '</span>' : '') + '</button>';
+    }).join('');
+  }
+  function finishPick() {
+    drawn = picked.map(function (i) { return spreadPool[i]; });
+    if (menu === 'today') {
+      try { localStorage.setItem(todayPickKey(), JSON.stringify(picked)); } catch (e) { /* 무시 */ }
+    }
+    flipped = drawn.map(function () { return false; });
+    $('tarotSpread').hidden = true;
+    $('tarotStage').hidden = false;
+    renderCards();
+    syncActionButtons();
+    $('tarotStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function pickSpread(i) {
+    var need = MENUS[menu].count, at = picked.indexOf(i);
+    if (at >= 0) picked.splice(at, 1);
+    else if (picked.length < need) picked.push(i);
+    renderSpread();
+    if (picked.length === need) setTimeout(finishPick, 450);
+  }
   function startDraw() {
     question = $('tarotQuestion').value.trim();
-    drawn = drawCards();
-    flipped = drawn.map(function () { return false; });
-    $('tarotStage').hidden = false;
+    spreadPool = drawCards();
+    picked = []; drawn = []; flipped = [];
+    $('tarotStage').hidden = true;
     $('tarotResult').hidden = true;
     $('tarotShare').hidden = true;
     $('tarotShop').hidden = true;
     $('tarotToast').textContent = '';
-    renderCards();
+    if (menu === 'today') {
+      var saved = null;
+      try { saved = JSON.parse(localStorage.getItem(todayPickKey()) || 'null'); } catch (e) { saved = null; }
+      if (Array.isArray(saved) && saved.length === MENUS.today.count &&
+          saved.every(function (i) { return i >= 0 && i < spreadPool.length; })) {
+        picked = saved.slice();
+        finishPick();
+        return;
+      }
+    }
+    $('tarotSpread').hidden = false;
+    renderSpread();
     syncActionButtons();
-    $('tarotStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('tarotSpread').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function selectMenu(key) {
     menu = key;
@@ -940,6 +1018,7 @@
       b.setAttribute('aria-pressed', String(on));
     });
     $('tarotDesc').textContent = MENUS[key].desc;
+    $('tarotSpread').hidden = true; picked = []; spreadPool = [];
     $('tarotDrawBtn').textContent = MENUS[key].icon + ' ' + MENUS[key].title + ' 카드 뽑기';
     $('tarotStage').hidden = true;
     $('tarotResult').hidden = true;
@@ -1062,6 +1141,17 @@
       b.addEventListener('click', function () { selectMenu(b.dataset.menu); });
     });
     $('tarotDrawBtn').addEventListener('click', startDraw);
+    $('tarotSpreadCards').addEventListener('click', function (e) {
+      var b = e.target.closest('.spread-card');
+      if (b) pickSpread(+b.dataset.i);
+    });
+    var topBtn = $('todayTarotBtn');
+    if (topBtn) topBtn.addEventListener('click', function () {
+      selectMenu('today');
+      $('tarot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      startDraw();
+    });
+    syncStreak();
     $('tarotRedrawBtn').addEventListener('click', startDraw);
     $('tarotFlipAllBtn').addEventListener('click', function () {
       drawn.forEach(function (_, i) { flipped[i] = true; });

@@ -89,9 +89,9 @@
     var unknown = $('hour').value === '';
     $('minute').disabled = unknown;
     $('hourHint').textContent = unknown
-      ? '⚠ 지금은 태어난 시간 ‘모름’이에요. 이대로 보면 시주를 빼고 여섯 글자로 풀어요. 시간을 알면 골라 주세요.'
-      : '태어난 시간을 넣으면 시주까지 여덟 글자로 정확히 풀어요.';
-    $('hourHint').classList.toggle('warn', unknown);
+      ? '시간을 몰라도 괜찮아요. 여섯 글자로도 충분히 풀어 드려요. 시간을 알면 골라 주세요.'
+      : '태어난 시간을 넣으면 여덟 글자로 더 자세히 풀어요.';
+    $('hourHint').classList.remove('warn');
   }
   function syncCal() { $('leapWrap').hidden = !$('calL').checked; fillDays(); }
   function isFutureDate(y, m, d, calendar, leap) {
@@ -144,7 +144,7 @@
     var maxDay = o.calendar === 'lunar' ? 30 : new Date(y, m, 0).getDate();
     if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일 8자리 중 날 부분을 다시 확인해 주세요.', 'birth8'); return; }
     if (isFutureDate(y, m, d, o.calendar, o.leap)) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
-    if (!o.gender) { fail('성별을 골라 주세요. 대운 방향 계산에 필요해요.', 'gF'); return; }
+    if (!o.gender) { fail('성별을 골라 주세요. 10년 흐름 방향 계산에 필요해요.', 'gF'); return; }
     o.year = y; o.month = m; o.day = d;
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;
@@ -181,12 +181,14 @@
     orb.setAttribute('aria-label', '나의 일간 ' + S.STEMS_HJ[ds] + ', 오행 ' + counts.map(function (c, i) { return EL_NAME[i] + ' ' + c + '개'; }).join(', '));
     $('sumEyebrow').textContent = (o.name ? o.name + '님' : '나') + '의 타고난 기운';
     $('sumTitle').innerHTML = (o.name ? esc(o.name) + '님은 ' : '나는 ') + '<em>' + dsInfo.nature + '</em>의 사주';
-    $('sumMeta').textContent = gzKo(P.day) + '(' + gz(P.day) + ')일주 · ' + r.animal + '띠 · ' + dsInfo.key;
+    $('sumMeta').textContent = r.animal + '띠 · ' + dsInfo.key;
     $('meAnimal').innerHTML = ani(P.year.branch);
+    $('personTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + '어떤 사람일까요?';
+    $('personBody').innerHTML = '<p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>';
 
     // 여덟 글자
     $('pillarTitle').textContent = (r.timeKnown ? '여덟 글자' : '여섯 글자 (시간 모름)');
-    var order = [['hour', '시주'], ['day', '일주 (나)'], ['month', '월주'], ['year', '연주']];
+    var order = [['hour', '태어난 시간'], ['day', '태어난 날 (나)'], ['month', '태어난 달'], ['year', '태어난 해']];
     var idx = { year: 0, month: 1, day: 2, hour: 3 };
     var html = order.map(function (x) { return '<div class="head">' + x[1] + '</div>'; }).join('');
     html += order.map(function (x) {
@@ -207,7 +209,7 @@
     }).join('');
     html += order.map(function (x) {
       var g = r.tenGods[idx[x[0]]];
-      return '<div class="god">' + (g ? g.branch + '<br><small>지장간 ' + g.hidden.join('') + '</small>' : '') + '</div>';
+      return '<div class="god">' + (g ? g.branch : '') + '</div>';
     }).join('');
     $('pillars').innerHTML = html;
 
@@ -221,7 +223,7 @@
       info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute));
     }
     if (s.month <= 2 && r.sajuYear < s.year) info.push('입춘(2월 초) 전에 태어나 띠는 ' + r.animal + '띠로 봐요. 양력 연도와 띠가 다를 수 있어요.');
-    if (!r.timeKnown) info.push('태어난 시간을 몰라 시주는 제외하고 여섯 글자로 풀었어요. 시간을 넣으면 결과가 달라질 수 있어요.');
+    if (!r.timeKnown) info.push('태어난 시간을 몰라 여섯 글자로 풀었어요. 시간을 넣으면 더 자세히 볼 수 있어요.');
     r.notes.forEach(function (n) { info.push(n); });
     $('info').innerHTML = info.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
 
@@ -251,8 +253,8 @@
 
     // 띠 동물 말풍선
     var yb = P.year.branch, nick = r.animal + '띠 ' + (o.name ? o.name + '님' : '친구');
-    $('tip1').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">' + esc(nick) + ', 오행은 타고난 재료예요. 오늘 하루의 흐름은 아래 <b>오늘 운세</b>에서 확인해 봐요!</div>';
-    $('tip2').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">이제 10년마다 바뀌는 <b>대운</b>을 볼 차례예요. 지금 내가 어느 시기에 있는지 확인해 봐요!</div>';
+    $('tip1').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">' + esc(nick) + ', 이제 오늘 하루의 흐름을 볼 차례예요. 아래 <b>오늘 운세</b>를 확인해 봐요!</div>';
+    $('tip2').innerHTML = '<div class="ani">' + ani(yb) + '</div><div class="bubble">이제 10년마다 바뀌는 <b>큰 흐름</b>을 볼 차례예요. 지금 내가 어느 시기에 있는지 확인해 봐요!</div>';
 
     // 십신 별
     var godCount = {};
@@ -265,7 +267,7 @@
     T.groups.forEach(function (gr) { groupCount[gr.key] = gr.gods.reduce(function (a, n) { return a + (godCount[n] || 0); }, 0); });
     var gmax = Math.max.apply(null, T.groups.map(function (gr) { return groupCount[gr.key]; }));
     $('stars').innerHTML = T.groups.map(function (gr) {
-      return '<div' + (gmax > 0 && groupCount[gr.key] === gmax ? ' class="top-star"' : '') + '><small>' + gr.label + '</small><b>' + groupCount[gr.key] + '</b><span>' + gr.name + '</span></div>';
+      return '<div' + (gmax > 0 && groupCount[gr.key] === gmax ? ' class="top-star"' : '') + '><small>' + gr.label.replace('의 별','') + '</small><b>' + groupCount[gr.key] + '</b><span>' + '성향</span></div>';
     }).join('');
     renderTabs(o, dsInfo, groupCount, r.solar.year);
 
@@ -287,9 +289,6 @@
     var minor = birthYear && (C.fortuneYear - birthYear) < 19;
     var tp = T.topics;
     var tabs = [
-      ['trait', '나의 성향', function () {
-        return '<h3>타고난 성향</h3><p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>';
-      }],
       ['money', tp.money.title, function () {
         var t = '<p>' + tp.money.jae[level(gc.jae)] + '</p>';
         if (gc.sik >= 2) t += '<p>' + tp.money.sik + '</p>';
@@ -407,11 +406,11 @@
   }
 
   function renderDaeun(r, s, counts) {
-    if (!r.daeun) { $('daeunLead').textContent = '성별을 고르면 대운을 볼 수 있어요.'; $('daeun').innerHTML = ''; $('daeunPanel').hidden = true; return; }
+    if (!r.daeun) { $('daeunLead').textContent = '성별을 고르면 10년 흐름을 볼 수 있어요.'; $('daeun').innerHTML = ''; $('daeunPanel').hidden = true; return; }
     $('daeunPanel').hidden = false;
     var now = new Date();
     var age = now.getFullYear() - s.year - ((now.getMonth() + 1 < s.month || (now.getMonth() + 1 === s.month && now.getDate() < s.day)) ? 1 : 0);
-    $('daeunLead').textContent = '대운은 ' + r.daeun.startAge + '세 무렵부터 10년 단위로 바뀌어요. 칸 위의 숫자는 만 나이예요. 칸을 누르면 그 시기의 풀이가 보여요.';
+    $('daeunLead').textContent = '큰 흐름은 ' + r.daeun.startAge + '세 무렵부터 10년 단위로 바뀌어요. 칸 위의 숫자는 만 나이예요. 칸을 누르면 그 시기의 풀이가 보여요.';
     var list = r.daeun.list, nowIdx = -1;
     list.forEach(function (d, i) { if (age >= d.age && age < d.age + 10) nowIdx = i; });
     $('daeun').innerHTML = list.map(function (d, i) {
@@ -423,10 +422,10 @@
       Array.prototype.forEach.call($('daeun').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
       var d = list[i], G = T.god[d.god];
       var se = stemEl(d.stem), be = S.BRANCH_ELEMENT[d.branch], note = '';
-      if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 대운이에요.';
+      if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 시기예요.';
       else if (counts[se] >= 3 || counts[be] >= 3) note = ' 이미 강한 ' + EL_NAME[counts[se] >= 3 ? se : be] + ' 기운이 더해지니 지나치지 않게 조절하세요.';
       var dText = (d.age < 19 && T.daeunMinor && T.daeunMinor[d.god]) ? T.daeunMinor[d.god] : (G.daeun || G.text);
-      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + dText + note + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
+      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + dText + note + '</p><p class="hint">' + gzKo(d) + '(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ')의 기운이 흐르는 시기예요.' + '</p>';
     }
     $('daeun').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     show(nowIdx >= 0 ? nowIdx : 0);
@@ -455,10 +454,7 @@
     var items = (C.coupang.products && C.coupang.products[key]) || [];
     $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
     var cta = $('shopCta');
-    if (cta && items.length) {
-      $('shopCtaText').textContent = '🍀 부족한 ' + EL_NAME[el] + ' 기운, 행운템 4가지로 채워 보세요';
-      cta.hidden = false;
-    }
+    if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
     loadBanners();
   }
@@ -543,7 +539,7 @@
   /* ---------- 하위 섹션 접기/펼치기 (결과 길이 줄이기) ---------- */
   var foldState = {};
   function setupFolds() {
-    ['r-stars', 'r-months', 'r-daeun'].forEach(function (id) {
+    ['r-stars', 'r-months', 'r-daeun', 'r-pillars'].forEach(function (id) {
       var sec = $(id); if (!sec || sec.dataset.foldReady) return;
       sec.dataset.foldReady = '1';
       var head = sec.querySelector('h2');
@@ -562,7 +558,7 @@
       }
       btn.addEventListener('click', function () { set(!foldState[id]); });
       sec.appendChild(btn); sec.appendChild(body);
-      set(false);
+      set(id === 'r-stars');
       sec._openFold = function () { set(true); };
     });
     document.querySelectorAll('.jump a').forEach(function (a) {
@@ -614,10 +610,10 @@
           setTimeout(function () {
             // 이미 행운템 칸까지 내려왔거나 다른 걸 누른 사람에게는 팝업을 띄우지 않아요 (첫 클릭 가로채기 방지)
             if (last === modalShownFor && !$('result').hidden && $('shop').getBoundingClientRect().top > window.innerHeight * 0.5) openModal();
-          }, 1200);
+          }, 2000);
         }
       });
-    }, { threshold: 0.35 }).observe($('r-today'));
+    }, { threshold: 0.35 }).observe($('r-daeun'));
   }
 
   $('againBtn').addEventListener('click', function () {
@@ -720,7 +716,7 @@
   var fabOn = false;
   function syncFab() {
     if ($('result').hidden) { fabOn = false; $('fabShare').hidden = true; return; }
-    var p = $('r-pillars').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
+    var p = $('r-personality').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
     var show = p.bottom <= 72 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
   }
@@ -828,6 +824,9 @@
   ['mBirth1', 'mBirth2'].forEach(function (id) {
     $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); });
   });
+  function relLabel(t) {
+    return { '삼합': '아주 잘 맞는', '육합': '서로 끌리는', '충': '정반대인', '같은 지지': '닮은', '무난한': '무난한' }[t] || t;
+  }
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
     function matchFail(msg) { $('matchResult').hidden = true; $('matchErr').textContent = msg; }
@@ -870,12 +869,12 @@
       : score >= 74 ? '좋은 궁합이에요 💓' : score >= 65 ? '노력하면 더 좋아지는 궁합이에요'
       : score >= 55 ? '서로 배려가 필요한 궁합이에요' : '많이 다른 두 사람, 이해가 열쇠예요';
     var strengths = [], cautions = [];
-    if (yearRel.s >= 12) strengths.push('띠 궁합은 ' + yearRel.t + ' 관계라 기본 호흡이 좋아요.');
-    if (stemRel.t === '상생') strengths.push('일간이 상생이라 함께 있을수록 서로 기운이 살아나요.');
-    if (fill1 || fill2) strengths.push('부족한 오행을 상대가 채워 주는 보완형 인연이에요.');
+    if (yearRel.s >= 12) strengths.push('띠끼리 아주 잘 맞는 관계라 기본 호흡이 좋아요.');
+    if (stemRel.t === '상생') strengths.push('서로 키워 주는 관계라 함께 있을수록 기운이 살아나요.');
+    if (fill1 || fill2) strengths.push('부족한 기운을 상대가 채워 주는 보완형 인연이에요.');
     if (!strengths.length) strengths.push('큰 충돌이 없어 차분히 맞춰 갈 수 있어요.');
-    if (yearRel.t === '충' || dayRel.t === '충') cautions.push('충이 있어 의견이 정반대로 갈릴 때가 있어요. 그날은 결론을 미루세요.');
-    if (stemRel.t === '상극') cautions.push('일간 상극이라 한쪽이 주도하기 쉬워요. 결정은 번갈아 하세요.');
+    if (yearRel.t === '충' || dayRel.t === '충') cautions.push('정반대 기운이 있어 의견이 갈릴 때가 있어요. 그날은 결론을 미루세요.');
+    if (stemRel.t === '상극') cautions.push('한쪽이 주도하기 쉬운 관계예요. 결정은 번갈아 하세요.');
     if (e1 === e2) cautions.push('성향이 닮아 고집 대결이 될 수 있어요. 먼저 양보하는 쪽이 이겨요.');
     if (!cautions.length) cautions.push('특별한 충돌은 없어요. 익숙함에 표현을 줄이지 않는 게 중요해요.');
     var bars = subs.map(function (s) {
@@ -891,19 +890,19 @@
       '편관': '긴장감과 카리스마로 끌리는 존재', '정관': '존중과 책임감을 느끼게 하는 존재',
       '편인': '깊은 이해와 위로를 주는 존재', '정인': '포근하게 감싸 주는 존재'
     };
-    var genderHtml = '<h3>서로에게 어떤 존재인가</h3><p>' + n1 + '에게 ' + josa(n2, '은', '는') + ' ' + god12 + ' — ' + (GOD_MEAN[god12] || '특별한 존재') + '예요. ' +
-      n2 + '에게 ' + josa(n1, '은', '는') + ' ' + god21 + ' — ' + (GOD_MEAN[god21] || '특별한 존재') + '예요.</p>';
+    var genderHtml = '<h3>서로에게 어떤 존재인가요</h3><p>' + n1 + '에게 ' + josa(n2, '은', '는') + ' ' + (GOD_MEAN[god12] || '특별한 존재') + '예요. ' +
+      n2 + '에게 ' + josa(n1, '은', '는') + ' ' + (GOD_MEAN[god21] || '특별한 존재') + '예요.</p>';
     if (g1 && g2) {
       genderHtml += '<h3>성별·음양 조화</h3><p>' + (g1 !== g2
         ? '남녀 음양이 맞아 서로 다른 매력이 끌림으로 작용해요. ' +
           (((g1 === 'M' && (god12 === '정재' || god12 === '편재')) || (g2 === 'M' && (god21 === '정재' || god21 === '편재')))
-            ? '남자에게 상대가 재성(아내·연인 자리)으로 들어와 인연의 끈이 강해요. ' : '') +
+            ? '남자에게 상대가 연인·아내 자리로 들어와 인연의 끈이 강해요. ' : '') +
           (((g1 === 'F' && (god12 === '정관' || god12 === '편관')) || (g2 === 'F' && (god21 === '정관' || god21 === '편관')))
-            ? '여자에게 상대가 관성(남편·연인 자리)으로 들어와 진지한 인연으로 발전하기 쉬워요.'
+            ? '여자에게 상대가 연인·남편 자리로 들어와 진지한 인연으로 발전하기 쉬워요.'
             : '연애에서 결혼까지 단계가 자연스럽게 이어지는 편이에요.')
         : '같은 성별끼리라 공감대가 넓고 친구 같은 편안함이 강점이에요. 역할 분담을 정해 두면 더 오래가요.') + '</p>';
       genderHtml += '<h3>연애 스타일</h3><p>' + josa(n1, '은', '는') + ' ' + EL_LOVE[e1] + '. ' + josa(n2, '은', '는') + ' ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
-      genderHtml += '<h3>결혼·동거하면</h3><p>배우자궁은 ' + dayRel.t + ' 관계라 생활 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
+      genderHtml += '<h3>결혼·동거하면</h3><p>함께 사는 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
         josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
       genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
         ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
@@ -918,14 +917,14 @@
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
       '<div class="match-subs">' + bars + '</div>' +
       '<div class="match-detail">' +
-      '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' 일간 ' + S.ELEMENTS[e1] + ' — ' + EL_TRAIT[e1] + '이에요. ' +
-      josa(n2, '은', '는') + ' 일간 ' + S.ELEMENTS[e2] + ' — ' + EL_TRAIT[e2] + '이에요.</p>' +
-      '<h3>띠 궁합 · ' + yearRel.t + ' 관계</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + yearRel.t + ' 관계예요. ' + yearRel.d + '.</p>' +
-      '<h3>일간 궁합 · ' + stemRel.t + '</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
-      '<h3>배우자궁(일지) · ' + dayRel.t + ' 관계</h3><p>결혼·동거 생활의 호흡을 보는 자리예요. ' + dayRel.d + '.</p>' +
-      (hourRel ? '<h3>시주 궁합 · ' + hourRel.t + ' 관계</h3><p>태어난 시간까지 넣어서 본 속마음·생활 리듬 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 시주 궁합까지 더 자세히 나와요.</p>') +
-      '<h3>오행 보완</h3><p>' + n1 + '에게 부족한 기운은 ' + S.ELEMENTS[weak1] + (fill1 ? '인데, 상대가 그 기운을 갖고 있어 채워 줘요.' : '이에요.') +
-      ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '이에요.') + '</p>' +
+      '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' ' + EL_TRAIT[e1] + '이에요. ' +
+      josa(n2, '은', '는') + ' ' + EL_TRAIT[e2] + '이에요.</p>' +
+      '<h3>띠 궁합</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + relLabel(yearRel.t) + ' 관계예요. ' + yearRel.d + '.</p>' +
+      '<h3>성향 궁합</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
+      '<h3>함께 사는 호흡</h3><p>결혼·동거 생활이 잘 맞는지를 보는 자리예요. ' + dayRel.d + '.</p>' +
+      (hourRel ? '<h3>태어난 시간 궁합</h3><p>속마음과 생활 리듬까지 본 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 속마음 궁합까지 더 자세히 나와요.</p>') +
+      '<h3>부족한 기운 채우기</h3><p>' + n1 + '에게 부족한 기운은 ' + josa(S.ELEMENTS[weak1], '인데', '인데') + (fill1 ? ', 상대가 그 기운을 갖고 있어 채워 줘요.' : ', 상대와 함께 채워 가면 좋아요.') +
+      ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '인데, 서로 채워 가면 좋아요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
       '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
       genderHtml +
