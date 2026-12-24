@@ -414,10 +414,9 @@
       var f = document.createElement('iframe');
       f.title = '쿠팡 파트너스 배너';
       f.style.width = '100%'; f.style.height = '100%'; f.style.border = '0';
-      f.srcdoc = '<body style="margin:0;text-align:center"><scr' + 'ipt src="https://ads-partners.coupang.com/g.js"></scr' + 'ipt>' +
-        '<scr' + 'ipt>new PartnersCoupang.G({"id":' + box.dataset.cpId +
-        ',"template":"carousel","trackingCode":"AF6912305","width":"' + box.dataset.cpW +
-        '","height":"' + box.dataset.cpH + '","tsource":""});</scr' + 'ipt></body>';
+      f.src = 'https://ads-partners.coupang.com/widgets.html?id=' + box.dataset.cpId +
+        '&template=carousel&trackingCode=AF6912305&subId=&width=' + box.dataset.cpW +
+        '&height=' + box.dataset.cpH + '&tsource=';
       box.appendChild(f);
     });
   }
