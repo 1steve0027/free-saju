@@ -107,7 +107,7 @@
       leap: $('calL').checked && $('leap').checked,
       year: $('year').value, month: $('month').value, day: $('day').value,
       hour: $('hour').value === '' ? null : +$('hour').value,
-      minute: Math.max(0, Math.min(59, +$('minute').value || 0)),
+      minute: $('minute').value === '' ? 0 : +$('minute').value,
       lon: place.lon, placeLabel: place.label, placeIndex: pr + '-' + pc,
       jasi: $('jSplit').checked ? 'split' : 'trad'
     };
@@ -115,10 +115,27 @@
 
   function run(o, scroll) {
     $('err').textContent = '';
-    if (!o.gender) { $('err').textContent = '성별을 골라 주세요. 대운 방향 계산에 필요해요.'; $('err').scrollIntoView({block:'center'}); $('gF').focus({preventScroll:true}); return; }
-    if (!o.year || !o.month || !o.day) { $('err').textContent = '태어난 해, 달, 날을 모두 골라 주세요.'; return; }
+    function fail(msg, focusId) {
+      $('result').hidden = true; last = null;
+      $('err').textContent = msg;
+      $('err').scrollIntoView({block:'center'});
+      if (focusId) $(focusId).focus({preventScroll:true});
+    }
+    if (!o.gender) { fail('성별을 골라 주세요. 대운 방향 계산에 필요해요.', 'gF'); return; }
+    var b8 = $('birth8').value.replace(/\D/g, '');
+    if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19650515', 'birth8'); return; }
+    if (!o.year || !o.month || !o.day) { fail('태어난 해, 달, 날을 모두 골라 주세요.', 'birth8'); return; }
+    var y = +o.year, m = +o.month, d = +o.day;
+    if (m < 1 || m > 12) { fail(m + '월은 없는 달이에요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
+    var maxDay = o.calendar === 'lunar' ? 30 : new Date(y, m, 0).getDate();
+    if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일을 다시 확인해 주세요.', 'birth8'); return; }
+    if (o.calendar !== 'lunar') {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      if (new Date(y, m - 1, d) > today) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
+    }
+    if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;
-    try { r = S.calc(o); } catch (e) { $('err').textContent = e.message; return; }
+    try { r = S.calc(o); } catch (e) { fail(e.message); return; }
     last = { o: o, r: r };
     render(o, r);
     $('result').hidden = false;
@@ -476,7 +493,7 @@
   $('birth8').addEventListener('input', function () {
     var v = $('birth8').value.replace(/\D/g, '').slice(0, 8);
     $('birth8').value = v;
-    if (v.length !== 8) return;
+    if (v.length !== 8) { $('year').value = ''; $('month').value = ''; fillDays(); $('day').value = ''; return; }
     $('year').value = String(+v.slice(0, 4));
     $('month').value = String(+v.slice(4, 6));
     fillDays();
@@ -788,12 +805,18 @@
   function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
-    if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
+    function matchFail(msg) { $('matchResult').hidden = true; $('matchErr').textContent = msg; }
+    if (!b1 || !b2) { matchFail('두 사람 생년월일을 8자리 숫자로 넣어 주세요. 예: 19650515'); return; }
+    var bad = [[b1, $('mCal1').value], [b2, $('mCal2').value]].filter(function (x) {
+      var b = x[0], max = x[1] === 'lunar' ? 30 : new Date(b.year, b.month, 0).getDate();
+      return b.month < 1 || b.month > 12 || b.day < 1 || b.day > max;
+    }).map(function (x) { return x[0]; })[0];
+    if (bad) { matchFail(bad.month + '월 ' + bad.day + '일은 없는 날짜예요. 생년월일을 다시 확인해 주세요.'); return; }
     var r1, r2;
     try {
       r1 = S.calc({ calendar: $('mCal1').value, year: b1.year, month: b1.month, day: b1.day, hour: $('mHour1').value === '' ? null : +$('mHour1').value, minute: 0, lon: 127.5, gender: $('mGender1').value || undefined });
       r2 = S.calc({ calendar: $('mCal2').value, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
-    } catch (e) { $('matchErr').textContent = e.message; return; }
+    } catch (e) { matchFail(e.message); return; }
     $('matchErr').textContent = '';
     var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
     var n2 = matchEsc($('mName2').value.trim() || '두 번째 사람');
