@@ -1,7 +1,7 @@
 /* 홈 화면 바로가기 추가: Android/Chrome 설치 프롬프트 + iOS 안내 */
 (function () {
   'use strict';
-  var deferred = null;
+  var deferred = window.__deferredInstall || null;
   var btn = document.getElementById('installBtn');
   var footBtn = document.getElementById('installBtnFoot');
   var modal = document.getElementById('iosInstallModal');
@@ -25,6 +25,11 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferred = e;
+    window.__deferredInstall = e;
+    refresh();
+  });
+  window.addEventListener('installready', function () {
+    deferred = window.__deferredInstall;
     refresh();
   });
   window.addEventListener('appinstalled', function () {
@@ -40,7 +45,11 @@
     if (step) {
       step.innerHTML = isSafari
         ? '아래 <b>공유 버튼</b>(⬆️)을 누르고<br><b>“홈 화면에 추가”</b>를 선택해 주세요.'
-        : '지금은 앱 안에서 열려 있어요.<br>오른쪽 위 <b>⋯ 메뉴 → Safari/브라우저로 열기</b> 후<br><b>공유 버튼 → “홈 화면에 추가”</b>를 선택해 주세요.';
+        : inApp
+          ? (isIOS
+            ? '지금은 앱 안에서 열려 있어요.<br>오른쪽 위 <b>⋯ 메뉴 → Safari로 열기</b> 후<br><b>공유 버튼 → “홈 화면에 추가”</b>를 선택해 주세요.'
+            : '지금은 앱 안에서 열려 있어요.<br>오른쪽 위 <b>⋯ 메뉴 → 다른 브라우저로 열기(크롬)</b> 후<br><b>“홈 화면에 바로가기 추가”</b> 버튼을 다시 눌러 주세요.')
+          : '브라우저 <b>⋮ 메뉴</b>에서<br><b>“홈 화면에 추가”</b> 또는 <b>“앱 설치”</b>를 선택해 주세요.';
     }
     modal.hidden = false;
   }
