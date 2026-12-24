@@ -233,7 +233,12 @@
       var a = r.adjusted, pad = function (n) { return (n < 10 ? '0' : '') + n; };
       var dd = Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(s.year, s.month - 1, s.day);
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
-      info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute));
+      var corr = r.correctionMinutes || 0;
+      var corrText = corr === 0
+        ? (o.lon === null || o.lon === undefined ? '시간 보정 없이' : '보정할 시간이 없어')
+        : (o.placeLabel || '태어난 곳') + ' 기준으로 약 ' + Math.abs(corr) + '분을 ' + (corr < 0 ? '빼고' : '더해');
+      info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute) + ' · ' + corrText + ' ' +
+        dayTag + pad(a.hour) + ':' + pad(a.minute) + '로 계산했어요.');
     }
     if (s.month <= 2 && r.sajuYear < s.year) info.push('입춘(2월 초) 전에 태어나 띠는 ' + r.animal + '띠로 봐요. 양력 연도와 띠가 다를 수 있어요.');
     if (!r.timeKnown) info.push('태어난 시간을 몰라 여섯 글자로 풀었어요. 시간을 넣으면 더 자세히 볼 수 있어요.');
@@ -378,12 +383,12 @@
     return sc >= 5 ? '아주 좋은 흐름' : sc === 4 ? '좋은 흐름' : sc === 3 ? '무난한 흐름' : sc === 2 ? '조심하며 가는 흐름' : '쉬어 가는 흐름';
   }
   function flowText(sc, period) {
-    var when = period || '이 시기';
-    if (sc >= 5) return when + '는 별점만큼 흐름이 아주 좋아요. 준비한 일을 적극적으로 밀고 나가도 좋아요.';
-    if (sc === 4) return when + '는 별점만큼 흐름이 좋은 편이에요. 계획한 일을 차근차근 진행해 보세요.';
-    if (sc === 3) return when + '는 별점만큼 무난한 흐름이에요. 크게 벌이기보다 하던 일을 꾸준히 이어 가세요.';
-    if (sc === 2) return when + '는 별점이 낮은 만큼 조심하며 가는 흐름이에요. 큰 결정과 무리한 약속은 서두르지 마세요.';
-    return when + '는 별점이 낮은 만큼 쉬어 가는 흐름이에요. 무리한 결정은 미루고 몸과 마음을 먼저 챙기세요.';
+    var when = josa(period || '이 시기', '은', '는');
+    if (sc >= 5) return when + ' 별점만큼 흐름이 아주 좋아요. 준비한 일을 적극적으로 밀고 나가도 좋아요.';
+    if (sc === 4) return when + ' 별점만큼 흐름이 좋은 편이에요. 계획한 일을 차근차근 진행해 보세요.';
+    if (sc === 3) return when + ' 별점만큼 무난한 흐름이에요. 크게 벌이기보다 하던 일을 꾸준히 이어 가세요.';
+    if (sc === 2) return when + ' 별점이 낮은 만큼 조심하며 가는 흐름이에요. 큰 결정과 무리한 약속은 서두르지 마세요.';
+    return when + ' 별점이 낮은 만큼 쉬어 가는 흐름이에요. 무리한 결정은 미루고 몸과 마음을 먼저 챙기세요.';
   }
 
   function renderYear(ds, counts, birthYear) {
@@ -402,10 +407,21 @@
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
-    var yearBody = flowText(yearSc, Y + '년') + ' ' + ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은') + extra +
-      (yearSc <= 2 ? ' 아래 분야별 풀이도 이 흐름을 감안해 무리하지 않는 쪽으로 읽어 주세요.' : '');
+    var yearBody = flowText(yearSc, Y + '년') + ' ' + (yearSc <= 2
+      ? '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'
+      : ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은')) + extra;
     $('yearText').textContent = yearBody;
-    $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), YD.money], ['💗 ' + (minor ? '친구' : '연애'), YD.love], [minor ? '📚 학업' : '💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
+    var lowTopics = minor
+      ? ['용돈을 크게 쓰기보다 모아 두는 편이 좋아요. 친구와 돈 약속은 분명히 하세요.',
+         '친구와 서운한 일이 생기면 바로 말로 풀어 주세요. 무리해서 맞추지는 마세요.',
+         '새로 벌이기보다 하던 공부를 꾸준히 이어 가세요. 시험 준비는 미리 시작하세요.',
+         '잠을 줄이면 바로 티가 나는 해예요. 쉬는 시간을 먼저 챙기세요.']
+      : ['큰 지출과 투자는 미루고, 지출을 기록하며 지키는 쪽이 좋아요.',
+         '서운함을 쌓아 두지 말고 그때그때 말로 풀어 주세요. 급한 결정은 미루세요.',
+         '새로 벌이기보다 맡은 일을 지키며 실력을 다지는 편이 좋아요.',
+         '과로 신호를 무시하지 마세요. 쉬는 날을 달력에 먼저 적어 두세요.'];
+    var topicTexts = yearSc <= 2 ? lowTopics : [YD.money, YD.love, YD.work, YD.health];
+    $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), topicTexts[0]], ['💗 ' + (minor ? '친구' : '연애'), topicTexts[1]], [minor ? '📚 학업' : '💼 직업', topicTexts[2]], ['🌿 건강', topicTexts[3]]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(yearSc) + ' · ' + flowLabel(yearSc);
   }
 
@@ -424,7 +440,12 @@
     function show(i) {
       Array.prototype.forEach.call($('months').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
       var d = monthData[i], G = T.god[d.god], MG = minor && T.godMinor ? T.godMinor[d.god] : null;
-      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + (MG ? MG.title : G.title) + ' <span class="rate">' + starStr(d.sc) + ' · ' + flowLabel(d.sc) + '</span></h3><p>' + flowText(d.sc, d.m + '월') + ' ' + (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : '')) + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
+      var lowMonth = d.sc <= 2;
+      var mTitle = lowMonth ? '조심하며 가는 달' : (MG ? MG.title : G.title);
+      var mText = lowMonth
+        ? '새로 벌이거나 큰돈을 쓰기보다 하던 일을 지키고 몸을 챙기세요. 약속과 지출은 한 번 더 확인하세요.'
+        : (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : ''));
+      $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + mTitle + ' <span class="rate">' + starStr(d.sc) + ' · ' + flowLabel(d.sc) + '</span></h3><p>' + flowText(d.sc, d.m + '월') + ' ' + mText + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     var now = new Date();
@@ -985,12 +1006,15 @@
     } else {
       genderHtml += '<p class="hint">성별을 선택하면 음양 조화와 연애·결혼 풀이까지 더 자세히 나와요.</p>';
     }
+    var animalNotes = [[r1, n1], [r2, n2]].filter(function (x) { return x[0].sajuYear < x[0].solar.year; })
+      .map(function (x) { return josa(x[1], '은', '는') + ' 입춘(2월 초) 전에 태어나 ' + x[0].solar.year + '년 띠가 아닌 ' + x[0].animal + '띠로 봐요.'; });
     var box = $('matchResult');
     function showMatchResult() {
     box.hidden = false;
     box.innerHTML =
       '<div class="match-score">' + score + '점</div>' +
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
+      (animalNotes.length ? '<p class="hint" style="text-align:center">' + animalNotes.join(' ') + '</p>' : '') +
       '<div class="match-subs">' + bars + '</div>' +
       '<div class="match-detail">' +
       '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' ' + EL_TRAIT[e1] + '이에요. ' +
@@ -1009,7 +1033,7 @@
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:10px">궁합 결과 카톡으로 공유하기</button>' +
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
-    var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
+    var shareUrl = MAIN_URL + '#m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
       ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
       ($('mCal1').value === 'lunar' && $('mLeap1').checked ? '&l1=1' : '') + ($('mCal2').value === 'lunar' && $('mLeap2').checked ? '&l2=1' : '') +
       ($('mGender1').value ? '&g1=' + $('mGender1').value : '') + ($('mGender2').value ? '&g2=' + $('mGender2').value : '') +
@@ -1040,7 +1064,9 @@
   syncMatchLeap();
 
   (function () {
-    var q = new URLSearchParams(location.search);
+    /* 새 링크는 #m=(해시라 서버로 안 감), 예전 ?m= 링크도 열어 줘요 */
+    var hash = location.hash.replace(/^#/, '');
+    var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
     var m = q.get('m');
     if (m && /^\d{8}-\d{8}$/.test(m)) {
       var parts = m.split('-');

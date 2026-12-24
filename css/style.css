@@ -662,3 +662,20 @@ body.result-loading-open{overflow:hidden}
 @keyframes resultLoadingCounter{to{transform:rotate(-360deg)}}
 @keyframes resultLoadingBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.result-loading,.result-loading-box,.result-loading-orbit,.result-loading-core,.result-loading-bar i{animation:none!important;transition:none!important}.result-loading-bar i{transform:scaleX(1)}}
+
+/* 정렬 깨짐 수정: 띠 궁합 5칸·궁합 입력·점수 막대 모바일 정렬 */
+.mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mt{min-width:0}
+.mt b,.mt small{word-break:keep-all}
+.match-inputs>label{min-width:0;align-content:start}
+.match-inputs label.check{align-self:start}
+.sub-row{grid-template-columns:minmax(92px,110px) minmax(0,1fr) 48px}
+.sub-row span{white-space:nowrap}
+#matchResult .btn.full,.year .btn.full{max-width:none}
+@media(max-width:600px){
+  .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sub-row{grid-template-columns:92px minmax(0,1fr) 44px;gap:8px}
+  .stars small{min-height:2.6em}
+  .pillars .head{word-break:keep-all;line-height:1.35}
+  .year .ybox{justify-self:start}
+}

@@ -87,7 +87,7 @@
       return;
     }
     count('birth');
-    location.href = './?m=' + b1 + '-' + b2;
+    location.href = './#m=' + b1 + '-' + b2;
   });
   ['ttiBirth1', 'ttiBirth2'].forEach(function (id) {
     $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); });

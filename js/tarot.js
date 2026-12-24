@@ -201,7 +201,8 @@
     if (d.card.major) return pick(meaning(d));
     var suit = SUITS[d.card.suitIdx];
     var rankText = d.reversed ? d.card.rankRev : d.card.rankUp;
-    var rankAlt = '이 카드의 키워드는 ' + d.card.kw + '예요.';
+    var kwLast = d.card.kw.charCodeAt(d.card.kw.length - 1);
+    var rankAlt = '이 카드의 키워드는 ' + d.card.kw + ((kwLast >= 0xAC00 && kwLast <= 0xD7A3 && (kwLast - 0xAC00) % 28) ? '이에요.' : '예요.');
     var head = pick(rankText, rankAlt);
     var tail = '';
     if (topic) {
