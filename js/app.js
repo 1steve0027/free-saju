@@ -18,8 +18,12 @@
     ['경상북도', [['포항시', 129.37], ['경주시', 129.22], ['김천시', 128.11], ['안동시', 128.73], ['구미시', 128.34], ['영주시', 128.62], ['영천시', 128.94], ['상주시', 128.16], ['문경시', 128.19], ['경산시', 128.74], ['의성군', 128.70], ['청송군', 129.06], ['영양군', 129.11], ['영덕군', 129.37], ['청도군', 128.73], ['고령군', 128.26], ['성주군', 128.28], ['칠곡군', 128.40], ['예천군', 128.45], ['봉화군', 128.73], ['울진군', 129.40], ['울릉군', 130.91]]],
     ['경상남도', [['창원시', 128.68], ['진주시', 128.11], ['통영시', 128.43], ['사천시', 128.06], ['김해시', 128.89], ['밀양시', 128.75], ['거제시', 128.62], ['양산시', 129.04], ['의령군', 128.26], ['함안군', 128.41], ['창녕군', 128.49], ['고성군', 128.32], ['남해군', 127.89], ['하동군', 127.75], ['산청군', 127.87], ['함양군', 127.73], ['거창군', 127.91], ['합천군', 128.17]]],
     ['제주특별자치도', [['제주시', 126.53], ['서귀포시', 126.56]]],
-    ['해외·모름 (보정 안 함)', null]
+    ['해외 (보정 안 함)', null],
+    ['국내·모름 (30분 보정)', 127.5]
   ];
+  // 기본값: 국내에서 태어났지만 지역을 모르거나 안 고른 경우. 우리나라 가운데쯤인 동경 127.5도(30분 보정)를 써요.
+  // 번호(순서)는 예전 공유 링크에서 쓰이므로 새 항목은 맨 뒤에 추가하고, 화면에서만 맨 위에 보여 줘요.
+  var PLACE_DEFAULT = REGIONS.length - 1;
   // 예전 공유 링크의 장소 번호 → [시도, 시군]
   var LEGACY_PLACE = [[0, 0], [3, 0], [8, 0], [9, 0], [9, 2], [5, 0], [7, 0], [10, 0], [11, 0], [12, 0], [4, 0], [13, 0], [2, 0], [14, 0], [1, 0], [6, 0], [15, 0], [16, 0], [17, 0]];
   var SHORT = { '경기도': '경기', '강원특별자치도': '강원', '충청북도': '충북', '충청남도': '충남', '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주' };
@@ -27,7 +31,7 @@
   function placeOf(r, c) {
     var subs = regionSubs(r);
     if (subs) { var x = subs[c] || subs[0]; return { label: SHORT[REGIONS[r][0]] + ' ' + x[0], lon: x[1] }; }
-    return { label: REGIONS[r][0].replace(/(특별시|광역시|특별자치시)$/, ''), lon: REGIONS[r][1] };
+    return { label: r === PLACE_DEFAULT ? '국내 평균' : REGIONS[r][0].replace(/(특별시|광역시|특별자치시)$/, ''), lon: REGIONS[r][1] };
   }
   function fillPlace2(sel) {
     var subs = regionSubs(+$('place').value);
@@ -63,8 +67,8 @@
     var h = opt('', '모름', true);
     for (i = 0; i < 24; i++) h += opt(i, (i < 10 ? '0' : '') + i + '시');
     $('hour').innerHTML = h;
-    // 태어난 곳 기본값은 '해외·모름(보정 안 함)'. 서울로 미리 골라 두면 다른 지역 사람이 틀린 보정을 받아요.
-    $('place').innerHTML = REGIONS.map(function (p, k) { return opt(k, p[0], k === REGIONS.length - 1); }).join('');
+    $('place').innerHTML = opt(PLACE_DEFAULT, REGIONS[PLACE_DEFAULT][0], true) +
+      REGIONS.map(function (p, k) { return k === PLACE_DEFAULT ? '' : opt(k, p[0], false); }).join('');
     fillPlace2(0);
   }
   function fillDays() {
@@ -173,7 +177,7 @@
       var dd = Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(s.year, s.month - 1, s.day);
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
       var t = '태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute);
-      if (o.lon !== null) t += ' → ' + o.placeLabel + ' 기준 ' + dayTag + pad(a.hour) + ':' + pad(a.minute) + '로 보정';
+      if (o.lon !== null) t += ' → ' + o.placeLabel + ' 기준 ' + dayTag + pad(a.hour) + ':' + pad(a.minute) + '으로 보정';
       else if (a.hour !== r.input.hour || a.minute !== r.input.minute) t += ' → 표준시 ' + dayTag + pad(a.hour) + ':' + pad(a.minute);
       info.push(t);
     }
@@ -353,13 +357,13 @@
     $('daeunPanel').hidden = false;
     var now = new Date();
     var age = now.getFullYear() - s.year - ((now.getMonth() + 1 < s.month || (now.getMonth() + 1 === s.month && now.getDate() < s.day)) ? 1 : 0);
-    $('daeunLead').textContent = '대운은 ' + r.daeun.startAge + '세 무렵부터 10년 단위로 바뀌어요. 칸을 누르면 그 시기의 풀이가 보여요.';
+    $('daeunLead').textContent = '대운은 ' + r.daeun.startAge + '세 무렵부터 10년 단위로 바뀌어요. 칸 위의 숫자는 만 나이예요. 칸을 누르면 그 시기의 풀이가 보여요.';
     var list = r.daeun.list, nowIdx = -1;
     list.forEach(function (d, i) { if (age >= d.age && age < d.age + 10) nowIdx = i; });
     $('daeun').innerHTML = list.map(function (d, i) {
       return '<button type="button" data-i="' + i + '" aria-pressed="false"' + (i === nowIdx ? ' class="is-now"' : '') + '>' +
         (i === nowIdx ? '<span class="nowtag">지금</span>' : '') +
-        '<small>' + d.age + '~' + (d.age + 9) + '세</small><b>' + S.STEMS_HJ[d.stem] + '<br>' + S.BRANCHES_HJ[d.branch] + '</b><small>' + d.god + '</small></button>';
+        '<small class="age">' + d.age + '~' + (d.age + 9) + '</small><b>' + S.STEMS_HJ[d.stem] + '<br>' + S.BRANCHES_HJ[d.branch] + '</b><small>' + d.god + '</small></button>';
     }).join('');
     function show(i) {
       Array.prototype.forEach.call($('daeun').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
@@ -511,7 +515,7 @@
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
     $('gF').checked = false; $('gM').checked = false;
-    $('place').value = String(REGIONS.length - 1); fillPlace2(0);
+    $('place').value = String(PLACE_DEFAULT); fillPlace2(0);
     $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('name').focus();
   });
   // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
