@@ -730,8 +730,8 @@
     if (!b1 || !b2) { $('matchErr').textContent = '두 사람 생년월일을 8자리 숫자로 넣어 주세요.'; return; }
     var r1, r2;
     try {
-      r1 = S.calc({ calendar: 'solar', year: b1.year, month: b1.month, day: b1.day, hour: null, lon: null });
-      r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null });
+      r1 = S.calc({ calendar: 'solar', year: b1.year, month: b1.month, day: b1.day, hour: null, lon: null, gender: $('mGender1').value || undefined });
+      r2 = S.calc({ calendar: 'solar', year: b2.year, month: b2.month, day: b2.day, hour: null, lon: null, gender: $('mGender2').value || undefined });
     } catch (e) { $('matchErr').textContent = e.message; return; }
     $('matchErr').textContent = '';
     var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
@@ -767,6 +767,36 @@
     var bars = subs.map(function (s) {
       return '<div class="sub-row"><span>' + s[0] + '</span><div class="sub-bar"><i style="width:' + s[1] + '%"></i></div><b>' + s[1] + '점</b></div>';
     }).join('');
+    var g1 = $('mGender1').value, g2 = $('mGender2').value;
+    var god12 = S.tenGod(r1.pillars.day.stem, r2.pillars.day.stem);
+    var god21 = S.tenGod(r2.pillars.day.stem, r1.pillars.day.stem);
+    var GOD_MEAN = {
+      '비견': '친구처럼 편하고 대등한 존재', '겁재': '경쟁심과 자극을 주는 존재',
+      '식신': '편안함과 즐거움을 주는 존재', '상관': '설렘과 표현을 끌어내는 존재',
+      '편재': '활력과 현실 감각을 주는 존재', '정재': '안정과 신뢰를 주는 존재',
+      '편관': '긴장감과 카리스마로 끌리는 존재', '정관': '존중과 책임감을 느끼게 하는 존재',
+      '편인': '깊은 이해와 위로를 주는 존재', '정인': '포근하게 감싸 주는 존재'
+    };
+    var genderHtml = '<h3>서로에게 어떤 존재인가</h3><p>' + n1 + '에게 ' + n2 + '은(는) ' + god12 + ' — ' + (GOD_MEAN[god12] || '특별한 존재') + '예요. ' +
+      n2 + '에게 ' + n1 + '은(는) ' + god21 + ' — ' + (GOD_MEAN[god21] || '특별한 존재') + '예요.</p>';
+    if (g1 && g2) {
+      genderHtml += '<h3>성별·음양 조화</h3><p>' + (g1 !== g2
+        ? '남녀 음양이 맞아 서로 다른 매력이 끌림으로 작용해요. ' +
+          (((g1 === 'M' && (god12 === '정재' || god12 === '편재')) || (g2 === 'M' && (god21 === '정재' || god21 === '편재')))
+            ? '남자에게 상대가 재성(아내·연인 자리)으로 들어와 인연의 끈이 강해요. ' : '') +
+          (((g1 === 'F' && (god12 === '정관' || god12 === '편관')) || (g2 === 'F' && (god21 === '정관' || god21 === '편관')))
+            ? '여자에게 상대가 관성(남편·연인 자리)으로 들어와 진지한 인연으로 발전하기 쉬워요.'
+            : '연애에서 결혼까지 단계가 자연스럽게 이어지는 편이에요.')
+        : '같은 성별끼리라 공감대가 넓고 친구 같은 편안함이 강점이에요. 역할 분담을 정해 두면 더 오래가요.') + '</p>';
+      genderHtml += '<h3>연애 스타일</h3><p>' + n1 + '은(는) ' + EL_LOVE[e1] + '. ' + n2 + '은(는) ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
+      genderHtml += '<h3>결혼·동거하면</h3><p>배우자궁이 ' + dayRel.t + '이라 생활 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
+        ((r1.counts[3] >= r2.counts[3]) ? n1 : n2) + '이(가) 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
+      genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
+        ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
+        : '크게 부딪히는 조합은 아니에요. 다만 속마음을 쌓아 두면 한 번에 터지니 그때그때 말하세요.') + '</p>';
+    } else {
+      genderHtml += '<p class="hint">성별을 선택하면 음양 조화와 연애·결혼 풀이까지 더 자세히 나와요.</p>';
+    }
     var box = $('matchResult');
     box.hidden = false;
     box.innerHTML =
@@ -783,6 +813,7 @@
       ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '이에요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
       '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
+      genderHtml +
       '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:14px">궁합 결과 카톡으로 공유하기</button>';
