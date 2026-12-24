@@ -11,15 +11,6 @@
 .admin-wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
 .admin-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}
 .admin-card h2{margin-top:0}
-.admin-table{width:100%;border-collapse:collapse}
-.admin-table th,.admin-table td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.admin-table th:last-child,.admin-table td:last-child{text-align:right}
-.admin-table img{height:22px;vertical-align:middle}
-.admin-links{display:grid;gap:10px}
-.admin-links label{display:grid;gap:5px;font-weight:700}
-.admin-links .row{display:flex;gap:8px}
-.admin-links input{flex:1;min-width:0}
-.admin-links button{flex:none}
 .admin-note{color:var(--mute);line-height:1.65}
 .admin-err{color:#ff9d8a;min-height:1.4em}
 .pw-wrap{position:relative;margin:8px 0 12px}
@@ -55,43 +46,12 @@ textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
           <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9C3.9 8.7 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
         </button>
       </div>
-      <button class="btn full" type="submit">유입 통계 보기</button>
+      <button class="btn full" type="submit">쿠팡 링크 수정하기</button>
       <p class="admin-err" id="loginErr" role="alert"></p>
     </form>
-    <div id="passkeyLogin" hidden>
-      <button class="btn full" type="button" id="passkeyBtn">패스키로 잠금 해제</button>
-      <p class="admin-note">이 기기에 등록한 패스키(삼성 패스 등)로 여는 로컬 잠금 해제예요.</p>
-    </div>
   </section>
 
-  <section id="stats" hidden>
-    <div class="admin-card">
-      <h2>유입 통계</h2>
-      <p class="admin-note">숫자는 <b>오늘 / 전체</b>예요. 배포 뒤 새 브라우저 세션이 처음 들어올 때 한 번씩 세며, 같은 세션에서 페이지를 옮겨 다녀도 다시 세지 않아요. 관리자 화면은 hits.sh 통계 API로 읽기만 해서 숫자를 올리지 않아요. (미리보기 배지는 실제값과 무관하게 항상 1 / 1로 나와서 쓰지 않아요.)</p>
-      <table class="admin-table">
-        <thead><tr><th>유입된 곳</th><th>오늘 / 전체</th></tr></thead>
-        <tbody id="statsBody"></tbody>
-      </table>
-      <p class="admin-note">카카오톡·인스타그램 앱 안에서는 이전 주소(referrer)가 비어 오는 경우가 많아요. 그런 방문은 아래처럼 <b>utm_source가 붙은 링크</b>로 들어올 때만 정확히 나뉘고, 아니면 직접/알 수 없음으로 잡힐 수 있어요. 오늘 날짜 기준은 카운터 서비스 기준이라 한국 날짜와 다를 수 있어요.</p>
-      <button class="btn" type="button" id="refreshBtn">새로고침</button>
-      <button class="btn" type="button" id="logoutBtn">잠그기</button>
-    </div>
-
-    <div class="admin-card">
-      <h2>이 기기 패스키</h2>
-      <p class="admin-note">비밀번호로 연 뒤 이 기기에 패스키를 등록하면, 다음부터 삼성 패스 등 패스키로 잠금을 풀 수 있어요. 정적 사이트라 서버 검증은 없고 등록 정보는 이 브라우저에만 저장돼요. 기기·브라우저가 바뀌면 비밀번호로 다시 등록하세요.</p>
-      <button class="btn" type="button" id="passkeyRegisterBtn">이 기기에 패스키 등록</button>
-      <button class="btn" type="button" id="passkeyDeleteBtn" hidden>등록 삭제</button>
-      <p class="admin-err" id="passkeyMsg" role="status"></p>
-    </div>
-
-    <div class="admin-card">
-      <h2>채널별 홍보 링크</h2>
-      <p class="admin-note">프로필·설명란·공유 글에는 아래 링크를 쓰면 유입이 정확히 나뉘어요.</p>
-      <div class="admin-links" id="linkList"></div>
-      <p class="admin-err" id="copyMsg" role="status"></p>
-    </div>
-
+  <section id="panel" hidden>
     <div class="admin-card" id="coupangCard">
       <h2>쿠팡 링크 수정</h2>
       <p class="admin-note">여기서 저장하면 <b>이 기기·이 브라우저</b>에서 사이트를 볼 때 바로 적용돼요. 정적 사이트라 서버 저장이 없어서, <b>모든 방문자</b>에게 적용하려면 아래 <b>설정 내보내기</b>로 받은 내용을 꼼꼼이에게 보내 배포해야 해요. 링크는 쿠팡 주소(link.coupang.com 등)만 저장돼요. 고지 문구는 그대로 유지돼요.</p>
@@ -105,6 +65,7 @@ textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
         <button class="btn" type="button" id="cpSave">저장 (이 기기 적용)</button>
         <button class="btn" type="button" id="cpPreviewAll">전체 미리보기</button>
         <button class="btn" type="button" id="cpReset">기본값으로 되돌리기</button>
+        <button class="btn" type="button" id="logoutBtn">잠그기</button>
       </div>
       <div id="cpPreview" hidden></div>
       <h3 style="margin-top:22px">설정 내보내기 / 가져오기</h3>
@@ -127,13 +88,6 @@ textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
   var SALT_B64 = '2mLIl4f3l7My+mNdtj8wiQ==';
   var HASH_B64 = 'E/U2qaP3+mdvyY49ZVyhD/JcvyxbiVP/Dbf3zxz+Mt4=';
   var ITERATIONS = 210000;
-  var SOURCES = [
-    ['instagram', '인스타그램'], ['google', '구글'], ['kakao', '카카오톡'],
-    ['youtube', '유튜브'], ['naver', '네이버'], ['threads', '스레드'],
-    ['facebook', '페이스북'], ['x', 'X'], ['tiktok', '틱톡'],
-    ['daum', '다음'], ['bing', 'Bing'], ['invite', '초대 링크'],
-    ['direct', '직접/알 수 없음'], ['other', '기타']
-  ];
   var $ = function (id) { return document.getElementById(id); };
 
   function b64ToBytes(s) {
@@ -154,143 +108,12 @@ textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
     return bytesToB64(new Uint8Array(bits)) === HASH_B64;
   }
 
-  function todayKst() {
-    try {
-      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-    } catch (e) { return new Date().toISOString().slice(0, 10); }
-  }
-  async function fetchCount(urn) {
-    var res = await fetch('https://hits.sh/api/urns/' + urn, { cache: 'no-store' });
-    if (res.status === 404) return { today: 0, total: 0 };
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    var data = await res.json();
-    var today = todayKst(), todayCount = 0;
-    (data.items || []).forEach(function (item) {
-      (item.data || []).forEach(function (d) { if (d.day === today) todayCount = d.value; });
-    });
-    return { today: todayCount, total: data.total || 0 };
-  }
-  function renderStats() {
-    var rows = SOURCES.map(function (s) { return ['free-saju.kro.kr/src-' + s[0], s[1]]; });
-    rows.push(['free-saju.kro.kr', '기존 전체 방문자 카운터']);
-    $('statsBody').innerHTML = rows.map(function (r, i) {
-      return '<tr><td>' + r[1] + '</td><td id="count' + i + '">불러오는 중…</td></tr>';
-    }).join('');
-    rows.forEach(function (r, i) {
-      fetchCount(r[0]).then(function (c) {
-        $('count' + i).textContent = c.today.toLocaleString() + ' / ' + c.total.toLocaleString();
-      }).catch(function () {
-        $('count' + i).innerHTML = '<a href="https://hits.sh/' + r[0] + '/" target="_blank" rel="noopener">대시보드에서 확인</a>';
-      });
-    });
-  }
-  function renderLinks() {
-    var base = 'https://free-saju.kro.kr/';
-    var links = [
-      ['인스타그램 프로필', base + 'tti.html?utm_source=instagram&utm_medium=social'],
-      ['유튜브 설명란', base + '?utm_source=youtube&utm_medium=social'],
-      ['카카오톡 공유', base + '?utm_source=kakao&utm_medium=share'],
-      ['스레드', base + '?utm_source=threads&utm_medium=social'],
-      ['X', base + '?utm_source=x&utm_medium=social'],
-      ['틱톡', base + '?utm_source=tiktok&utm_medium=social']
-    ];
-    $('linkList').innerHTML = links.map(function (l, i) {
-      return '<label>' + l[0] + '<span class="row"><input readonly id="promoLink' + i + '" value="' + l[1] + '"><button class="btn" type="button" data-copy="' + i + '">복사</button></span></label>';
-    }).join('');
-    $('linkList').addEventListener('click', function (e) {
-      var b = e.target.closest('button[data-copy]'); if (!b) return;
-      var input = $('promoLink' + b.dataset.copy);
-      function done() { $('copyMsg').textContent = '복사했어요.'; }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, function () { input.select(); });
-      else { input.select(); document.execCommand('copy'); done(); }
-    });
-  }
   function unlock() {
     $('loginCard').hidden = true;
-    $('stats').hidden = false;
-    renderStats();
-    renderLinks();
+    $('panel').hidden = false;
     renderCoupang();
   }
 
-  /* 패스키: 서버 없는 정적 사이트라 기기 로컬 잠금 해제용으로만 써요.
-     등록 정보(자격증명 ID)는 이 브라우저 localStorage에만 저장하고, 서명 검증은 하지 않아요. */
-  var PASSKEY_KEY = 'saju-admin-passkey-v1';
-  function b64urlEncode(bytes) {
-    var s = '';
-    new Uint8Array(bytes).forEach(function (b) { s += String.fromCharCode(b); });
-    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-  function b64urlDecode(s) {
-    s = s.replace(/-/g, '+').replace(/_/g, '/');
-    while (s.length % 4) s += '=';
-    return b64ToBytes(s);
-  }
-  function storedPasskey() {
-    try { return JSON.parse(localStorage.getItem(PASSKEY_KEY) || 'null'); } catch (e) { return null; }
-  }
-  function passkeySupported() {
-    return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
-  }
-  function refreshPasskeyUi() {
-    var has = passkeySupported() && !!storedPasskey();
-    $('passkeyLogin').hidden = !has;
-    $('passkeyDeleteBtn').hidden = !has;
-    $('passkeyRegisterBtn').textContent = has ? '이 기기에 패스키 다시 등록' : '이 기기에 패스키 등록';
-  }
-  async function registerPasskey() {
-    if (!passkeySupported()) throw new Error('이 브라우저에서는 패스키를 쓸 수 없어요.');
-    var userId = crypto.getRandomValues(new Uint8Array(16));
-    var cred = await navigator.credentials.create({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rp: { name: '오늘의 사주', id: location.hostname },
-      user: { id: userId, name: 'admin', displayName: '관리자' },
-      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-      authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
-      attestation: 'none',
-      timeout: 60000
-    }});
-    if (!cred) throw new Error('패스키 등록이 취소됐어요.');
-    localStorage.setItem(PASSKEY_KEY, JSON.stringify({ id: b64urlEncode(cred.rawId), userId: b64urlEncode(userId) }));
-  }
-  async function unlockWithPasskey() {
-    var stored = storedPasskey();
-    if (!stored) throw new Error('등록된 패스키가 없어요.');
-    var cred = await navigator.credentials.get({ publicKey: {
-      challenge: crypto.getRandomValues(new Uint8Array(32)),
-      rpId: location.hostname,
-      allowCredentials: [{ type: 'public-key', id: b64urlDecode(stored.id) }],
-      userVerification: 'required',
-      timeout: 60000
-    }});
-    if (!cred) throw new Error('패스키 확인이 취소됐어요.');
-  }
-  $('passkeyBtn').addEventListener('click', async function () {
-    $('loginErr').textContent = '패스키 확인 중이에요…';
-    try {
-      await unlockWithPasskey();
-      try { sessionStorage.setItem('saju-admin-unlocked', '1'); } catch (err) {}
-      unlock();
-    } catch (err) {
-      $('loginErr').textContent = '패스키로 열지 못했어요. 비밀번호로 열어 주세요.';
-    }
-  });
-  $('passkeyRegisterBtn').addEventListener('click', async function () {
-    $('passkeyMsg').textContent = '패스키 등록 중이에요…';
-    try {
-      await registerPasskey();
-      refreshPasskeyUi();
-      $('passkeyMsg').textContent = '이 기기에 패스키를 등록했어요.';
-    } catch (err) {
-      $('passkeyMsg').textContent = '등록하지 못했어요. ' + (err.message || '');
-    }
-  });
-  $('passkeyDeleteBtn').addEventListener('click', function () {
-    try { localStorage.removeItem(PASSKEY_KEY); } catch (e) {}
-    refreshPasskeyUi();
-    $('passkeyMsg').textContent = '이 브라우저의 패스키 등록을 지웠어요. 기기 패스키 자체는 삼성 패스 등에서 지워 주세요.';
-  });
-  refreshPasskeyUi();
 
 
   /* ----- 쿠팡 링크 수정 ----- */
@@ -380,7 +203,6 @@ textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
       $('loginErr').textContent = err.message || '확인하지 못했어요.';
     }
   });
-  $('refreshBtn').addEventListener('click', renderStats);
   $('logoutBtn').addEventListener('click', function () {
     try { sessionStorage.removeItem('saju-admin-unlocked'); } catch (err) {}
     location.reload();
