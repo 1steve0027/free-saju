@@ -5,12 +5,35 @@
   var $ = function (id) { return document.getElementById(id); };
   var EL_KEYS = ['wood', 'fire', 'earth', 'metal', 'water'];
   var EL_NAME = T.element.map(function (e) { return e.name; });
-  var PLACES = [
-    ['서울', 126.98], ['인천', 126.71], ['경기 (수원)', 127.03], ['강원 (춘천)', 127.73], ['강원 (강릉)', 128.88],
-    ['대전', 127.38], ['세종', 127.29], ['충북 (청주)', 127.49], ['충남 (천안)', 127.15], ['전북 (전주)', 127.15],
-    ['광주', 126.85], ['전남 (목포)', 126.39], ['대구', 128.60], ['경북 (포항)', 129.37], ['부산', 129.08],
-    ['울산', 129.31], ['경남 (창원)', 128.68], ['제주', 126.53], ['보정 안 함 (해외 등)', null]
+  // 시도 → 시·군 (시청·군청 경도). 특별·광역시와 세종은 한 곳으로 계산해요.
+  var REGIONS = [
+    ['서울특별시', 126.98], ['부산광역시', 129.08], ['대구광역시', 128.60], ['인천광역시', 126.71],
+    ['광주광역시', 126.85], ['대전광역시', 127.38], ['울산광역시', 129.31], ['세종특별자치시', 127.29],
+    ['경기도', [['수원시', 127.03], ['성남시', 127.13], ['고양시', 126.83], ['용인시', 127.18], ['부천시', 126.77], ['안산시', 126.83], ['안양시', 126.95], ['남양주시', 127.22], ['화성시', 126.83], ['평택시', 127.11], ['의정부시', 127.04], ['시흥시', 126.80], ['파주시', 126.78], ['김포시', 126.72], ['광명시', 126.86], ['광주시', 127.26], ['군포시', 126.94], ['하남시', 127.21], ['오산시', 127.08], ['이천시', 127.44], ['안성시', 127.28], ['의왕시', 126.97], ['양주시', 127.05], ['구리시', 127.13], ['포천시', 127.20], ['동두천시', 127.06], ['과천시', 126.99], ['여주시', 127.64], ['양평군', 127.49], ['가평군', 127.51], ['연천군', 127.07]]],
+    ['강원특별자치도', [['춘천시', 127.73], ['원주시', 127.92], ['강릉시', 128.88], ['동해시', 129.11], ['태백시', 128.99], ['속초시', 128.59], ['삼척시', 129.17], ['홍천군', 127.89], ['횡성군', 127.98], ['영월군', 128.46], ['평창군', 128.39], ['정선군', 128.66], ['철원군', 127.31], ['화천군', 127.71], ['양구군', 127.99], ['인제군', 128.17], ['고성군', 128.47], ['양양군', 128.62]]],
+    ['충청북도', [['청주시', 127.49], ['충주시', 127.93], ['제천시', 128.19], ['보은군', 127.73], ['옥천군', 127.57], ['영동군', 127.78], ['증평군', 127.58], ['진천군', 127.44], ['괴산군', 127.79], ['음성군', 127.69], ['단양군', 128.37]]],
+    ['충청남도', [['천안시', 127.15], ['공주시', 127.12], ['보령시', 126.61], ['아산시', 127.00], ['서산시', 126.45], ['논산시', 127.10], ['계룡시', 127.25], ['당진시', 126.65], ['금산군', 127.49], ['부여군', 126.91], ['서천군', 126.69], ['청양군', 126.80], ['홍성군', 126.66], ['예산군', 126.85], ['태안군', 126.30]]],
+    ['전북특별자치도', [['전주시', 127.15], ['군산시', 126.74], ['익산시', 126.96], ['정읍시', 126.86], ['남원시', 127.39], ['김제시', 126.88], ['완주군', 127.16], ['진안군', 127.42], ['무주군', 127.66], ['장수군', 127.52], ['임실군', 127.28], ['순창군', 127.14], ['고창군', 126.70], ['부안군', 126.73]]],
+    ['전라남도', [['목포시', 126.39], ['여수시', 127.66], ['순천시', 127.49], ['나주시', 126.71], ['광양시', 127.70], ['담양군', 126.99], ['곡성군', 127.29], ['구례군', 127.46], ['고흥군', 127.28], ['보성군', 127.08], ['화순군', 126.99], ['장흥군', 126.91], ['강진군', 126.77], ['해남군', 126.60], ['영암군', 126.70], ['무안군', 126.48], ['함평군', 126.52], ['영광군', 126.51], ['장성군', 126.78], ['완도군', 126.76], ['진도군', 126.26], ['신안군', 126.35]]],
+    ['경상북도', [['포항시', 129.37], ['경주시', 129.22], ['김천시', 128.11], ['안동시', 128.73], ['구미시', 128.34], ['영주시', 128.62], ['영천시', 128.94], ['상주시', 128.16], ['문경시', 128.19], ['경산시', 128.74], ['의성군', 128.70], ['청송군', 129.06], ['영양군', 129.11], ['영덕군', 129.37], ['청도군', 128.73], ['고령군', 128.26], ['성주군', 128.28], ['칠곡군', 128.40], ['예천군', 128.45], ['봉화군', 128.73], ['울진군', 129.40], ['울릉군', 130.91]]],
+    ['경상남도', [['창원시', 128.68], ['진주시', 128.11], ['통영시', 128.43], ['사천시', 128.06], ['김해시', 128.89], ['밀양시', 128.75], ['거제시', 128.62], ['양산시', 129.04], ['의령군', 128.26], ['함안군', 128.41], ['창녕군', 128.49], ['고성군', 128.32], ['남해군', 127.89], ['하동군', 127.75], ['산청군', 127.87], ['함양군', 127.73], ['거창군', 127.91], ['합천군', 128.17]]],
+    ['제주특별자치도', [['제주시', 126.53], ['서귀포시', 126.56]]],
+    ['해외·모름 (보정 안 함)', null]
   ];
+  // 예전 공유 링크의 장소 번호 → [시도, 시군]
+  var LEGACY_PLACE = [[0, 0], [3, 0], [8, 0], [9, 0], [9, 2], [5, 0], [7, 0], [10, 0], [11, 0], [12, 0], [4, 0], [13, 0], [2, 0], [14, 0], [1, 0], [6, 0], [15, 0], [16, 0], [17, 0]];
+  var SHORT = { '경기도': '경기', '강원특별자치도': '강원', '충청북도': '충북', '충청남도': '충남', '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남', '제주특별자치도': '제주' };
+  function regionSubs(r) { return Array.isArray(REGIONS[r][1]) ? REGIONS[r][1] : null; }
+  function placeOf(r, c) {
+    var subs = regionSubs(r);
+    if (subs) { var x = subs[c] || subs[0]; return { label: SHORT[REGIONS[r][0]] + ' ' + x[0], lon: x[1] }; }
+    return { label: REGIONS[r][0].replace(/(특별시|광역시|특별자치시)$/, ''), lon: REGIONS[r][1] };
+  }
+  function fillPlace2(sel) {
+    var subs = regionSubs(+$('place').value);
+    $('place2').hidden = !subs;
+    $('place2').innerHTML = subs ? subs.map(function (x, k) { return opt(k, x[0], k === (sel || 0)); }).join('') : '';
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -43,7 +66,8 @@
     var mi = '';
     for (i = 0; i < 60; i++) mi += opt(i, (i < 10 ? '0' : '') + i + '분');
     $('minute').innerHTML = mi;
-    $('place').innerHTML = PLACES.map(function (p, k) { return opt(k, p[0], k === 0); }).join('');
+    $('place').innerHTML = REGIONS.map(function (p, k) { return opt(k, p[0], k === 0); }).join('');
+    fillPlace2(0);
   }
   function fillDays() {
     var cur = $('day').value;
@@ -61,7 +85,7 @@
   var last = null, monthData = [];
 
   function readForm() {
-    var place = PLACES[+$('place').value];
+    var pr = +$('place').value, pc = $('place2').hidden ? 0 : +$('place2').value, place = placeOf(pr, pc);
     return {
       name: $('name').value.trim(),
       gender: $('gM').checked ? 'M' : 'F',
@@ -70,7 +94,7 @@
       year: $('year').value, month: $('month').value, day: $('day').value,
       hour: $('hour').value === '' ? null : +$('hour').value,
       minute: +$('minute').value,
-      lon: place[1], placeIndex: +$('place').value,
+      lon: place.lon, placeLabel: place.label, placeIndex: pr + '-' + pc,
       jasi: $('jSplit').checked ? 'split' : 'trad'
     };
   }
@@ -83,6 +107,7 @@
     last = { o: o, r: r };
     render(o, r);
     $('result').hidden = false;
+    renderShare(o, r); syncFab();
     if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -149,7 +174,7 @@
       var dd = Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(s.year, s.month - 1, s.day);
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
       var t = '태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute);
-      if (o.lon !== null) t += ' → ' + PLACES[o.placeIndex][0] + ' 기준 ' + dayTag + pad(a.hour) + ':' + pad(a.minute) + '로 보정';
+      if (o.lon !== null) t += ' → ' + o.placeLabel + ' 기준 ' + dayTag + pad(a.hour) + ':' + pad(a.minute) + '로 보정';
       else if (a.hour !== r.input.hour || a.minute !== r.input.minute) t += ' → 표준시 ' + dayTag + pad(a.hour) + ':' + pad(a.minute);
       info.push(t);
     }
@@ -332,11 +357,14 @@
   }
 
   var shopReq = 0;
-  function productCard(it) {
-    var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '';
+  function productCard(it, el) {
+    var key = EL_KEYS[el];
+    var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
+      : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, key) + '</div>' : '');
     var price = it.price ? '<span>' + Number(it.price).toLocaleString('ko-KR') + '원' + (it.rocket ? ' · 로켓배송' : '') + '</span>' : (it.desc ? '<span>' + esc(it.desc) + '</span>' : '');
-    if (!it.url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
-    return '<a class="prod" href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>행운템 보러 가기</em></a>';
+    var url = it.url || C.coupang.popupLink;
+    if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
+    return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>행운템 보러 가기 →</em></a>';
   }
   function renderShop(el) {
     var key = EL_KEYS[el], my = ++shopReq;
@@ -348,10 +376,10 @@
     $('products').hidden = true;
     if (ph) ph.hidden = false;
     // 1) 직접 넣은 상품 링크
-    var items = ((C.coupang.products && C.coupang.products[key]) || []).filter(function (it) { return it.url; });
+    var items = ((C.coupang.products && C.coupang.products[key]) || []).filter(function (it) { return it.url || C.coupang.popupLink; });
     if (C.coupang.showProducts && items.length) {
       $('shopTitle').textContent = title;
-      $('products').innerHTML = items.map(productCard).join('');
+      $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
       $('products').hidden = false;
       if (ph) ph.hidden = true;
       return;
@@ -361,7 +389,7 @@
     fetch('api/coupang?el=' + key).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (my !== shopReq || !d || !d.ok || !d.items || !d.items.length) return;
       $('shopTitle').textContent = title;
-      $('products').innerHTML = d.items.map(productCard).join('');
+      $('products').innerHTML = d.items.map(function (it) { return productCard(it, el); }).join('');
       $('products').hidden = false;
       if (ph) ph.hidden = true;
     }).catch(function () {});
@@ -388,7 +416,11 @@
     $('leap').checked = c === 'l1';
     $('year').value = d[0]; $('month').value = d[1]; syncCal(); $('day').value = d[2];
     if (q.get('t')) { var t = q.get('t').split('-'); $('hour').value = t[0]; $('minute').value = t[1]; }
-    var p = +q.get('p'); if (p >= 0 && p < PLACES.length) $('place').value = p;
+    var pq = q.get('p') || '0', pr = 0, pc = 0;
+    if (/^\d+-\d+$/.test(pq)) { pr = +pq.split('-')[0]; pc = +pq.split('-')[1]; }
+    else if (/^\d+$/.test(pq) && LEGACY_PLACE[+pq]) { pr = LEGACY_PLACE[+pq][0]; pc = LEGACY_PLACE[+pq][1]; }
+    if (pr >= REGIONS.length) pr = 0;
+    $('place').value = pr; fillPlace2(pc);
     if (q.get('j') === 's') $('jSplit').checked = true;
     syncTime();
     return true;
@@ -402,6 +434,7 @@
   syncTime();
   if (window.ANIMAL_SVG) $('zodiacStrip').innerHTML = S.ANIMALS.map(function (n, i) { return '<span title="' + n + '띠">' + ani(i) + '</span>'; }).join('');
   ['year', 'month'].forEach(function (id) { $(id).addEventListener('change', fillDays); });
+  $('place').addEventListener('change', function () { fillPlace2(0); });
   $('calS').addEventListener('change', syncCal);
   $('calL').addEventListener('change', syncCal);
   $('hour').addEventListener('change', syncTime);
@@ -459,24 +492,45 @@
   $('copyBtn').addEventListener('click', function () {
     if (last) copyLink('결과 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
   });
-  $('shareBtn').addEventListener('click', function () {
-    if (!last) return;
-    var r = last.r, nature = T.dayStem[r.pillars.day.stem].nature;
+  function shareText() {
+    var nature = T.dayStem[last.r.pillars.day.stem].nature;
     var who = last.o.name ? last.o.name + '님은' : '나는';
-    var data = {
-      title: C.siteName + ' | 무료 사주팔자 풀이',
-      text: who + ' ' + nature + '의 사주래요. 2027년 운세까지 무료로 볼 수 있어요. 너도 사주 봐 봐!',
-      url: resultUrl()
-    };
+    return who + ' ' + nature + '의 사주래요 🔮 2027년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
+  }
+  function doShare() {
+    if (!last) return;
+    var data = { title: C.siteName + ' | 무료 사주팔자 풀이', text: shareText(), url: resultUrl() };
     if (navigator.share) {
-      navigator.share(data).then(function () { $('toast').textContent = ''; }, function (e) {
+      navigator.share(data).then(function () { $('toast').textContent = '공유해 줘서 고마워요!'; }, function (e) {
         if (e && e.name === 'AbortError') return; // 사용자가 공유창을 닫음
         copyLink('공유창을 열 수 없어 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
       });
     } else {
       copyLink('이 브라우저는 공유창이 없어 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
     }
-  });
+  }
+  $('shareBtn').addEventListener('click', doShare);
+  $('fabShare').addEventListener('click', doShare);
+  function renderShare(o, r) {
+    var P = r.pillars, ds = P.day.stem;
+    $('spOrb').className = 'sp-orb e' + stemEl(ds); $('spOrb').textContent = S.STEMS_HJ[ds];
+    $('spTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠';
+    $('spPillars').textContent = [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ');
+    var url = resultUrl(), txt = shareText();
+    $('shSms').href = 'sms:?body=' + encodeURIComponent(txt + ' ' + url);
+    $('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+    $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(url);
+  }
+  // 결과가 보이는 동안 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
+  var fabOn = false;
+  function syncFab() {
+    if ($('result').hidden) { $('fabShare').hidden = true; return; }
+    var r = $('result').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
+    var show = r.top < vh * 0.2 && s.top > vh;
+    if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
+  }
+  window.addEventListener('scroll', syncFab, { passive: true });
+  window.addEventListener('resize', syncFab);
 
   /* ---------- 오늘의 운세 ---------- */
   var DAILY = {
@@ -619,5 +673,6 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
     $('toast').textContent = '결과 이미지를 저장했어요. 사진첩이나 다운로드 폴더에서 확인해 보세요.';
   }
-  if (fromQuery()) run(readForm(), false);
+  if (fromQuery()) { run(readForm(), false); $('sharedBanner').hidden = false; }
+  $('myTurn').addEventListener('click', function () { $('sharedBanner').hidden = true; setTimeout(function () { $('againBtn').click(); }, 0); });
 })();

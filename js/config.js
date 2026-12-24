@@ -28,39 +28,40 @@ window.SITE_CONFIG = {
     popupLink: 'https://link.coupang.com/a/jJkIlB9XjM',
 
     // 직접 고른 상품 링크를 쓸지 (true면 아래 products의 url이 있는 상품을 먼저 보여 줘요)
-    showProducts: false,
+    showProducts: true,
 
-    // 부족한 오행을 채워 주는 추천 상품 (showProducts를 true로 바꾸면 보여요)
+    // 부족한 오행을 채워 주는 추천 상품. url이 비어 있으면 위 popupLink로 연결돼요.
+    // 상품마다 다른 쿠팡 파트너스 링크를 만들면 url에 넣으세요. art는 그림 이름, image에 사진 주소를 넣으면 그림 대신 사진이 나와요.
     products: {
       wood: [
-        { title: '공기정화 식물 화분', desc: '책상 위 초록 기운', url: '', image: '' },
-        { title: '그린 컬러 텀블러', desc: '매일 쓰는 초록 소품', url: '', image: '' },
-        { title: '편백 디퓨저', desc: '숲 향으로 채우는 나무 기운', url: '', image: '' },
-        { title: '산책용 운동화', desc: '아침 걷기 습관 만들기', url: '', image: '' }
+        { title: '공기정화 식물 화분', art: 'plant', desc: '책상 위 초록 기운', url: '', image: '' },
+        { title: '그린 컬러 텀블러', art: 'tumblerG', desc: '매일 쓰는 초록 소품', url: '', image: '' },
+        { title: '편백 디퓨저', art: 'diffuser', desc: '숲 향으로 채우는 나무 기운', url: '', image: '' },
+        { title: '산책용 운동화', art: 'shoe', desc: '아침 걷기 습관 만들기', url: '', image: '' }
       ],
       fire: [
-        { title: '무드등 · 캔들 워머', desc: '따뜻한 빛으로 채우는 불 기운', url: '', image: '' },
-        { title: '레드 포인트 지갑', desc: '붉은색 행운 아이템', url: '', image: '' },
-        { title: '향초 세트', desc: '저녁을 밝히는 작은 불', url: '', image: '' },
-        { title: '전기 찜질팩', desc: '몸을 따뜻하게', url: '', image: '' }
+        { title: '무드등 · 캔들 워머', art: 'lamp', desc: '따뜻한 빛으로 채우는 불 기운', url: '', image: '' },
+        { title: '레드 포인트 지갑', art: 'wallet', desc: '붉은색 행운 아이템', url: '', image: '' },
+        { title: '향초 세트', art: 'candle', desc: '저녁을 밝히는 작은 불', url: '', image: '' },
+        { title: '전기 찜질팩', art: 'heatpack', desc: '몸을 따뜻하게', url: '', image: '' }
       ],
       earth: [
-        { title: '도자기 머그컵', desc: '흙으로 빚은 생활 소품', url: '', image: '' },
-        { title: '잡곡 선물 세트', desc: '든든한 흙 기운 식탁', url: '', image: '' },
-        { title: '수납 정리함', desc: '집을 정돈하는 습관', url: '', image: '' },
-        { title: '베이지 쿠션', desc: '편안한 노란빛 공간', url: '', image: '' }
+        { title: '도자기 머그컵', art: 'mug', desc: '흙으로 빚은 생활 소품', url: '', image: '' },
+        { title: '잡곡 선물 세트', art: 'grain', desc: '든든한 흙 기운 식탁', url: '', image: '' },
+        { title: '수납 정리함', art: 'box', desc: '집을 정돈하는 습관', url: '', image: '' },
+        { title: '베이지 쿠션', art: 'cushion', desc: '편안한 노란빛 공간', url: '', image: '' }
       ],
       metal: [
-        { title: '실버 액세서리', desc: '흰빛·은빛으로 채우는 쇠 기운', url: '', image: '' },
-        { title: '스테인리스 텀블러', desc: '단단한 금속 소품', url: '', image: '' },
-        { title: '다이어리 · 플래너', desc: '계획을 세우는 정리 습관', url: '', image: '' },
-        { title: '화이트 무드 탁상시계', desc: '깔끔한 하루 정리', url: '', image: '' }
+        { title: '실버 액세서리', art: 'ring', desc: '흰빛·은빛으로 채우는 쇠 기운', url: '', image: '' },
+        { title: '스테인리스 텀블러', art: 'tumblerS', desc: '단단한 금속 소품', url: '', image: '' },
+        { title: '다이어리 · 플래너', art: 'diary', desc: '계획을 세우는 정리 습관', url: '', image: '' },
+        { title: '화이트 무드 탁상시계', art: 'clock', desc: '깔끔한 하루 정리', url: '', image: '' }
       ],
       water: [
-        { title: '가습기', desc: '촉촉하게 채우는 물 기운', url: '', image: '' },
-        { title: '미니 어항 · 수경 재배', desc: '물이 흐르는 작은 정원', url: '', image: '' },
-        { title: '입욕제 세트', desc: '반신욕으로 쉬어 가기', url: '', image: '' },
-        { title: '수면 안대 · 베개', desc: '깊은 잠으로 충전', url: '', image: '' }
+        { title: '가습기', art: 'humid', desc: '촉촉하게 채우는 물 기운', url: '', image: '' },
+        { title: '미니 어항 · 수경 재배', art: 'bowl', desc: '물이 흐르는 작은 정원', url: '', image: '' },
+        { title: '입욕제 세트', art: 'bath', desc: '반신욕으로 쉬어 가기', url: '', image: '' },
+        { title: '수면 안대 · 베개', art: 'mask', desc: '깊은 잠으로 충전', url: '', image: '' }
       ]
     }
   }
