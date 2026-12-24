@@ -474,3 +474,9 @@ input[type=number]:disabled{opacity:.45}
 .zodiac-links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .zodiac-links a{text-align:center;text-decoration:none;font-weight:700;padding:12px 4px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(143,125,255,.12)}
 @media(max-width:600px){.zodiac-links{grid-template-columns:repeat(3,1fr)}.lucky{grid-template-columns:repeat(2,1fr)}}
+
+.ytopics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ytopics div{background:rgba(255,255,255,.05);border:1px solid rgba(170,150,255,.25);border-radius:14px;padding:10px 12px}
+.ytopics b{font-size:14px}
+.ytopics p{font-size:14px;margin:4px 0 0;line-height:1.55}
+@media(max-width:480px){.ytopics{grid-template-columns:1fr}}

@@ -26,8 +26,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zg">
-<link rel="stylesheet" href="css/style.css?v=20261224zg">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zh">
+<link rel="stylesheet" href="css/style.css?v=20261224zh">
 </head>
 <body>
 <header class="top">
@@ -56,8 +56,8 @@
       </svg>
       <div class="preview-card" aria-label="결과 미리보기 예시">
         <div class="pv-head"><span>결과 미리보기</span><b>가입 없이 바로 확인</b></div>
-        <div class="pv-pillars"><span>庚<small>시주</small></span><span class="pv-me">辛<small>일주(나)</small></span><span>庚<small>월주</small></span><span>癸<small>연주</small></span></div>
-        <p>“보석의 사주 · 말띠”처럼 내 기운, 오행 분포, 오늘 운세, 2027년 신년운, 대운까지 한 번에 나와요.</p>
+        <div class="pv-pillars"><span>辛<small>시주</small></span><span class="pv-me">庚<small>일주(나)</small></span><span>辛<small>월주</small></span><span>庚<small>연주</small></span></div>
+        <p>“바위의 사주 · 말띠”처럼 내 기운, 오행 분포, 오늘 운세, 2027년 신년운, 대운까지 한 번에 나와요.</p>
         <div class="pv-tags"><span>오행 분석</span><span>오늘 운세</span><span>궁합</span><span>행운템</span></div>
       </div>
     </div>
@@ -104,7 +104,9 @@
         <p class="hint" id="hourHint">시간을 모르면 '모름'을 고르세요. 시주를 빼고 여섯 글자로 풀어요.</p>
       </div>
 
-      <div class="field">
+      <details class="adv">
+        <summary>더 정확하게 보기 (태어난 곳 · 자시 방식)</summary>
+      <div class="field" style="margin-top:10px">
         <span class="lab" id="placeLab">태어난 곳</span>
         <div class="row">
           <select id="place" aria-label="태어난 시도"></select>
@@ -113,18 +115,19 @@
         <p class="hint">우리나라 시계는 실제 해의 위치보다 30분쯤 빨라요. 그래서 기본으로 30분을 보정하고, 태어난 곳을 고르면 그 지역에 맞춰 더 정확히 계산해요.</p>
       </div>
 
-      <details class="adv">
-        <summary>자시(밤 11시~새벽 1시) 계산 방식</summary>
+      <div class="field">
+        <span class="lab">자시(밤 11시~새벽 1시) 계산 방식</span>
         <div class="seg" role="radiogroup" aria-label="자시 계산 방식" style="margin-top:8px">
           <label><input type="radio" name="jasi" id="jTrad" value="trad" checked><span>밤 11시에 날짜 바뀜</span></label>
           <label><input type="radio" name="jasi" id="jSplit" value="split"><span>야자시 따로 보기</span></label>
         </div>
         <p class="hint">잘 모르면 기본값을 그대로 두세요.</p>
+      </div>
       </details>
 
       <button class="btn full" type="submit">사주풀이 보기</button>
       <p class="err" id="err" role="alert"></p>
-      <p class="privacy">🔒 <b>개인정보는 절대 저장하지 않아요.</b><br>이름과 생년월일은 내 기기 안에서만 계산돼요.</p>
+      <p class="privacy">🔒 <b>개인정보는 절대 저장하지 않아요.</b><br>이름과 생년월일은 내 기기 안에서만 계산돼요. 단, 궁합 결과 공유 링크에는 두 사람의 이름과 생년월일시가 포함돼요.</p>
     </form>
   </div>
 </section>
@@ -213,6 +216,7 @@
           <div class="eyebrow" id="yearEyebrow"></div>
           <h2 id="yearTitle"></h2>
           <p id="yearText"></p>
+          <div class="ytopics" id="yearTopics"></div>
           <p class="rate" id="yearRate"></p>
         </div>
       </div>
@@ -298,18 +302,18 @@
 <footer>
   <div class="wrap">
     <p class="disc-f" id="disc2"></p>
-    <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 이름과 생년월일은 저장하거나 서버로 보내지 않고, 브라우저 안에서만 계산해요.</p>
+    <p>재미로 보는 사주풀이예요. 중요한 결정은 전문가와 상의하세요. 입력한 이름과 생년월일은 저장하거나 서버로 보내지 않고, 브라우저 안에서만 계산해요. 단, 궁합 결과 공유 링크는 예외로 두 사람의 이름과 생년월일시가 링크 주소에 포함돼요.</p>
     <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
   </div>
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zg"></script>
-<script src="js/saju.js?v=20261224zg"></script>
-<script src="js/content.js?v=20261224zg"></script>
-<script src="js/animals.js?v=20261224zg"></script>
-<script src="js/items.js?v=20261224zg"></script>
-<script src="js/config.js?v=20261224zg"></script>
-<script src="js/app.js?v=20261224zg"></script>
+<script src="js/data.js?v=20261224zh"></script>
+<script src="js/saju.js?v=20261224zh"></script>
+<script src="js/content.js?v=20261224zh"></script>
+<script src="js/animals.js?v=20261224zh"></script>
+<script src="js/items.js?v=20261224zh"></script>
+<script src="js/config.js?v=20261224zh"></script>
+<script src="js/app.js?v=20261224zh"></script>
 </body>
 </html>
