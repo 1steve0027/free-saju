@@ -94,6 +94,18 @@
     $('hourHint').classList.toggle('warn', unknown);
   }
   function syncCal() { $('leapWrap').hidden = !$('calL').checked; fillDays(); }
+  function isFutureDate(y, m, d, calendar, leap) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    if (calendar === 'lunar') {
+      try {
+        var c = new window.KoreanLunarCalendar();
+        if (!c.setLunarDate(y, m, d, !!leap)) return false;
+        var s = c.getSolarCalendar();
+        return new Date(s.year, s.month - 1, s.day) > today;
+      } catch (e) { return y > today.getFullYear(); }
+    }
+    return new Date(y, m - 1, d) > today;
+  }
 
   /* ---------- 계산과 출력 ---------- */
   var last = null, monthData = [];
@@ -131,8 +143,7 @@
     if (m < 1 || m > 12) { fail(m + '월은 없는 달이에요. 생년월일 8자리 중 달 부분을 다시 확인해 주세요.', 'birth8'); return; }
     var maxDay = o.calendar === 'lunar' ? 30 : new Date(y, m, 0).getDate();
     if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일 8자리 중 날 부분을 다시 확인해 주세요.', 'birth8'); return; }
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    if (y > today.getFullYear() || (o.calendar !== 'lunar' && new Date(y, m - 1, d) > today)) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
+    if (isFutureDate(y, m, d, o.calendar, o.leap)) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
     if (!o.gender) { fail('성별을 골라 주세요. 대운 방향 계산에 필요해요.', 'gF'); return; }
     o.year = y; o.month = m; o.day = d;
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
@@ -209,6 +220,7 @@
       var dayTag = dd < 0 ? '전날 ' : dd > 0 ? '다음 날 ' : '';
       info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute));
     }
+    if (s.month <= 2 && r.sajuYear < s.year) info.push('입춘(2월 초) 전에 태어나 띠는 ' + r.animal + '띠로 봐요. 양력 연도와 띠가 다를 수 있어요.');
     if (!r.timeKnown) info.push('태어난 시간을 몰라 시주는 제외하고 여섯 글자로 풀었어요. 시간을 넣으면 결과가 달라질 수 있어요.');
     r.notes.forEach(function (n) { info.push(n); });
     $('info').innerHTML = info.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
@@ -363,7 +375,7 @@
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
     var yearBody = ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은') + extra;
     $('yearText').textContent = yearBody;
-    $('yearTopics').innerHTML = [['💰 재물', YD.money], ['💗 연애', YD.love], [minor ? '📚 학업' : '💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
+    $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), YD.money], ['💗 ' + (minor ? '친구' : '연애'), YD.love], [minor ? '📚 학업' : '💼 직업', YD.work], ['🌿 건강', YD.health]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(score(ds, counts, yp.stem, yp.branch));
   }
 
@@ -413,7 +425,8 @@
       var se = stemEl(d.stem), be = S.BRANCH_ELEMENT[d.branch], note = '';
       if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 대운이에요.';
       else if (counts[se] >= 3 || counts[be] >= 3) note = ' 이미 강한 ' + EL_NAME[counts[se] >= 3 ? se : be] + ' 기운이 더해지니 지나치지 않게 조절하세요.';
-      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + (G.daeun || G.text) + note + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
+      var dText = (d.age < 19 && T.daeunMinor && T.daeunMinor[d.god]) ? T.daeunMinor[d.god] : (G.daeun || G.text);
+      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + dText + note + '</p><p class="hint">' + gzKo(d) + ' 대운(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ') · ' + d.god + '</p>';
     }
     $('daeun').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     show(nowIdx >= 0 ? nowIdx : 0);
@@ -611,6 +624,7 @@
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
     $('gF').checked = false; $('gM').checked = false;
+    $('calS').checked = true; $('leap').checked = false; $('jTrad').checked = true; syncCal();
     $('place').value = String(PLACE_DEFAULT); fillPlace2(0);
     $('result').hidden = true; $('form').scrollIntoView({ behavior: 'smooth' }); $('birth8').focus();
   });
@@ -693,7 +707,7 @@
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
-  if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '공유 메시지 복사';
+  if (!C.kakaoJsKey && !IS_PHONE) $('shareBtnLabel').textContent = '공유 메시지 복사';
   $('shareBtn').addEventListener('click', doShare);
   $('fabShare').addEventListener('click', doShare);
   function renderShare(o, r) {
@@ -811,6 +825,9 @@
     return { t: '상극', s: -6, d: josa(n2, '이', '가') + ' 주도권을 잡기 쉬워 상대 배려가 필요해요' };
   }
   function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  ['mBirth1', 'mBirth2'].forEach(function (id) {
+    $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); });
+  });
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
     function matchFail(msg) { $('matchResult').hidden = true; $('matchErr').textContent = msg; }
@@ -820,10 +837,14 @@
       return b.month < 1 || b.month > 12 || b.day < 1 || b.day > max;
     }).map(function (x) { return x[0]; })[0];
     if (bad) { matchFail(bad.month + '월 ' + bad.day + '일은 없는 날짜예요. 생년월일을 다시 확인해 주세요.'); return; }
+    if (isFutureDate(b1.year, b1.month, b1.day, $('mCal1').value, $('mLeap1').checked) ||
+        isFutureDate(b2.year, b2.month, b2.day, $('mCal2').value, $('mLeap2').checked)) {
+      matchFail('아직 오지 않은 날짜가 있어요. 두 사람 생년월일을 확인해 주세요.'); return;
+    }
     var r1, r2;
     try {
-      r1 = S.calc({ calendar: $('mCal1').value, year: b1.year, month: b1.month, day: b1.day, hour: $('mHour1').value === '' ? null : +$('mHour1').value, minute: 0, lon: 127.5, gender: $('mGender1').value || undefined });
-      r2 = S.calc({ calendar: $('mCal2').value, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
+      r1 = S.calc({ calendar: $('mCal1').value, leap: $('mCal1').value === 'lunar' && $('mLeap1').checked, year: b1.year, month: b1.month, day: b1.day, hour: $('mHour1').value === '' ? null : +$('mHour1').value, minute: 0, lon: 127.5, gender: $('mGender1').value || undefined });
+      r2 = S.calc({ calendar: $('mCal2').value, leap: $('mCal2').value === 'lunar' && $('mLeap2').checked, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
     } catch (e) { matchFail(e.message); return; }
     $('matchErr').textContent = '';
     var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
@@ -914,6 +935,8 @@
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
     var shareUrl = MAIN_URL + '?m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
       ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
+      ($('mCal1').value === 'lunar' && $('mLeap1').checked ? '&l1=1' : '') + ($('mCal2').value === 'lunar' && $('mLeap2').checked ? '&l2=1' : '') +
+      ($('mGender1').value ? '&g1=' + $('mGender1').value : '') + ($('mGender2').value ? '&g2=' + $('mGender2').value : '') +
       ($('mHour1').value !== '' ? '&h1=' + $('mHour1').value : '') + ($('mHour2').value !== '' ? '&h2=' + $('mHour2').value : '') +
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
@@ -933,6 +956,10 @@
       if (q.get('n2')) $('mName2').value = q.get('n2');
       if (q.get('c1') === 'l') $('mCal1').value = 'lunar';
       if (q.get('c2') === 'l') $('mCal2').value = 'lunar';
+      if (q.get('l1') === '1') $('mLeap1').checked = true;
+      if (q.get('l2') === '1') $('mLeap2').checked = true;
+      if (q.get('g1') === 'M' || q.get('g1') === 'F') $('mGender1').value = q.get('g1');
+      if (q.get('g2') === 'M' || q.get('g2') === 'F') $('mGender2').value = q.get('g2');
       if (q.get('h1') !== null && q.get('h1') !== '') $('mHour1').value = q.get('h1');
       if (q.get('h2') !== null && q.get('h2') !== '') $('mHour2').value = q.get('h2');
       $('matchBtn').click();
