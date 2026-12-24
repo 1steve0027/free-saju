@@ -584,7 +584,6 @@
     var fail = function () { $('toast').textContent = '아래 주소를 길게 눌러 복사해 카카오톡에 보내 주세요: ' + MAIN_URL; };
     var done = function () {
       $('toast').textContent = IS_PHONE ? '메시지와 링크를 복사했어요. 카카오톡 대화방에 붙여넣어 보내 주세요.' : '메시지와 링크를 복사했어요. PC 카카오톡에 붙여넣어 보내 주세요.';
-      if (IS_PHONE) openKakaoTalk();
     };
     copyText(shareText() + '\n' + MAIN_URL, done, fail);
   }
@@ -601,12 +600,7 @@
         return;
       } catch (e) { /* 아래 방식으로 대신함 */ }
     }
-    if (navigator.share) {
-      navigator.share({ title: C.siteName + ' | 무료 사주팔자 풀이', text: shareText(), url: MAIN_URL }).then(function () { $('toast').textContent = '공유해 줘서 고마워요!'; }, function (e) {
-        if (e && e.name === 'AbortError') return; // 사용자가 공유창을 닫음
-        copyForKakao();
-      });
-    } else copyForKakao();
+    copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
   if (!C.kakaoJsKey && !navigator.share) $('shareBtnLabel').textContent = '카카오톡에 붙여넣을 메시지 복사';
