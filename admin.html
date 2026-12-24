@@ -30,6 +30,12 @@
 .pw-eye .eye-off{display:none}
 .pw-eye[aria-pressed="true"] .eye-on{display:none}
 .pw-eye[aria-pressed="true"] .eye-off{display:block}
+.cp-el{margin-top:18px}.cp-el h3{margin:0 0 8px}.cp-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;display:grid;gap:8px}
+.cp-item label{display:grid;gap:4px;font-size:13px;font-weight:700}.cp-item input{width:100%;box-sizing:border-box}
+.cp-row{display:flex;gap:8px;flex-wrap:wrap}.cp-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.cp-card{border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:grid;gap:6px}
+.cp-card em{color:#ffb59d;font-style:normal;font-weight:700}.cp-card span{color:var(--mute);font-size:13px}
+textarea#cpJson{width:100%;min-height:110px;box-sizing:border-box}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -86,8 +92,35 @@
       <div class="admin-links" id="linkList"></div>
       <p class="admin-err" id="copyMsg" role="status"></p>
     </div>
+
+    <div class="admin-card" id="coupangCard">
+      <h2>쿠팡 링크 수정</h2>
+      <p class="admin-note">여기서 저장하면 <b>이 기기·이 브라우저</b>에서 사이트를 볼 때 바로 적용돼요. 정적 사이트라 서버 저장이 없어서, <b>모든 방문자</b>에게 적용하려면 아래 <b>설정 내보내기</b>로 받은 내용을 꼼꼼이에게 보내 배포해야 해요. 링크는 쿠팡 주소(link.coupang.com 등)만 저장돼요. 고지 문구는 그대로 유지돼요.</p>
+      <label style="display:block;margin:10px 0"><input type="checkbox" id="cpPopup"> 행운템 팝업 켜기</label>
+      <div class="cp-item">
+        <label>대표 링크 (팝업·타로·띠별 운세)<input id="cpPopupLink" type="url" inputmode="url"></label>
+        <div class="cp-row"><button class="btn" type="button" id="cpPopupPreview">미리보기</button></div>
+      </div>
+      <div id="cpEditor"></div>
+      <div class="cp-row" style="margin-top:14px">
+        <button class="btn" type="button" id="cpSave">저장 (이 기기 적용)</button>
+        <button class="btn" type="button" id="cpPreviewAll">전체 미리보기</button>
+        <button class="btn" type="button" id="cpReset">기본값으로 되돌리기</button>
+      </div>
+      <div id="cpPreview" hidden></div>
+      <h3 style="margin-top:22px">설정 내보내기 / 가져오기</h3>
+      <p class="admin-note">내보낸 JSON을 꼼꼼이에게 보내면 전체 방문자용으로 배포할 수 있어요. 다른 기기에서는 가져오기로 붙여넣어 적용해요.</p>
+      <textarea id="cpJson" placeholder="내보내기 결과가 여기 나와요. 가져올 때는 JSON을 붙여넣으세요."></textarea>
+      <div class="cp-row" style="margin-top:8px">
+        <button class="btn" type="button" id="cpExport">설정 내보내기</button>
+        <button class="btn" type="button" id="cpImport">가져오기 적용</button>
+        <button class="btn" type="button" id="cpDownload">JSON 파일 받기</button>
+      </div>
+      <p class="admin-err" id="cpMsg" role="status"></p>
+    </div>
   </section>
 </main>
+<script src="js/config.js?v=20261225zzu"></script>
 <script>
 (function () {
   'use strict';
@@ -178,6 +211,7 @@
     $('stats').hidden = false;
     renderStats();
     renderLinks();
+    renderCoupang();
   }
 
   /* 패스키: 서버 없는 정적 사이트라 기기 로컬 잠금 해제용으로만 써요.
@@ -258,6 +292,70 @@
     $('passkeyMsg').textContent = '이 브라우저의 패스키 등록을 지웠어요. 기기 패스키 자체는 삼성 패스 등에서 지워 주세요.';
   });
   refreshPasskeyUi();
+
+
+  /* ----- 쿠팡 링크 수정 ----- */
+  var CP_KEY='saju-coupang-override-v1';
+  var EL=[['wood','나무(木)'],['fire','불(火)'],['earth','흙(土)'],['metal','쇠(金)'],['water','물(水)']];
+  function escA(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function okCpUrl(u){return !u||/^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(u);}
+  function cpMsg(t){$('cpMsg').textContent=t;}
+  function renderCoupang(){
+    var c=(window.SITE_CONFIG||{}).coupang; if(!c)return;
+    $('cpPopup').checked=!!c.popup; $('cpPopupLink').value=c.popupLink||'';
+    $('cpEditor').innerHTML=EL.map(function(el){
+      return '<div class="cp-el"><h3>'+el[1]+' 행운템</h3>'+(c.products[el[0]]||[]).map(function(p,i){
+        var id=el[0]+'-'+i;
+        return '<div class="cp-item"><label>상품명<input data-cp="'+id+'" data-f="title" value="'+escA(p.title)+'"></label>'
+        +'<label>설명<input data-cp="'+id+'" data-f="desc" value="'+escA(p.desc||'')+'"></label>'
+        +'<label>쿠팡 링크<input data-cp="'+id+'" data-f="url" type="url" inputmode="url" value="'+escA(p.url||'')+'" placeholder="https://link.coupang.com/a/..."></label>'
+        +'<div class="cp-row"><button class="btn" type="button" data-preview="'+id+'">미리보기</button></div></div>';
+      }).join('')+'</div>';
+    }).join('');
+  }
+  function collectCoupang(){
+    var c=(window.SITE_CONFIG||{}).coupang, out={popup:$('cpPopup').checked,popupLink:$('cpPopupLink').value.trim(),products:{}};
+    if(!okCpUrl(out.popupLink)) throw new Error('대표 링크는 쿠팡 주소만 넣을 수 있어요.');
+    EL.forEach(function(el){ out.products[el[0]]=(c.products[el[0]]||[]).map(function(p,i){
+      var q={title:p.title,desc:p.desc||'',keyword:p.keyword||'',url:p.url||''};
+      document.querySelectorAll('[data-cp="'+el[0]+'-'+i+'"]').forEach(function(inp){q[inp.dataset.f]=inp.value.trim();});
+      if(!okCpUrl(q.url)) throw new Error(q.title+' 링크는 쿠팡 주소만 넣을 수 있어요.');
+      if(q.title) q.keyword=q.keyword||q.title;
+      return q;
+    });});
+    return out;
+  }
+  function saveCoupang(o){ localStorage.setItem(CP_KEY,JSON.stringify(o)); }
+  function previewCoupang(o){
+    var cards=[];
+    EL.forEach(function(el){(o.products[el[0]]||[]).forEach(function(p){
+      var url=p.url||('https://www.coupang.com/np/search?q='+encodeURIComponent(p.keyword||p.title));
+      cards.push('<a class="cp-card" href="'+escA(url)+'" target="_blank" rel="sponsored nofollow noopener"><small>광고 · '+el[1]+'</small><b>'+escA(p.title)+'</b><span>'+escA(p.desc||'')+'</span><em>쿠팡에서 보기 →</em></a>');
+    });});
+    $('cpPreview').hidden=false;
+    $('cpPreview').innerHTML='<h3 style="margin-top:18px">미리보기 (행운템 카드)</h3><div class="cp-prev">'+cards.join('')+'</div><p class="admin-note">'+escA(((window.SITE_CONFIG||{}).coupang||{}).disclosure||'')+'</p>';
+    $('cpPreview').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-preview]'); if(!b)return;
+    try{var o=collectCoupang(),parts=b.dataset.preview.split('-'),p=o.products[parts[0]][+parts[1]];
+      var url=p.url||('https://www.coupang.com/np/search?q='+encodeURIComponent(p.keyword||p.title));
+      window.open(url,'_blank','noopener');}catch(err){cpMsg(err.message);}
+  });
+  $('cpPopupPreview').addEventListener('click',function(){var u=$('cpPopupLink').value.trim();
+    if(!okCpUrl(u)||!u){cpMsg('대표 링크에 쿠팡 주소를 넣어 주세요.');return;} window.open(u,'_blank','noopener');});
+  $('cpSave').addEventListener('click',function(){try{saveCoupang(collectCoupang());cpMsg('저장했어요. 이 기기에서 사이트를 새로 열면 적용돼요.');}catch(err){cpMsg(err.message);}});
+  $('cpPreviewAll').addEventListener('click',function(){try{previewCoupang(collectCoupang());}catch(err){cpMsg(err.message);}});
+  $('cpReset').addEventListener('click',function(){localStorage.removeItem(CP_KEY);cpMsg('기본값으로 되돌렸어요. 관리자 페이지를 새로고침하면 기본 링크가 보여요.');});
+  $('cpExport').addEventListener('click',function(){try{var o=collectCoupang();saveCoupang(o);$('cpJson').value=JSON.stringify(o,null,2);
+    if(navigator.clipboard)navigator.clipboard.writeText($('cpJson').value).catch(function(){});
+    cpMsg('내보냈어요. 복사된 JSON을 꼼꼼이에게 보내면 전체 방문자용으로 배포할 수 있어요.');}catch(err){cpMsg(err.message);}});
+  $('cpImport').addEventListener('click',function(){try{var o=JSON.parse($('cpJson').value);
+    if(!o||!o.products)throw new Error('형식이 맞지 않아요.');
+    if(!okCpUrl(o.popupLink||''))throw new Error('대표 링크는 쿠팡 주소만 넣을 수 있어요.');
+    saveCoupang(o);cpMsg('가져왔어요. 새로고침하면 편집 칸에 반영돼요.');}catch(err){cpMsg(err.message||'가져오지 못했어요.');}});
+  $('cpDownload').addEventListener('click',function(){try{var o=collectCoupang(),blob=new Blob([JSON.stringify(o,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coupang-links.json';a.click();URL.revokeObjectURL(a.href);}catch(err){cpMsg(err.message);}});
 
   $('pwEye').addEventListener('click', function () {
     var input = $('adminPw');

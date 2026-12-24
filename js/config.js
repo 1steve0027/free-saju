@@ -71,3 +71,27 @@ window.SITE_CONFIG = {
     }
   }
 };
+
+/* 관리자 페이지에서 바꾼 쿠팡 링크 적용 (이 기기 브라우저 localStorage)
+ * 정적 사이트라 서버 저장이 없어요. 전체 방문자에게 적용하려면 관리자에서
+ * 설정을 내보내 이 파일에 반영해 배포해야 해요. */
+(function () {
+  try {
+    var raw = localStorage.getItem('saju-coupang-override-v1');
+    if (!raw) return;
+    var o = JSON.parse(raw), c = window.SITE_CONFIG.coupang;
+    var okUrl = function (u) { return !u || /^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(u); };
+    if (typeof o.popup === 'boolean') c.popup = o.popup;
+    if (typeof o.showProducts === 'boolean') c.showProducts = o.showProducts;
+    if (o.popupLink && okUrl(o.popupLink)) c.popupLink = o.popupLink;
+    if (o.products) Object.keys(c.products).forEach(function (k) {
+      (o.products[k] || []).forEach(function (p, i) {
+        var t = c.products[k][i]; if (!t || !p) return;
+        if (p.title) t.title = String(p.title).slice(0, 60);
+        if (typeof p.desc === 'string') t.desc = p.desc.slice(0, 80);
+        if (typeof p.keyword === 'string') t.keyword = p.keyword.slice(0, 60);
+        if (typeof p.url === 'string' && okUrl(p.url)) t.url = p.url;
+      });
+    });
+  } catch (e) {}
+})();
