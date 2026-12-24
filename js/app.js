@@ -391,6 +391,30 @@
     return when + ' 별점이 낮은 만큼 쉬어 가는 흐름이에요. 무리한 결정은 미루고 몸과 마음을 먼저 챙기세요.';
   }
 
+  var LOW_YEAR = {
+    '비견': ['주변과 힘을 겨루기보다 내 자리를 지키는 해예요. 동업·공동 지출은 조건을 분명히 하세요.', ['공동 지출과 보증을 피하고 내 몫을 분명히 하세요.', '경쟁심이 사랑을 밀어내지 않게 상대 속도를 존중하세요.', '성과를 혼자 독차지하려 하기보다 역할을 나누세요.', '무리한 운동보다 규칙적인 수면으로 체력을 지키세요.']],
+    '겁재': ['경쟁과 지출이 겹치기 쉬운 해예요. 큰돈 결정은 한 번 미루고 확인하세요.', ['충동구매와 빌려주는 돈을 줄이고 비상금을 지키세요.', '질투나 비교가 커지면 대화로 바로 풀어 주세요.', '남의 성과를 따라가기보다 내 기준을 세우세요.', '과로와 음주를 줄이고 회복 시간을 확보하세요.']],
+    '식신': ['하고 싶은 일은 많지만 체력이 먼저 떨어질 수 있어요. 속도를 낮추면 오래 갑니다.', ['즐거움을 위한 지출에 한도를 정해 두세요.', '편안함만 찾다 중요한 대화를 미루지 마세요.', '벌인 일을 줄이고 끝내는 일에 집중하세요.', '소화와 수면을 챙기며 무리한 일정을 피하세요.']],
+    '상관': ['말과 아이디어가 앞서 오해가 생기기 쉬운 해예요. 중요한 결정은 적어 보고 전하세요.', ['새로운 제안에 바로 돈을 넣지 말고 검증하세요.', '직설적인 말이 상처가 되지 않게 한 번 쉬어 말하세요.', '윗사람과의 충돌을 피하고 기록을 남기세요.', '신경이 예민해질 때 쉬는 시간을 먼저 잡으세요.']],
+    '편재': ['기회처럼 보이는 일이 많지만 변동도 큰 해예요. 조건을 확인하고 작게 시작하세요.', ['투자와 큰 구매는 분산하고 손절 기준을 정하세요.', '새 인연보다 지금 관계의 약속을 먼저 지키세요.', '일이 몰릴 때 우선순위를 정해 거절할 것은 거절하세요.', '이동이 많을수록 식사와 수면 리듬을 지키세요.']],
+    '정재': ['계획이 흔들리기 쉬운 해예요. 지키는 관리가 새 시도보다 중요합니다.', ['고정비를 점검하고 자동이체를 정리하세요.', '현실 문제로 다투면 숫자와 약속을 차분히 나누세요.', '맡은 일을 꾸준히 마무리하면 신뢰가 쌓여요.', '앉아 있는 시간을 줄이고 가볍게 몸을 움직이세요.']],
+    '편관': ['부담과 책임이 몰리기 쉬운 해예요. 혼자 끌어안지 말고 도움을 나누세요.', ['무리한 대출과 큰 계약은 피하고 여유를 남기세요.', '상대를 통제하려 하지 말고 경계를 존중하세요.', '급한 일부터 처리하고 무리한 약속은 줄이세요.', '스트레스 신호를 무시하지 말고 검진과 휴식을 챙기세요.']],
+    '정관': ['규칙과 평가에서 실수가 드러나기 쉬운 해예요. 제출 전 확인이 중요합니다.', ['세금·계약·서류 날짜를 미리 확인하세요.', '체면보다 솔직한 대화가 관계를 지켜 줘요.', '절차를 지키고 기록을 남기면 불이익을 줄일 수 있어요.', '긴장을 풀 시간을 일정에 넣어 두세요.']],
+    '편인': ['생각이 많아 결정이 늦어질 수 있는 해예요. 혼자 고민만 하지 말고 작게 실행하세요.', ['공부·장비 지출은 실제 쓸 만큼만 하세요.', '마음을 숨기면 오해가 커지니 짧게라도 표현하세요.', '완벽한 준비보다 작은 완료를 쌓아 가세요.', '혼자 있는 시간과 사람 만나는 시간의 균형을 맞추세요.']],
+    '정인': ['도움을 기다리다 기회를 놓칠 수 있는 해예요. 스스로 챙기는 준비가 필요합니다.', ['지원금·환급·서류를 직접 확인해 챙기세요.', '기대만 하지 말고 원하는 것을 분명히 말하세요.', '배운 것을 업무에 바로 써먹어 보세요.', '몸이 보내는 작은 신호를 미루지 마세요.']]
+  };
+  var LOW_MONTH = {
+    '비견': '주변과 비교하거나 힘을 겨루기 쉬운 달이에요. 공동 지출은 분명히 나누세요.',
+    '겁재': '경쟁과 충동 지출이 겹치기 쉬운 달이에요. 큰돈 결정은 미루세요.',
+    '식신': '무리하면 체력이 먼저 떨어지는 달이에요. 먹는 것과 쉬는 시간을 챙기세요.',
+    '상관': '말이 앞서 오해가 생기기 쉬운 달이에요. 중요한 말은 적어 보고 전하세요.',
+    '편재': '기회처럼 보이는 제안은 조건을 꼼꼼히 확인하세요. 작게 시작하는 편이 좋아요.',
+    '정재': '계획이 흔들리기 쉬운 달이에요. 새 지출보다 정리와 점검에 집중하세요.',
+    '편관': '부담이 몰리기 쉬운 달이에요. 급한 일부터 하나씩 처리하세요.',
+    '정관': '약속과 서류에서 실수가 나기 쉬운 달이에요. 제출 전 한 번 더 확인하세요.',
+    '편인': '생각이 많아 결정이 늦어질 수 있는 달이에요. 가볍게 상의하고 작게 실행하세요.',
+    '정인': '도움을 기다리기보다 스스로 챙기는 편이 나은 달이에요. 일정과 서류를 미리 확인하세요.'
+  };
   function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
@@ -407,8 +431,9 @@
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
     if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
+    var lowYear = LOW_YEAR[g];
     var yearBody = flowText(yearSc, Y + '년') + ' ' + (yearSc <= 2
-      ? '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'
+      ? (lowYear ? lowYear[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.')
       : ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은')) + extra;
     $('yearText').textContent = yearBody;
     var lowTopics = minor
@@ -420,7 +445,7 @@
          '서운함을 쌓아 두지 말고 그때그때 말로 풀어 주세요. 급한 결정은 미루세요.',
          '새로 벌이기보다 맡은 일을 지키며 실력을 다지는 편이 좋아요.',
          '과로 신호를 무시하지 마세요. 쉬는 날을 달력에 먼저 적어 두세요.'];
-    var topicTexts = yearSc <= 2 ? lowTopics : [YD.money, YD.love, YD.work, YD.health];
+    var topicTexts = yearSc <= 2 ? (!minor && lowYear ? lowYear[1] : lowTopics) : [YD.money, YD.love, YD.work, YD.health];
     $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), topicTexts[0]], ['💗 ' + (minor ? '친구' : '연애'), topicTexts[1]], [minor ? '📚 학업' : '💼 직업', topicTexts[2]], ['🌿 건강', topicTexts[3]]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(yearSc) + ' · ' + flowLabel(yearSc);
   }
@@ -443,7 +468,7 @@
       var lowMonth = d.sc <= 2;
       var mTitle = lowMonth ? '조심하며 가는 달' : (MG ? MG.title : G.title);
       var mText = lowMonth
-        ? '새로 벌이거나 큰돈을 쓰기보다 하던 일을 지키고 몸을 챙기세요. 약속과 지출은 한 번 더 확인하세요.'
+        ? (LOW_MONTH[d.god] || '새로 벌이거나 큰돈을 쓰기보다 하던 일을 지키고 몸을 챙기세요.')
         : (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : ''));
       $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + mTitle + ' <span class="rate">' + starStr(d.sc) + ' · ' + flowLabel(d.sc) + '</span></h3><p>' + flowText(d.sc, d.m + '월') + ' ' + mText + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
@@ -1083,16 +1108,16 @@
     if (m && /^\d{8}-\d{8}$/.test(m)) {
       var parts = m.split('-');
       $('mBirth1').value = parts[0]; $('mBirth2').value = parts[1];
-      if (q.get('n1')) $('mName1').value = q.get('n1');
-      if (q.get('n2')) $('mName2').value = q.get('n2');
-      if (q.get('c1') === 'l') $('mCal1').value = 'lunar';
-      if (q.get('c2') === 'l') $('mCal2').value = 'lunar';
-      if (q.get('l1') === '1') $('mLeap1').checked = true;
-      if (q.get('l2') === '1') $('mLeap2').checked = true;
-      if (q.get('g1') === 'M' || q.get('g1') === 'F') $('mGender1').value = q.get('g1');
-      if (q.get('g2') === 'M' || q.get('g2') === 'F') $('mGender2').value = q.get('g2');
-      if (q.get('h1') !== null && q.get('h1') !== '') $('mHour1').value = q.get('h1');
-      if (q.get('h2') !== null && q.get('h2') !== '') $('mHour2').value = q.get('h2');
+      $('mName1').value = q.get('n1') || '';
+      $('mName2').value = q.get('n2') || '';
+      $('mCal1').value = q.get('c1') === 'l' ? 'lunar' : 'solar';
+      $('mCal2').value = q.get('c2') === 'l' ? 'lunar' : 'solar';
+      $('mLeap1').checked = q.get('l1') === '1';
+      $('mLeap2').checked = q.get('l2') === '1';
+      $('mGender1').value = (q.get('g1') === 'M' || q.get('g1') === 'F') ? q.get('g1') : '';
+      $('mGender2').value = (q.get('g2') === 'M' || q.get('g2') === 'F') ? q.get('g2') : '';
+      $('mHour1').value = (q.get('h1') !== null && q.get('h1') !== '') ? q.get('h1') : '';
+      $('mHour2').value = (q.get('h2') !== null && q.get('h2') !== '') ? q.get('h2') : '';
       syncMatchLeap();
       $('matchBtn').click();
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
