@@ -10,10 +10,10 @@
   var WONJIN = [7, 6, 9, 8, 11, 10, 1, 0, 3, 2, 5, 4];
   var EL_KO = ['나무', '불', '흙', '쇠', '물'];
 
-  function elPhrase(a, b) {
+  function elPhrase(a, b, ctx) {
     var S = window.Saju;
     var ea = S.BRANCH_ELEMENT[a], eb = S.BRANCH_ELEMENT[b];
-    var na = S.ANIMALS[a] + '띠의 ' + EL_KO[ea] + ' 기운', nb = S.ANIMALS[b] + '띠의 ' + EL_KO[eb] + ' 기운';
+    var na = (ctx === 'year' ? S.ANIMALS[a] + '띠' : '첫 번째 사람') + '의 ' + EL_KO[ea] + ' 기운', nb = (ctx === 'year' ? S.ANIMALS[b] + '띠' : '두 번째 사람') + '의 ' + EL_KO[eb] + ' 기운';
     if (ea === eb) return na + '과 ' + nb + '은 같은 결이라 닮은 점이 많아요';
     if ((ea + 1) % 5 === eb) return na + '이 ' + nb + '을 키워 주는 흐름이에요';
     if ((eb + 1) % 5 === ea) return nb + '이 ' + na + '을 키워 주는 흐름이에요';
@@ -41,7 +41,7 @@
     var base = BASE[t];
     var d = base[ctx] || base.year;
     /* 무난한 조합은 쌍마다 오행 문장을 붙여 같은 문장이 반복되지 않게 해요 */
-    if (t === '무난한') d = elPhrase(a, b) + '. ' + d;
+    if (t === '무난한') d = elPhrase(a, b, ctx) + '. ' + d;
     return { t: t, s: base.s, d: d };
   };
   window.WONJIN_OF = function (a) { return WONJIN[a]; };

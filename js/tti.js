@@ -42,7 +42,7 @@
     var rel = window.BRANCH_REL(mine, partner, 'year');
     var who = $('ttiRelKind').value;
     $('ttiResult').hidden = false;
-    $('ttiResultTitle').textContent = S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + REL_LABEL[rel.t] + ' ' + who + '예요';
+    $('ttiResultTitle').textContent = S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + REL_LABEL[rel.t] + ' ' + who + (/[가-힣]$/.test(who) && (who.charCodeAt(who.length-1)-0xAC00)%28 ? '이에요' : '예요');
     $('ttiResultText').textContent = rel.d + '.';
     $('ttiResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }

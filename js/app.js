@@ -238,7 +238,7 @@
         ? (o.lon === null || o.lon === undefined ? '시간 보정 없이' : '보정할 시간이 없어')
         : (o.placeLabel || '태어난 곳') + ' 기준으로 약 ' + Math.abs(corr) + '분을 ' + (corr < 0 ? '빼고' : '더해');
       info.push('태어난 시각 ' + pad(r.input.hour) + ':' + pad(r.input.minute) + ' · ' + corrText + ' ' +
-        dayTag + pad(a.hour) + ':' + pad(a.minute) + '로 계산했어요.');
+        dayTag + pad(a.hour) + ':' + pad(a.minute) + '으로 계산했어요.');
     }
     if (s.month <= 2 && r.sajuYear < s.year) info.push('입춘(2월 초) 전에 태어나 띠는 ' + r.animal + '띠로 봐요. 양력 연도와 띠가 다를 수 있어요.');
     if (!r.timeKnown) info.push('태어난 시간을 몰라 여섯 글자로 풀었어요. 시간을 넣으면 더 자세히 볼 수 있어요.');
@@ -827,6 +827,18 @@
     '편인': ['배우기 좋은 날', '혼자 생각하고 공부하기 좋아요. 새로 배운 것이 오래 남아요.'],
     '정인': ['도움이 오는 날', '좋은 소식이나 고마운 도움을 받을 수 있어요. 감사 인사를 전해 보세요.']
   };
+  var DAILY_LOW = {
+    '비견': '혼자 밀어붙이기보다 한 발 물러서서 상황을 살펴보세요. 돈 약속은 오늘 정하지 않는 편이 좋아요.',
+    '겁재': '경쟁과 지출이 겹치기 쉬운 날이에요. 충동구매와 돈 거래는 내일로 미루세요.',
+    '식신': '무리하면 체력이 먼저 떨어져요. 먹는 것과 쉬는 시간을 챙기며 천천히 가세요.',
+    '상관': '말이 앞서면 오해가 생기기 쉬워요. 중요한 말은 한 번 적어 보고 전하세요.',
+    '편재': '뜻밖의 제안은 바로 잡지 말고 조건을 꼼꼼히 확인하세요. 큰돈 결정은 미루세요.',
+    '정재': '계획이 흔들리기 쉬워요. 새 지출보다 정리와 점검에 집중하세요.',
+    '편관': '부담이 몰리기 쉬운 날이에요. 급한 일부터 하나씩, 무리한 약속은 줄이세요.',
+    '정관': '규칙과 약속에서 실수가 나기 쉬워요. 제출 전 한 번 더 확인하세요.',
+    '편인': '생각이 많아져 결정이 늦어질 수 있어요. 혼자 끌어안지 말고 가볍게 상의하세요.',
+    '정인': '도움을 기다리기보다 스스로 챙기는 편이 나아요. 서류와 일정은 미리 확인하세요.'
+  };
   var LUCKY_NUM = [[3, 8], [2, 7], [5, 10], [4, 9], [1, 6]];
   function todayKST() {
     var d = new Date(Date.now() + 9 * 3600000);
@@ -854,7 +866,7 @@
     var n = LUCKY_NUM[weakest][seed % 2];
     $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
     $('todayTitle').textContent = sc <= 2 ? '조심하며 가는 날' : D[0];
-    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? D[0] + ' 기운이 있어도 ' : '') + D[1];
+    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? (DAILY_LOW[g] || '무리하지 말고 하던 일을 꾸준히 해 보세요.') : D[1]);
     $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc) + ' · ' + flowLabel(sc);
     $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
       .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
@@ -1063,7 +1075,7 @@
   $('mCal2').addEventListener('change', syncMatchLeap);
   syncMatchLeap();
 
-  (function () {
+  function loadMatchFromUrl() {
     /* 새 링크는 #m=(해시라 서버로 안 감), 예전 ?m= 링크도 열어 줘요 */
     var hash = location.hash.replace(/^#/, '');
     var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
@@ -1085,7 +1097,9 @@
       $('matchBtn').click();
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     }
-  })();
+  }
+  loadMatchFromUrl();
+  window.addEventListener('hashchange', loadMatchFromUrl);
 
   /* ---------- 결과 이미지 저장 ---------- */
   var EL_HEX = ['#2fae6f', '#f0553f', '#e0a63a', '#a9b2bf', '#3f6fe0'];
