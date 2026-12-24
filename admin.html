@@ -22,6 +22,14 @@
 .admin-links button{flex:none}
 .admin-note{color:var(--mute);line-height:1.65}
 .admin-err{color:#ff9d8a;min-height:1.4em}
+.pw-wrap{position:relative;margin:8px 0 12px}
+.pw-wrap input{width:100%;margin:0;padding-right:48px;box-sizing:border-box}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:10px;padding:0}
+.pw-eye:hover,.pw-eye:focus-visible{color:var(--ink,#fff);outline:2px solid var(--line);outline-offset:1px}
+.pw-eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pw-eye .eye-off{display:none}
+.pw-eye[aria-pressed="true"] .eye-on{display:none}
+.pw-eye[aria-pressed="true"] .eye-off{display:block}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -34,7 +42,13 @@
     <h2>비밀번호 확인</h2>
     <form id="loginForm">
       <label for="adminPw">관리자 비밀번호</label>
-      <input id="adminPw" type="password" autocomplete="current-password" required style="width:100%;margin:8px 0 12px">
+      <div class="pw-wrap">
+        <input id="adminPw" type="password" autocomplete="current-password" required>
+        <button class="pw-eye" type="button" id="pwEye" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">
+          <svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9C3.9 8.7 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+        </button>
+      </div>
       <button class="btn full" type="submit">유입 통계 보기</button>
       <p class="admin-err" id="loginErr" role="alert"></p>
     </form>
@@ -67,7 +81,7 @@
   'use strict';
   /* 비밀번호 원문은 없습니다. 솔트 + PBKDF2-SHA256 해시만 보관합니다. */
   var SALT_B64 = '2mLIl4f3l7My+mNdtj8wiQ==';
-  var HASH_B64 = 'gBJndzyFMZReyrXcWBi5Ba8rYDMuJa6R/MNxV7rLjV0=';
+  var HASH_B64 = 'E/U2qaP3+mdvyY49ZVyhD/JcvyxbiVP/Dbf3zxz+Mt4=';
   var ITERATIONS = 210000;
   var SOURCES = [
     ['instagram', '인스타그램'], ['google', '구글'], ['kakao', '카카오톡'],
@@ -133,6 +147,15 @@
     renderLinks();
   }
 
+  $('pwEye').addEventListener('click', function () {
+    var input = $('adminPw');
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    this.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    this.title = show ? '비밀번호 숨기기' : '비밀번호 보기';
+    input.focus();
+  });
   $('loginForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     $('loginErr').textContent = '확인 중이에요…';
