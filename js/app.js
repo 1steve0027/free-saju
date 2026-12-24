@@ -496,11 +496,17 @@
       es.forEach(function (e) {
         if (e.isIntersecting && last && modalShownFor !== last && C.coupang.popup) {
           modalShownFor = last;
-          setTimeout(function () { if (last === modalShownFor && !$('result').hidden) openModal(); }, 1200);
+          setTimeout(function () {
+            // 이미 행운템 칸까지 내려왔거나 다른 걸 누른 사람에게는 팝업을 띄우지 않아요 (첫 클릭 가로채기 방지)
+            if (last === modalShownFor && !$('result').hidden && $('shop').getBoundingClientRect().top > window.innerHeight * 0.5) openModal();
+          }, 1200);
         }
       });
     }, { threshold: 0.35 }).observe($('r-today'));
   }
+  $('result').addEventListener('click', function (e) {
+    if (e.target.closest('a,button')) modalShownFor = last; // 결과에서 뭔가 누른 사람에게는 팝업 생략
+  });
   $('againBtn').addEventListener('click', function () {
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
