@@ -311,6 +311,7 @@
         return t + '<p class="callout">' + tp.work.tip + '</p>';
       }]
     ];
+    if (minor) tabs = tabs.filter(function (t) { return t[0] !== 'money' && t[0] !== 'love'; });
     $('tabs').innerHTML = tabs.map(function (t, i) {
       return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="panel" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-i="' + i + '">' + t[1] + '</button>';
     }).join('');
