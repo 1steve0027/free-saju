@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘의 사주 | 무료 사주팔자 풀이</title>
-<meta name="description" content="생년월일과 태어난 시간으로 사주팔자, 오행, 대운, 2027년 운세를 무료로 풀어 드려요. 양력·음력, 절기 시각까지 정확하게 계산합니다.">
+<meta name="description" content="생년월일과 태어난 시간으로 사주팔자, 오행, 대운, 2027년 운세와 타로점을 무료로 풀어 드려요. 양력·음력, 절기 시각까지 정확하게 계산합니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="오늘의 사주 | 무료 사주팔자 풀이">
 <meta property="og:description" content="생년월일시로 보는 내 사주팔자와 2027년 운세">
@@ -26,14 +26,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 대운, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261224zq">
-<link rel="stylesheet" href="css/style.css?v=20261224zq">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261224zr">
+<link rel="stylesheet" href="css/style.css?v=20261224zr">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="./"><b>命</b><span id="siteName">오늘의 사주</span></a>
-    <nav><a href="#form">사주 보기</a><a href="#matchForm">궁합 보기</a></nav>
+    <nav><a href="#form">사주 보기</a><a href="#tarot">타로 보기</a><a href="#matchForm">궁합 보기</a></nav>
   </div>
 </header>
 
@@ -132,6 +132,48 @@
 
 <div class="cp-banner cp-home" aria-label="쿠팡 파트너스 배너"><iframe title="쿠팡 파트너스 배너" src="https://ads-partners.coupang.com/widgets.html?id=1071733&amp;template=carousel&amp;trackingCode=AF6912305&amp;subId=&amp;width=320&amp;height=100&amp;tsource=" style="width:100%;height:100%;border:0"></iframe></div>
 
+
+<section class="wrap" id="tarot" style="padding-top:26px">
+  <div class="sec tarot-sec">
+    <div class="eyebrow">타로점</div>
+    <h2>카드 세 장으로 보는 내 운세</h2>
+    <p class="hint">메뉴를 고르고 질문을 떠올린 뒤 카드를 뽑아 한 장씩 뒤집어 보세요. 78장 전체 카드에서 뽑아요.</p>
+    <div class="tarot-menus" role="group" aria-label="타로 메뉴">
+      <button type="button" class="tarot-menu" data-menu="today" aria-pressed="true"><span>☀️</span><b>오늘의 타로</b><small>오늘 하루 흐름</small></button>
+      <button type="button" class="tarot-menu" data-menu="love" aria-pressed="false"><span>💗</span><b>연애 타로</b><small>그 사람과의 마음</small></button>
+      <button type="button" class="tarot-menu" data-menu="money" aria-pressed="false"><span>🪙</span><b>재물 타로</b><small>돈의 흐름과 기회</small></button>
+      <button type="button" class="tarot-menu" data-menu="yesno" aria-pressed="false"><span>🔮</span><b>YES / NO</b><small>한 장으로 답 보기</small></button>
+    </div>
+    <p class="hint" id="tarotDesc"></p>
+    <div class="field" style="margin-top:12px">
+      <label for="tarotQuestion">질문 (선택)</label>
+      <input type="text" id="tarotQuestion" maxlength="60" placeholder="예) 이번 달 이직해도 될까요?" autocomplete="off">
+      <p class="hint">질문은 저장하거나 서버로 보내지 않아요.</p>
+    </div>
+    <button class="btn full" type="button" id="tarotDrawBtn">카드 뽑기</button>
+    <div id="tarotStage" hidden>
+      <div class="tarot-cards n3" id="tarotCards" aria-live="polite"></div>
+      <div class="tarot-actions">
+        <button class="btn ghost" type="button" id="tarotFlipAllBtn">모두 뒤집기</button>
+        <button class="btn ghost" type="button" id="tarotRedrawBtn">다시 뽑기</button>
+      </div>
+    </div>
+    <div id="tarotResult" hidden aria-live="polite"></div>
+    <div id="tarotShop" hidden>
+      <h3 id="tarotShopTitle" class="tarot-shop-title"></h3>
+      <p class="disc" id="tarotDisc"></p>
+      <div class="products" id="tarotProducts"></div>
+    </div>
+    <div id="tarotShare" hidden>
+      <button class="btn full" type="button" id="tarotSaveBtn" style="margin-top:16px">결과 이미지 저장·공유하기</button>
+      <button class="btn full kakao" type="button" id="tarotKakaoBtn" style="margin-top:10px"><img class="ktalk" src="icons/kakaotalk.png" width="34" height="34" alt=""><span id="tarotShareLabel">카톡으로 공유하기</span></button>
+      <div class="share-grid">
+        <button class="sh" type="button" id="tarotCopyBtn"><span class="si" style="--c:#8f7dff">🔗</span>링크 복사</button>
+      </div>
+    </div>
+    <p class="toast" id="tarotToast" role="status"></p>
+  </div>
+</section>
 
 <section class="wrap" id="matchForm" style="padding-top:26px">
   <div class="sec">
@@ -300,12 +342,13 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261224zq"></script>
-<script src="js/saju.js?v=20261224zq"></script>
-<script src="js/content.js?v=20261224zq"></script>
-<script src="js/animals.js?v=20261224zq"></script>
-<script src="js/items.js?v=20261224zq"></script>
-<script src="js/config.js?v=20261224zq"></script>
-<script src="js/app.js?v=20261224zq"></script>
+<script src="js/data.js?v=20261224zr"></script>
+<script src="js/saju.js?v=20261224zr"></script>
+<script src="js/content.js?v=20261224zr"></script>
+<script src="js/animals.js?v=20261224zr"></script>
+<script src="js/items.js?v=20261224zr"></script>
+<script src="js/config.js?v=20261224zr"></script>
+<script src="js/app.js?v=20261224zr"></script>
+<script src="js/tarot.js?v=20261224zr"></script>
 </body>
 </html>
