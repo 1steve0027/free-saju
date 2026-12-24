@@ -45,9 +45,6 @@ button,select,input{font:inherit}
 .kicker{display:inline-block;font-size:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;margin-bottom:16px}
 .hero h1{font-size:clamp(34px,5.4vw,54px);margin-bottom:16px;letter-spacing:-.01em}
 .hero h1 em{font-style:normal;color:#ffd7cc}
-.hero p.lead{font-size:17px;opacity:.92;max-width:31em;margin:0 0 20px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 8px;list-style:none}
-.chips li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:14px}
 .wheel{width:min(330px,80%);display:block;margin:22px 0 0}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:24px}.wheel{display:none}.hero{padding:28px 0 40px}}
 
@@ -205,10 +202,6 @@ details.adv summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:3
 body.locked{overflow:hidden}
 /* 띠 동물 */
 .animal{display:block;width:100%;height:auto}
-.zodiac{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;max-width:520px;margin:0 0 16px}
-.zodiac span{background:rgba(255,255,255,.14);border-radius:50%;padding:3px;transition:transform .2s}
-.zodiac span:hover{transform:translateY(-3px) rotate(-6deg)}
-@media(max-width:480px){.zodiac{grid-template-columns:repeat(6,minmax(0,1fr));max-width:300px}}
 .me-wrap{position:relative;width:112px;margin:0 auto 16px}
 .me-wrap .me{margin:0}
 .ani-badge{position:absolute;right:-26px;bottom:-10px;width:58px;height:58px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:bob 2.6s ease-in-out infinite}
@@ -263,8 +256,6 @@ body{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' 
 .hero::after{content:"";left:auto;right:-160px;bottom:auto;top:-140px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(143,125,255,.22),transparent 65%);font-size:0}
 .kicker{background:rgba(143,125,255,.14);border-color:rgba(196,182,255,.35);color:#e6deff}
 .hero h1 em{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.chips li{background:rgba(255,255,255,.05);border-color:rgba(196,182,255,.28)}
-.zodiac span{background:rgba(255,255,255,.9);box-shadow:0 0 12px rgba(196,182,255,.35)}
 .cosmos{width:min(360px,90%);display:block;margin:24px 0 0;overflow:visible}
 .cosmos .spin{transform-origin:180px 180px;animation:spin 90s linear infinite}
 .cosmos .twinkle{animation:tw 3s ease-in-out infinite}

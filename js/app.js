@@ -432,7 +432,6 @@
   $('disc2').textContent = C.coupang.disclosure;
   fillSelects();
   syncTime();
-  if (window.ANIMAL_SVG) $('zodiacStrip').innerHTML = S.ANIMALS.map(function (n, i) { return '<span title="' + n + '띠">' + ani(i) + '</span>'; }).join('');
   ['year', 'month'].forEach(function (id) { $(id).addEventListener('change', fillDays); });
   $('place').addEventListener('change', function () { fillPlace2(0); });
   $('calS').addEventListener('change', syncCal);

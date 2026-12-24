@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261224b">
 </head>
 <body>
 <header class="top">
@@ -45,9 +45,6 @@
     <div>
       <span class="kicker">2027 정미년 운세까지 무료</span>
       <h1>생년월일시로 보는<br><em>내 사주팔자</em></h1>
-      <p class="lead">양력·음력, 태어난 시간까지 넣으면 절기가 바뀌는 시각을 분 단위로 따져 여덟 글자를 계산해요. 입력한 정보는 내 기기 안에서만 계산되고 어디에도 저장되지 않아요.</p>
-      <div class="zodiac" id="zodiacStrip" aria-label="12띠 동물"></div>
-      <ul class="chips"><li>사주팔자</li><li>오행 분포</li><li>십신</li><li>대운</li><li>2027 신년운</li><li>월별 운세</li></ul>
       <svg class="cosmos" viewBox="0 0 360 360" role="img" aria-label="다섯 기운 나무, 불, 흙, 쇠, 물이 가운데를 도는 그림">
         <defs><radialGradient id="pg0" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#33b877"/><stop offset="1" stop-color="#33b877" stop-opacity=".7"/></radialGradient><radialGradient id="pg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#ff5d47"/><stop offset="1" stop-color="#ff5d47" stop-opacity=".7"/></radialGradient><radialGradient id="pg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#f0b443"/><stop offset="1" stop-color="#f0b443" stop-opacity=".7"/></radialGradient><radialGradient id="pg3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#c3cbd6"/><stop offset="1" stop-color="#c3cbd6" stop-opacity=".7"/></radialGradient><radialGradient id="pg4" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#4a7df0"/><stop offset="1" stop-color="#4a7df0" stop-opacity=".7"/></radialGradient><radialGradient id="core" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e3e7f0"/><stop offset="1" stop-color="#6e7789"/></radialGradient>
         <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -270,8 +267,8 @@
 <script src="js/content.js"></script>
 <script src="js/animals.js"></script>
 <script src="js/items.js"></script>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
+<script src="js/config.js?v=20261224b"></script>
+<script src="js/app.js?v=20261224b"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
