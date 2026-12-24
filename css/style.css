@@ -715,3 +715,10 @@ body.result-loading-open{overflow:hidden}
 .cp-f-text .cp-inline-go{text-decoration:underline;text-underline-offset:3px}
 .cp-textlink{grid-column:1/-1;text-align:center;font-weight:700;color:#ffb59d;text-decoration:underline;text-underline-offset:3px;padding:6px}
 .match-cp{margin-top:14px}
+
+/* 새벽 검토 반영: 작은 글씨 키우기 + 오류 난 칸 표시 */
+.hint,.disc,.privacy,.err,footer,.form .sub,.field>label,.field>.lab,.check,.toast{font-size:15px}
+.err{font-weight:700;line-height:1.55}
+.privacy{line-height:1.65}
+input.field-error,select.field-error{border:2px solid #ff7a90!important;box-shadow:0 0 0 3px rgba(255,122,144,.25)}
+.field-error-box .seg{outline:2px solid #ff7a90;outline-offset:2px;border-radius:12px}

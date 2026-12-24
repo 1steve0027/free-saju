@@ -43,11 +43,29 @@
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   }
   function opt(v, label, sel) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + label + '</option>'; }
-  function josa(word, a, b) { // 받침 여부로 조사 고르기
+  function josa(word, a, b) { // 받침 여부로 조사 고르기 (으로/로는 ㄹ 받침도 '로')
     var w = word.replace(/\([^)]*\)$/, '');
     var c = w.charCodeAt(w.length - 1);
     if (c < 0xAC00 || c > 0xD7A3) return word + b;
-    return word + ((c - 0xAC00) % 28 ? a : b);
+    var batchim = (c - 0xAC00) % 28;
+    if (a === '으로' && batchim === 8) return word + b;
+    return word + (batchim ? a : b);
+  }
+  /* 오류가 난 칸을 빨갛게 표시해 어디를 고칠지 바로 보이게 해요 */
+  function markField(id, bad) {
+    var el = $(id); if (!el) return;
+    el.classList.toggle('field-error', !!bad);
+    if (bad) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    var box = el.closest ? el.closest('.field') : null;
+    if (box) box.classList.toggle('field-error-box', !!bad);
+  }
+  function clearFieldErrors(scope) {
+    Array.prototype.forEach.call(document.querySelectorAll((scope || '') + ' .field-error'), function (el) {
+      el.classList.remove('field-error'); el.removeAttribute('aria-invalid');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll((scope || '') + ' .field-error-box'), function (el) {
+      el.classList.remove('field-error-box');
+    });
   }
   function ani(i) { return window.ANIMAL_SVG ? window.ANIMAL_SVG(i, S.ANIMALS[i]) : ''; }
   function gz(p) { return S.STEMS_HJ[p.stem] + S.BRANCHES_HJ[p.branch]; }
@@ -130,9 +148,11 @@
     function fail(msg, focusId) {
       disarmModal();
       $('result').hidden = true; last = null;
+      clearFieldErrors('#sajuForm');
+      if (focusId) markField(focusId, true);
       $('err').textContent = msg;
-      $('err').scrollIntoView({block:'center'});
-      if (focusId) $(focusId).focus({preventScroll:true});
+      if (focusId) { $(focusId).focus({preventScroll:true}); $(focusId).scrollIntoView({block:'center'}); }
+      else $('err').scrollIntoView({block:'center'});
     }
     var b8 = $('birth8').value.replace(/\D/g, '');
     if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19650515', 'birth8'); return; }
@@ -149,7 +169,7 @@
     o.year = y; o.month = m; o.day = d;
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;
-    try { r = S.calc(o); } catch (e) { fail(e.message); return; }
+    try { r = S.calc(o); } catch (e) { fail(e.message, 'birth8'); return; }
     function showResult() {
       last = { o: o, r: r };
       render(o, r);
@@ -1055,8 +1075,9 @@
   }
   function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   ['mBirth1', 'mBirth2'].forEach(function (id) {
-    $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); });
+    $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); markField(id, false); });
   });
+  $('birth8').addEventListener('input', function () { markField('birth8', false); });
   function relLabel(t) {
     return { '삼합': '아주 잘 맞는', '육합': '서로 끌리는', '충': '정반대인', '같은 지지': '닮은', '원진': '엇갈리기 쉬운', '무난한': '무난한' }[t] || t;
   }
@@ -1069,23 +1090,38 @@
   });
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
-    function matchFail(msg) { $('matchResult').hidden = true; $('matchErr').textContent = msg; }
-    if (!b1 || !b2) { matchFail('두 사람 생년월일을 8자리 숫자로 넣어 주세요. 예: 19650515'); return; }
-    var bad = [[b1, $('mCal1').value], [b2, $('mCal2').value]].filter(function (x) {
+    function matchFail(msg, focusId) {
+      $('matchResult').hidden = true;
+      clearFieldErrors('#matchForm');
+      if (focusId) { markField(focusId, true); $(focusId).focus(); }
+      $('matchErr').textContent = msg;
+    }
+    if (!b1 || !b2) {
+      matchFail((!b1 ? '첫 번째' : '두 번째') + ' 사람 생년월일을 8자리 숫자로 넣어 주세요. 예: 19650515', !b1 ? 'mBirth1' : 'mBirth2');
+      if (!b1 && !b2) markField('mBirth2', true);
+      return;
+    }
+    var badIdx = [[b1, $('mCal1').value], [b2, $('mCal2').value]].findIndex(function (x) {
       var b = x[0], max = x[1] === 'lunar' ? 30 : new Date(b.year, b.month, 0).getDate();
       return b.month < 1 || b.month > 12 || b.day < 1 || b.day > max;
-    }).map(function (x) { return x[0]; })[0];
-    if (bad) { matchFail(bad.month + '월 ' + bad.day + '일은 없는 날짜예요. 생년월일을 다시 확인해 주세요.'); return; }
-    if (isFutureDate(b1.year, b1.month, b1.day, $('mCal1').value, $('mLeap1').checked) ||
-        isFutureDate(b2.year, b2.month, b2.day, $('mCal2').value, $('mLeap2').checked)) {
-      matchFail('아직 오지 않은 날짜가 있어요. 두 사람 생년월일을 확인해 주세요.'); return;
+    });
+    if (badIdx >= 0) {
+      var bad = [b1, b2][badIdx];
+      matchFail((badIdx === 0 ? '첫 번째' : '두 번째') + ' 사람 생년월일 ' + bad.month + '월 ' + bad.day + '일은 없는 날짜예요. 다시 확인해 주세요.', badIdx === 0 ? 'mBirth1' : 'mBirth2');
+      return;
+    }
+    var futureIdx = [isFutureDate(b1.year, b1.month, b1.day, $('mCal1').value, $('mLeap1').checked),
+                     isFutureDate(b2.year, b2.month, b2.day, $('mCal2').value, $('mLeap2').checked)].indexOf(true);
+    if (futureIdx >= 0) {
+      matchFail((futureIdx === 0 ? '첫 번째' : '두 번째') + ' 사람 생년월일이 아직 오지 않은 날짜예요. 확인해 주세요.', futureIdx === 0 ? 'mBirth1' : 'mBirth2');
+      return;
     }
     var r1, r2;
     try {
       r1 = S.calc({ calendar: $('mCal1').value, leap: $('mCal1').value === 'lunar' && $('mLeap1').checked, year: b1.year, month: b1.month, day: b1.day, hour: $('mHour1').value === '' ? null : +$('mHour1').value, minute: 0, lon: 127.5, gender: $('mGender1').value || undefined });
       r2 = S.calc({ calendar: $('mCal2').value, leap: $('mCal2').value === 'lunar' && $('mLeap2').checked, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
     } catch (e) { matchFail(e.message); return; }
-    $('matchErr').textContent = '';
+    $('matchErr').textContent = ''; clearFieldErrors('#matchForm');
     var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
     var n2 = matchEsc($('mName2').value.trim() || '두 번째 사람');
     var e1 = Math.floor(r1.pillars.day.stem / 2), e2 = Math.floor(r2.pillars.day.stem / 2);
@@ -1219,7 +1255,27 @@
   syncMatchLeap();
 
   function loadMatchFromUrl() {
-    /* 새 링크는 #m=(해시라 서버로 안 감), 예전 ?m= 링크도 열어 줘요 */
+    /* 띠 궁합 페이지에서 넘어온 생일은 주소가 아니라 같은 탭 저장소로 받아 바로 지워요 */
+    try {
+      var handed = sessionStorage.getItem('tti-match');
+      if (handed) {
+        sessionStorage.removeItem('tti-match');
+        var h = JSON.parse(handed);
+        if (/^\d{8}$/.test(h.b1) && /^\d{8}$/.test(h.b2)) {
+          $('mBirth1').value = h.b1; $('mBirth2').value = h.b2;
+          $('mName1').value = ''; $('mName2').value = '';
+          $('mCal1').value = h.c1 === 'lunar' ? 'lunar' : 'solar';
+          $('mCal2').value = h.c2 === 'lunar' ? 'lunar' : 'solar';
+          $('mLeap1').checked = !!h.l1; $('mLeap2').checked = !!h.l2;
+          $('mGender1').value = ''; $('mGender2').value = '';
+          $('mHour1').value = ''; $('mHour2').value = '';
+          syncMatchLeap();
+          $('matchBtn').click();
+          return;
+        }
+      }
+    } catch (e) { /* 저장소 불가 환경에서는 공유 링크만 처리해요 */ }
+    /* 공유 링크는 #m=(해시라 서버로 안 감), 예전 ?m= 링크도 열어 줘요 */
     var hash = location.hash.replace(/^#/, '');
     var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
     var m = q.get('m');

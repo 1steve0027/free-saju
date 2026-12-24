@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261225zzu'
+CSSV = '20261225zzw'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -222,7 +222,7 @@ def page(k, d):
     <p class="hint">{name} 출생 연도: {yearlist}년 · 키워드: {kw}</p>
     <p class="rate">{year}년 흐름 {stars}</p>
     <p>{summary}</p>
-    <h2>{animal}와 {year}년 양(未)의 관계</h2>
+    <h2>{animaljosa} {year}년 양(未)의 관계</h2>
     <p>{reltext}</p>
     <div class="lucky">{lucky}</div>
   </section>
@@ -269,7 +269,7 @@ def page(k, d):
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 %s 운세' % (YEAR, name)), summary=e(summary),
            site=SITE, cssv=CSSV, ld=json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), year=YEAR, name=e(name),
-           yearlist='·'.join(d['years']), kw=e(d['kw']), stars=stars(star), animal=e(ANIMAL_KO[k]) + '(' + BRANCH[k] + ')',
+           yearlist='·'.join(d['years']), kw=e(d['kw']), stars=stars(star), animaljosa=e(ANIMAL_KO[k]) + '(' + BRANCH[k] + ')' + ('과' if (ord(ANIMAL_KO[k][-1]) - 0xAC00) % 28 else '와'),
            reltext=e(reltext), lucky=lucky_html, t_money=e(t['재물운']), t_love=e(t['연애운']), t_work=e(t['직업운']),
            t_health=e(t['건강운']), ages=''.join(ages), months=''.join(months),
            faq=''.join('<details class="faq"><summary>%s</summary><p>%s</p></details>' % (e(q), e(a)) for q, a in faq),

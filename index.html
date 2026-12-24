@@ -38,8 +38,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzv">
-<link rel="stylesheet" href="css/style.css?v=20261225zzv">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzw">
+<link rel="stylesheet" href="css/style.css?v=20261225zzw">
 </head>
 <body>
 <header class="top">
@@ -150,7 +150,7 @@
   <div class="sec">
     <div class="eyebrow">띠 궁합</div>
     <h2>그 사람 띠를 눌러 보세요</h2>
-    <p class="hint">생일 없이 띠만으로 보는 가벼운 궁합이에요. 친구·동료·모녀 궁합을 바로 보고 초대 링크도 보낼 수 있어요.</p>
+    <p class="hint">생일 없이 띠만으로 보는 가벼운 궁합이에요. 친구·동료·모녀·부부 궁합을 바로 보고 초대 링크도 보낼 수 있어요.</p>
     <a class="btn full" href="tti.html" style="text-align:center;text-decoration:none;margin-top:12px">띠 궁합 보러 가기</a>
   </div>
 </section>
@@ -212,6 +212,7 @@
       <label>두 번째 사람<input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth2" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
     </div>
     <button class="btn full" type="button" id="matchBtn" style="margin-top:14px">궁합 보기</button>
+    <p class="privacy">🔒 <b>안심하세요.</b> 이름과 생년월일은 저장하거나 서버로 보내지 않고 이 기기 안에서만 계산해요. 단, 궁합 결과 공유 링크에는 두 사람의 이름과 생년월일시가 포함돼요.</p>
     <p class="err" id="matchErr" role="alert"></p>
     <div id="matchResult" hidden></div>
   </div>
@@ -400,18 +401,18 @@
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261225zzv"></script>
-<script src="js/saju.js?v=20261225zzv"></script>
-<script src="js/content.js?v=20261225zzv"></script>
-<script src="js/animals.js?v=20261225zzv"></script>
-<script src="js/items.js?v=20261225zzv"></script>
-<script src="js/config.js?v=20261225zzv"></script>
-<script src="js/share-image.js?v=20261225zzv"></script>
-<script src="js/branch-rel.js?v=20261225zzv"></script>
-<script src="js/loading.js?v=20261225zzv"></script>
-<script src="js/app.js?v=20261225zzv"></script>
-<script src="js/tarot.js?v=20261225zzv"></script>
-<script src="js/install.js?v=20261225zzv"></script>
+<script src="js/data.js?v=20261225zzw"></script>
+<script src="js/saju.js?v=20261225zzw"></script>
+<script src="js/content.js?v=20261225zzw"></script>
+<script src="js/animals.js?v=20261225zzw"></script>
+<script src="js/items.js?v=20261225zzw"></script>
+<script src="js/config.js?v=20261225zzw"></script>
+<script src="js/share-image.js?v=20261225zzw"></script>
+<script src="js/branch-rel.js?v=20261225zzw"></script>
+<script src="js/loading.js?v=20261225zzw"></script>
+<script src="js/app.js?v=20261225zzw"></script>
+<script src="js/tarot.js?v=20261225zzw"></script>
+<script src="js/install.js?v=20261225zzw"></script>
 <script>
 (function(){var msgs=['너는 무슨 사주야?','헤어진 그 사람, 아직 내 생각할까?','2027년 내 운세 궁금하지 않아?','우리 궁합 몇 점일까?','오늘 돈복 터지는 띠는?','먼저 연락하면 답장 올까?','내 사주에 부족한 기운은?','올해 연애운 대박 나는 사람은?','그 사람 속마음 궁금해?','무료로 내 사주 풀어봐'];
 var el=document.getElementById('hookMsg'),dots=document.getElementById('hookDots');if(!el)return;
@@ -420,6 +421,6 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 setInterval(function(){if(document.hidden)return;el.classList.add('hook-out');
 setTimeout(function(){i=(i+1)%msgs.length;el.textContent=msgs[i];spans.forEach(function(s,j){s.className=j===i?'on':'';});el.classList.remove('hook-out');},460);},2800);})();
 </script>
-<script src="js/ref-stats.js?v=20261225zzv"></script>
+<script src="js/ref-stats.js?v=20261225zzw"></script>
 </body>
 </html>
