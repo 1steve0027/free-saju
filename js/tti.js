@@ -54,6 +54,21 @@
     $('ttiResult').hidden = false;
     $('ttiResultTitle').textContent = S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + REL_LABEL[rel.t] + ' ' + who + (/[가-힣]$/.test(who) && (who.charCodeAt(who.length-1)-0xAC00)%28 ? '이에요' : '예요');
     $('ttiResultText').textContent = rel.d + '. ' + (REL_ADVICE[who] || '');
+    /* 87 두 사람 띠에 맞춘 행운템 하나 */
+    try {
+      var cfg = window.SITE_CONFIG && window.SITE_CONFIG.coupang;
+      var elKeys = ['wood', 'fire', 'earth', 'metal', 'water'];
+      var elIdx = window.Saju ? window.Saju.BRANCH_ELEMENT[mine] : 2;
+      var item = cfg && cfg.products && (cfg.products[elKeys[elIdx]] || [])[0];
+      var shop = $('ttiShop');
+      if (shop && item && item.url) {
+        shop.innerHTML = '<div class="cp-inline cp-f-text"><a href="' + item.url + '" target="_blank" rel="sponsored nofollow noopener">'
+          + '<span class="cp-inline-tag">광고 · 행운템</span>'
+          + '<span class="cp-inline-text"><b>' + S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + item.title + '으로 기운 채우기</b></span>'
+          + '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>'
+          + '<p class="disc cp-inline-disc">' + cfg.disclosure + '</p></div>';
+      }
+    } catch (e) {}
     $('ttiResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 

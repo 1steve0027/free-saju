@@ -149,13 +149,16 @@
       disarmModal();
       $('result').hidden = true; last = null;
       clearFieldErrors('#sajuForm');
+      ['birthErr','genderErr','minuteErr'].forEach(function(id){ if($(id)) $(id).textContent=''; });
       if (focusId) markField(focusId, true);
-      $('err').textContent = msg;
+      var slot = focusId === 'birth8' ? $('birthErr') : focusId === 'gF' ? $('genderErr') : focusId === 'minute' ? $('minuteErr') : null;
+      if (slot) slot.textContent = msg;
+      $('err').textContent = slot ? '' : msg;
       if (focusId) { $(focusId).focus({preventScroll:true}); $(focusId).scrollIntoView({block:'center'}); }
       else $('err').scrollIntoView({block:'center'});
     }
     var b8 = $('birth8').value.replace(/\D/g, '');
-    if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19650515', 'birth8'); return; }
+    if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19900515', 'birth8'); return; }
     var y, m, d;
     if (b8.length === 8) { y = +b8.slice(0, 4); m = +b8.slice(4, 6); d = +b8.slice(6, 8); }
     else if (!o.year || !o.month || !o.day) { fail('생년월일 8자리를 넣어 주세요. 예: 19900515', 'birth8'); return; }
@@ -174,6 +177,9 @@
       last = { o: o, r: r };
       render(o, r);
       $('result').hidden = false;
+      try { if (!history.state || history.state.view !== 'result') history.pushState({ view: 'result' }, ''); } catch (e) {}
+      fillMatchFromSaju(o);
+      saveBirthIfConsented(o);
       renderShare(o, r); syncFab();
       if (onDone) onDone();
       if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -182,13 +188,56 @@
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
       '사주팔자를 풀어보는 중이에요',
-      '여덟 글자의 기운을 모으고 있어요',
+      (o.hour === null || o.hour === undefined ? '여섯 글자의 기운을 모으고 있어요' : '여덟 글자의 기운을 모으고 있어요'),
       showResult
     )) {
       if (!window.SAJU_LOADING) showResult();
     }
   }
 
+  /* 46 사주에서 본 내 정보를 궁합 첫 번째 사람 칸에 채워요 (비어 있을 때만) */
+  function fillMatchFromSaju(o) {
+    try {
+      if (!$('mBirth1').value) {
+        $('mBirth1').value = String(o.year) + ('0' + o.month).slice(-2) + ('0' + o.day).slice(-2);
+        $('mCal1').value = o.calendar === 'lunar' ? 'lunar' : 'solar';
+        $('mLeap1').checked = !!o.leap; syncMatchLeap();
+      }
+      if (!$('mName1').value && o.name) $('mName1').value = o.name;
+      if (!$('mGender1').value && o.gender) $('mGender1').value = o.gender;
+      if ($('mHour1').value === '' && o.hour !== null && o.hour !== undefined) $('mHour1').value = String(o.hour);
+    } catch (e) {}
+  }
+  /* 96 동의한 경우에만 생일·성별을 이 기기에 저장 */
+  function saveBirthIfConsented(o) {
+    try {
+      var box = $('saveBirthConsent');
+      if (!box || !box.checked) return;
+      localStorage.setItem('saju-saved-birth', JSON.stringify({
+        birth8: String(o.year) + ('0' + o.month).slice(-2) + ('0' + o.day).slice(-2),
+        gender: o.gender, calendar: o.calendar, leap: !!o.leap,
+        hour: (o.hour === null || o.hour === undefined) ? '' : o.hour, minute: o.minute || 0
+      }));
+      syncSavedBirth();
+    } catch (e) {}
+  }
+  function syncSavedBirth() {
+    var box = $('savedBirthBox'); if (!box) return;
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); } catch (e) {}
+    if (!v || !/^\d{8}$/.test(v.birth8 || '')) { box.hidden = true; return; }
+    box.hidden = false;
+    var y = +v.birth8.slice(0, 4), m = +v.birth8.slice(4, 6), d = +v.birth8.slice(6, 8);
+    var star = '';
+    try {
+      var ds = S.calc({ calendar: v.calendar || 'solar', leap: !!v.leap, year: y, month: m, day: d, hour: v.hour === '' ? null : v.hour, minute: v.minute || 0, lon: 127.5, gender: v.gender });
+      var t = todayKST();
+      var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
+      star = ' 오늘 흐름은 ' + starStr(score(ds.pillars.day.stem, ds.counts, tp.stem, tp.branch)) + '예요.';
+    } catch (e) {}
+    $('savedBirthText').textContent = '저장된 생일 ' + y + '년 ' + m + '월 ' + d + '일.' + star;
+    if ($('saveBirthConsent')) $('saveBirthConsent').checked = true;
+  }
   function render(o, r) {
     var P = r.pillars, ds = P.day.stem, dsInfo = T.dayStem[ds];
     var counts = r.counts, total = counts.reduce(function (a, b) { return a + b; }, 0);
@@ -232,13 +281,13 @@
       var p = P[x[0]];
       if (!p) return '<div class="tile empty">모름</div>';
       var e = stemEl(p.stem);
-      return '<div class="tile e' + e + (x[0] === 'day' ? ' me-tile' : '') + '"><div class="hj">' + S.STEMS_HJ[p.stem] + '</div><div class="ko">' + S.STEMS_KO[p.stem] + ' · ' + S.ELEMENTS[e] + '</div></div>';
+      return '<div class="tile e' + e + (x[0] === 'day' ? ' me-tile' : '') + '"><div class="hj">' + S.STEMS_HJ[p.stem] + '</div><div class="ko">' + S.STEMS_KO[p.stem] + ' · ' + EL_NAME[e] + ' 기운</div></div>';
     }).join('');
     html += order.map(function (x) {
       var p = P[x[0]];
       if (!p) return '<div class="tile empty">모름</div>';
       var e = S.BRANCH_ELEMENT[p.branch];
-      return '<div class="tile e' + e + '"><div class="hj">' + S.BRANCHES_HJ[p.branch] + '</div><div class="ko">' + S.BRANCHES_KO[p.branch] + ' · ' + S.ELEMENTS[e] + '</div></div>';
+      return '<div class="tile e' + e + '"><div class="hj">' + S.BRANCHES_HJ[p.branch] + '</div><div class="ko">' + S.BRANCHES_KO[p.branch] + ' · ' + EL_NAME[e] + ' 기운</div></div>';
     }).join('');
     html += order.map(function (x) {
       var g = r.tenGods[idx[x[0]]];
@@ -280,9 +329,9 @@
     }).join('');
     $('elStrong').textContent = max >= 3 ? T.element[strongEls[0]].strong : '어느 한 기운이 지나치게 몰리지 않은 편이에요.';
     var W = T.element[weakest];
-    $('elWeak').textContent = weakEls.length > 1
-      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요. 아래 행운템은 ' + EL_NAME[weakest] + ' 기운 기준으로 골랐어요.'
-      : W.weak;
+    $('elWeak').innerHTML = esc(weakEls.length > 1
+      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요. 위 행운템은 ' + EL_NAME[weakest] + ' 기운 기준으로 골랐어요.'
+      : W.weak) + ' <a href="#shop">위 행운템 보기 →</a>';
     $('fills').innerHTML = [['채워 주는 색', W.color], ['채워 주는 음식', W.food], ['채워 주는 습관', W.habit], ['좋은 방향', W.dir]]
       .map(function (f) { return '<div><small>' + f[0] + '</small>' + f[1] + '</div>'; }).join('');
 
@@ -305,7 +354,7 @@
     T.groups.forEach(function (gr) { groupCount[gr.key] = gr.gods.reduce(function (a, n) { return a + (godCount[n] || 0); }, 0); });
     var gmax = Math.max.apply(null, T.groups.map(function (gr) { return groupCount[gr.key]; }));
     $('stars').innerHTML = T.groups.map(function (gr) {
-      return '<div' + (gmax > 0 && groupCount[gr.key] === gmax ? ' class="top-star"' : '') + '><small>' + gr.label.replace('의 별','') + '</small><b>' + groupCount[gr.key] + '</b><span>' + '성향</span></div>';
+      var gcN = groupCount[gr.key]; return '<div' + (gmax > 0 && gcN === gmax ? ' class="top-star"' : '') + '><small>' + gr.label.replace('의 별','') + '</small><b>' + gcN + '</b><span>' + (gcN >= 3 ? '강함' : gcN === 0 ? '적음' : '보통') + '</span></div>';
     }).join('');
     renderTabs(o, dsInfo, groupCount, r.solar.year);
 
@@ -320,6 +369,13 @@
     renderToday(ds, counts, weakest, personSeed, r.solar.year);
     // 띠 궁합
     renderMatch(P.year.branch);
+    /* 25 접힌 칸 핵심 한 줄 */
+    var topGroup = T.groups.slice().sort(function (a, b) { return groupCount[b.key] - groupCount[a.key]; })[0];
+    setFoldCore('r-stars', '가장 강한 성향: ' + topGroup.label.replace('의 별', '') + ' ' + groupCount[topGroup.key] + '개');
+    setFoldCore('r-pillars', gzKo(P.day) + '일주 · ' + r.animal + '띠');
+    setFoldCore('r-elements', '강한 기운 ' + EL_NAME[strongEls[0]] + ' · 약한 기운 ' + EL_NAME[weakest]);
+    var grpCore = SAMHAP.filter(function (g) { return g.indexOf(P.year.branch) >= 0; })[0].filter(function (x) { return x !== P.year.branch; });
+    setFoldCore('r-match', '잘 맞는 띠: ' + grpCore.map(function (i) { return S.ANIMALS[i] + '띠'; }).join('·'));
   }
 
   function level(n) { return n >= 3 ? 'many' : n === 0 ? 'none' : 'mid'; }
@@ -363,6 +419,8 @@
         return t + '<p class="callout">' + tp.work.tip + '</p>';
       }]
     ];
+    var tabOrder = { love: 0, money: 1, work: 2, relation: 3 };
+    tabs.sort(function (a, b) { return tabOrder[a[0]] - tabOrder[b[0]]; });
     if (minor) tabs = tabs.filter(function (t) { return t[0] !== 'money' && t[0] !== 'love'; });
     $('tabs').innerHTML = tabs.map(function (t, i) {
       return '<button type="button" role="tab" id="tab-' + t[0] + '" aria-controls="panel" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-i="' + i + '">' + t[1] + '</button>';
@@ -460,6 +518,32 @@
     '편인': '생각이 많아 결정이 늦어질 수 있는 달이에요. 가볍게 상의하고 작게 시작하세요.',
     '정인': '도움을 기다리기보다 스스로 챙기는 편이 나은 달이에요. 일정과 준비물을 미리 확인하세요.'
   };
+  /* 17/18 ★3 전용: 크게 벌이지도, 멈추지도 않는 유지·점검 문구 (십신별) */
+  var MID_YEAR = {
+    '비견': ['내 자리를 지키며 다지는 해', '공동 지출은 나눠 적고 내 몫을 분명히 하세요.', '친구 같은 편안함을 지키며 약속을 꾸준히 지켜 보세요.', '새 판을 벌이기보다 맡은 일을 내 이름으로 꾸준히 이어 가세요.', '무리한 운동보다 규칙적인 체력 관리가 맞아요.'],
+    '겁재': ['사람 사이에서 균형을 잡는 해', '함께 쓴 돈은 바로 기록하고 빌려주는 돈은 줄이세요.', '모임은 즐기되 질투가 생기면 솔직히 말하세요.', '경쟁에 휩쓸리기보다 내 역할과 속도를 지키세요.', '과로와 음주를 줄이고 잠을 챙기세요.'],
+    '식신': ['즐거움을 꾸준히 이어 가는 해', '작은 수입을 꾸준히 모으고 먹는 지출에 한도를 정하세요.', '함께 먹고 웃는 시간을 꾸준히 만들어 보세요.', '하던 일을 꾸준히 보여 주면 성과가 쌓여요.', '소화와 수면을 챙기며 속도를 유지하세요.'],
+    '상관': ['생각을 다듬어 내보이는 해', '새 방식은 작게 시험하고 계약 조건을 확인하세요.', '말을 다듬어 전하면 오해가 줄어요.', '하던 일 안에서 개선안을 내는 쪽이 잘 맞아요.', '화면을 끄고 쉬는 시간을 정해 두세요.'],
+    '편재': ['기회를 골라 담는 해', '들어오는 돈의 일부를 먼저 떼어 두세요.', '새 만남보다 지금 관계의 약속을 먼저 지키세요.', '기회는 골라서 작게 시작하고 약속 관리를 잘하세요.', '일정 사이 휴식을 챙기세요.'],
+    '정재': ['차곡차곡 지키는 해', '고정 지출을 정리하면 목돈이 모여요.', '안정적인 인연과 생활 계획을 차분히 세워 보세요.', '성실하게 맡은 일을 마무리하면 평가가 따라와요.', '규칙적인 식사와 수면이 약이에요.'],
+    '편관': ['책임을 나눠 지는 해', '무리한 투자는 피하고 비상금을 두세요.', '강하게 끌려도 서로 존중하는지 먼저 보세요.', '맡은 책임을 나누고 급한 일부터 처리하세요.', '쉬는 날을 달력에 먼저 적어 두세요.'],
+    '정관': ['자리를 지키며 인정받는 해', '안정된 수입을 지키고 서명 전 조건을 확인하세요.', '약속을 지키는 모습이 매력이에요.', '맡은 자리에서 꾸준히 해내면 좋은 평가가 와요.', '가벼운 운동으로 긴장을 풀어 주세요.'],
+    '편인': ['깊이를 더하는 해', '공부에 쓴 돈은 실제 쓸 만큼만 하세요.', '혼자만의 시간을 이해해 주는 사람과 편해요.', '하던 공부를 깊게 파면 강점이 돼요.', '자기 전 화면을 줄이세요.'],
+    '정인': ['배우며 채우는 해', '문서와 환급을 직접 확인해 챙기세요.', '고마움을 말로 표현하면 관계가 깊어져요.', '배운 것을 맡은 일에 바로 써먹어 보세요.', '몸을 따뜻하게 하고 충분히 자세요.']
+  };
+  var MID_MONTH = {
+    '비견': '내 자리를 지키며 하던 일을 이어 가세요. 공동 지출은 분명히 나누세요.',
+    '겁재': '경쟁에 휩쓸리기보다 내 속도를 지키세요. 함께 쓴 돈은 기록해 두세요.',
+    '식신': '즐거움을 유지하되 체력을 먼저 챙기세요. 하던 일을 꾸준히 보여 주세요.',
+    '상관': '아이디어는 다듬어 전하세요. 하던 일 안에서 개선하는 쪽이 잘 맞아요.',
+    '편재': '기회는 골라서 작게 시작하세요. 조건을 확인하고 약속을 지키세요.',
+    '정재': '새 지출보다 정리와 점검이 힘이 돼요. 하던 일을 꾸준히 마무리하세요.',
+    '편관': '책임을 나누고 급한 일부터 하나씩 처리하세요. 무리한 약속은 줄이세요.',
+    '정관': '약속과 마감을 지키면 평가가 따라와요. 제출 전 한 번 더 확인하세요.',
+    '편인': '하던 공부를 깊게 파세요. 생각이 꼬이면 산책으로 풀어 주세요.',
+    '정인': '배운 것을 바로 써먹어 보세요. 서류와 일정을 미리 확인하세요.'
+  };
+  var lastYear = null;
   function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
@@ -471,15 +555,19 @@
     var YD = ((minor ? T.yearDetailMinor : T.yearDetail) || {})[g] || {};
     /* 신년운은 최저 2개까지만 낮추고, 낮은 별점에서는 긍정 제목 대신 조심하는 제목을 써요 */
     var yearSc = Math.max(2, score(ds, counts, yp.stem, yp.branch));
-    $('yearTitle').textContent = yearSc <= 2 ? '천천히 다지며 가는 해예요' : (YD.title || G.title) + '예요';
+    var midYear = MID_YEAR[g];
+    $('yearTitle').textContent = yearSc <= 2 ? '천천히 다지며 가는 해예요' : yearSc === 3 ? (midYear ? midYear[0] : '하던 일을 이어 가는 해') + '예요' : (YD.title || G.title) + '예요';
     var extra = '';
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
-    if (counts[ye] === 0 || counts[be] === 0) extra = ' ' + Y + '년에는 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
+    if (counts[ye] === 0 || counts[be] === 0) extra = ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
     else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
     var lowYear = LOW_YEAR[g];
-    var yearBody = flowText(yearSc, Y + '년') + ' ' + (yearSc <= 2
+    var yearMain = yearSc <= 2
       ? (minor ? (LOW_YEAR_MINOR[g] || '새로 벌이기보다 하던 공부를 지키고, 몸과 마음을 먼저 챙기세요.') : (lowYear ? lowYear[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'))
-      : ((minor && YD.body) || G.year || G.text).replace('올해는', Y + '년은')) + extra;
+      : yearSc === 3
+        ? '크게 벌이기보다 하던 일을 꾸준히 이어 가고, 점검할 것은 점검하는 해예요. ' + (midYear ? midYear[3] : '')
+        : ((minor && YD.body) || G.year || G.text).replace(/^올해는\s*/, '');
+    var yearBody = flowText(yearSc, Y + '년') + ' ' + yearMain + extra;
     $('yearText').textContent = yearBody;
     var lowTopics = minor
       ? ['용돈을 크게 쓰기보다 모아 두는 편이 좋아요. 친구와 돈 약속은 분명히 하세요.',
@@ -490,9 +578,10 @@
          '서운함을 쌓아 두지 말고 그때그때 말로 풀어 주세요. 급한 결정은 미루세요.',
          '새로 벌이기보다 맡은 일을 지키며 실력을 다지는 편이 좋아요.',
          '과로 신호를 무시하지 마세요. 쉬는 날을 달력에 먼저 적어 두세요.'];
-    var topicTexts = yearSc <= 2 ? (!minor && lowYear ? lowYear[1] : lowTopics) : [YD.money, YD.love, YD.work, YD.health];
+    var topicTexts = yearSc <= 2 ? (!minor && lowYear ? lowYear[1] : lowTopics) : yearSc === 3 && midYear ? midYear.slice(1) : [YD.money, YD.love, YD.work, YD.health];
     $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), topicTexts[0]], ['💗 ' + (minor ? '친구' : '연애'), topicTexts[1]], [minor ? '📚 학업' : '💼 직업', topicTexts[2]], ['🌿 건강', topicTexts[3]]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(yearSc) + ' · ' + flowLabel(yearSc);
+    lastYear = { title: $('yearTitle').textContent, sc: yearSc, year: Y };
   }
 
   function renderMonths(ds, counts, birthYear) {
@@ -511,22 +600,26 @@
       Array.prototype.forEach.call($('months').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
       var d = monthData[i], G = T.god[d.god], MG = minor && T.godMinor ? T.godMinor[d.god] : null;
       var lowMonth = d.sc <= 2;
-      var mTitle = lowMonth ? '조심하며 가는 달' : (MG ? MG.title : G.title);
+      var mTitle = d.sc === 1 ? '쉬어 가는 달' : d.sc === 2 ? '조심하며 가는 달' : d.sc === 3 ? '하던 일을 이어 가는 달'
+        : (d.god === '편관' && d.sc >= 4) ? '책임을 맡으면 인정받는 달' : (MG ? MG.title : G.title);
       var mText = lowMonth
         ? ((minor ? LOW_MONTH_MINOR[d.god] : LOW_MONTH[d.god]) || '새로 벌이기보다 하던 일을 지키고 몸을 챙기세요.')
+        : d.sc === 3 ? (MID_MONTH[d.god] || '하던 일을 꾸준히 이어 가고 점검할 것은 점검하세요.')
+        : (d.god === '편관' && d.sc >= 4) ? '급한 일이나 책임을 맡으면 인정받기 쉬운 달이에요. 하나씩 처리하면 실력이 드러나요.'
         : (MG ? MG.text : G.text + (G.advice ? ' ' + G.advice : ''));
       $('monthPanel').innerHTML = '<h3>' + d.m + '월 · ' + mTitle + ' <span class="rate">' + starStr(d.sc) + ' · ' + flowLabel(d.sc) + '</span></h3><p>' + flowText(d.sc, d.m + '월') + ' ' + mText + '</p><p class="hint">' + gzKo(d.p) + '월(' + gz(d.p) + ') · 절기로 달이 바뀌어 양력 달 초순은 앞 달의 기운이 이어져요.</p>';
     }
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+    var best = 0;
+    monthData.forEach(function (d, i) { if (d.sc > monthData[best].sc) best = i; });
     var now = new Date();
-    if (now.getFullYear() === Y) show(now.getMonth());
-    else { // 신년운을 미리 보는 시기에는 가장 흐름이 좋은 달부터 보여 줘요
-      var best = 0;
-      monthData.forEach(function (d, i) { if (d.sc > monthData[best].sc) best = i; });
-      show(best);
-    }
+    if ($('monthHint')) $('monthHint').textContent = '흐름이 가장 좋은 달(' + monthData[best].m + '월)부터 보여 드려요. 달을 누르면 풀이가 바뀌어요.';
+    show(best);
+    setFoldCore('r-months', '가장 좋은 달: ' + monthData.filter(function (d) { return d.sc === monthData[best].sc; }).slice(0, 3).map(function (d) { return d.m + '월'; }).join('·'));
   }
 
+  var GOD_EASY = { '비견': '내 힘', '겁재': '경쟁', '식신': '재능', '상관': '표현', '편재': '기회', '정재': '결실', '편관': '책임', '정관': '자리·명예', '편인': '배움·탐구', '정인': '배움·도움' };
+  function godEasy(g) { return GOD_EASY[g] || g; }
   function renderDaeun(r, s, counts) {
     if (!r.daeun) { $('daeunLead').textContent = '성별을 고르면 10년 흐름을 볼 수 있어요.'; $('daeun').innerHTML = ''; $('daeunPanel').hidden = true; return; }
     $('daeunPanel').hidden = false;
@@ -538,7 +631,7 @@
     $('daeun').innerHTML = list.map(function (d, i) {
       return '<button type="button" data-i="' + i + '" aria-pressed="false"' + (i === nowIdx ? ' class="is-now"' : '') + '>' +
         (i === nowIdx ? '<span class="nowtag">지금</span>' : '') +
-        '<small class="age">' + d.age + '~' + (d.age + 9) + '</small><b>' + S.STEMS_HJ[d.stem] + '<br>' + S.BRANCHES_HJ[d.branch] + '</b><small>' + d.god + '</small></button>';
+        '<small class="age">' + d.age + '~' + (d.age + 9) + '</small><b>' + S.STEMS_HJ[d.stem] + '<br>' + S.BRANCHES_HJ[d.branch] + '</b><small>' + godEasy(d.god) + ' (' + d.god + ')</small></button>';
     }).join('');
     function show(i) {
       Array.prototype.forEach.call($('daeun').children, function (b, k) { b.setAttribute('aria-pressed', String(k === i)); });
@@ -547,10 +640,11 @@
       if (counts[se] === 0 || counts[be] === 0) note = ' 부족한 ' + EL_NAME[counts[se] === 0 ? se : be] + ' 기운을 채워 주는 시기예요.';
       else if (counts[se] >= 3 || counts[be] >= 3) note = ' 이미 강한 ' + EL_NAME[counts[se] >= 3 ? se : be] + ' 기운이 더해지니 지나치지 않게 조절하세요.';
       var dText = (d.age < 19 && T.daeunMinor && T.daeunMinor[d.god]) ? T.daeunMinor[d.god] : (G.daeun || G.text);
-      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + dText + note + '</p><p class="hint">' + gzKo(d) + '(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ')의 기운이 흐르는 시기예요.' + '</p>';
+      $('daeunPanel').innerHTML = '<h3>' + d.age + '~' + (d.age + 9) + '세 · ' + godEasy(d.god) + '의 시기 · ' + G.title + (i === nowIdx ? ' (지금)' : '') + '</h3><p>' + dText + note + '</p><p class="hint">' + gzKo(d) + '(' + S.STEMS_HJ[d.stem] + S.BRANCHES_HJ[d.branch] + ')의 기운이 흐르는 시기예요.' + '</p>';
     }
     $('daeun').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     show(nowIdx >= 0 ? nowIdx : 0);
+    if (nowIdx >= 0) setFoldCore('r-daeun', '지금은 ' + godEasy(list[nowIdx].god) + '의 시기');
   }
 
   function productCard(it, el) {
@@ -563,7 +657,7 @@
     var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
     var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
-    var go = it.url ? '쿠팡에서 가격·후기 보기 →' : '쿠팡에서 검색 →';
+    var go = it.url ? '쿠팡 가격 보기 →' : '쿠팡에서 검색 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
   }
 
@@ -581,7 +675,7 @@
         ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '';
       var sub = i % forms.length === 0 ? ''
         : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
-      var go = i % forms.length === 2 ? '→' : '쿠팡에서 가격·후기 보기 →';
+      var go = i % forms.length === 2 ? '→' : '쿠팡 가격 보기 →';
       box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
         + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
@@ -594,9 +688,10 @@
     var key = EL_KEYS[el];
     $('disc1').textContent = C.coupang.disclosure;
     $('shopTitle').textContent = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 행운템';
-    $('shopNote').textContent = weakEls && weakEls.length > 1
-      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해서, ' + EL_NAME[el] + ' 기운 아이템부터 골랐어요.'
-      : '';
+    var firstItem = ((C.coupang.products || {})[key] || [])[0];
+    $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에' +
+      (firstItem ? ', ' + firstItem.title + '부터 골랐어요.' : ' 맞춰 골랐어요.') +
+      (weakEls && weakEls.length > 1 ? ' ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요.' : '');
     var items = (C.coupang.products && C.coupang.products[key]) || [];
     $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
     var cta = $('shopCta');
@@ -660,14 +755,32 @@
   $('calS').addEventListener('change', syncCal);
   $('calL').addEventListener('change', syncCal);
   $('hour').addEventListener('change', syncTime);
+  ['gF', 'gM'].forEach(function (id) { $(id).addEventListener('change', function () { $('err').textContent = ''; if ($('genderErr')) $('genderErr').textContent = ''; clearFieldErrors('#sajuForm'); }); });
+  $('minute').addEventListener('input', function () { if ($('minuteErr')) $('minuteErr').textContent = ''; markField('minute', false); });
+  ['calS', 'calL', 'leap'].forEach(function (id) { $(id).addEventListener('change', syncBirthPreview); });
   $('sajuForm').addEventListener('submit', function (e) {
     e.preventDefault();
     run(readForm(), true);
   });
   // 생년월일 숫자 8자리 빠른 입력 ↔ 연/월/일 선택 동기화
+  function syncBirthPreview() {
+    var box = $('birthPreview'); if (!box) return;
+    var v = $('birth8').value.replace(/\D/g, '');
+    if (v.length !== 8) { box.textContent = ''; return; }
+    var y = +v.slice(0, 4), m = +v.slice(4, 6), d = +v.slice(6, 8);
+    var max = $('calL').checked ? 30 : new Date(y, m, 0).getDate();
+    if (m < 1 || m > 12 || d < 1 || d > max) { box.textContent = ''; return; }
+    var now = new Date(), age = now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
+    var animal = '';
+    try { animal = S.calc({ calendar: $('calL').checked ? 'lunar' : 'solar', leap: $('leap').checked, year: y, month: m, day: d, hour: null, minute: 0, lon: 127.5 }).animal + '띠'; } catch (e) {}
+    box.textContent = y + '년 ' + m + '월 ' + d + '일 · 만 ' + age + '세' + (animal ? ' · ' + animal : '');
+  }
   $('birth8').addEventListener('input', function () {
     var v = $('birth8').value.replace(/\D/g, '').slice(0, 8);
     $('birth8').value = v;
+    $('err').textContent = ''; if ($('birthErr')) $('birthErr').textContent = '';
+    markField('birth8', false);
+    syncBirthPreview();
     if (v.length !== 8) { $('year').value = ''; $('month').value = ''; fillDays(); $('day').value = ''; return; }
     $('year').value = String(+v.slice(0, 4));
     $('month').value = String(+v.slice(4, 6));
@@ -689,7 +802,13 @@
 
 
   /* ---------- 하위 섹션 접기/펼치기 (결과 길이 줄이기) ---------- */
-  var foldState = {};
+  var foldState = {}, foldCores = {};
+  function setFoldCore(id, text) {
+    foldCores[id] = text;
+    var sec = $(id); if (!sec) return;
+    var core = sec.querySelector('.fold-core');
+    if (core) core.textContent = text;
+  }
   function setupFolds() {
     ['r-stars', 'r-months', 'r-daeun', 'r-match', 'r-pillars', 'r-elements'].forEach(function (id) {
       var sec = $(id); if (!sec || sec.dataset.foldReady) return;
@@ -707,7 +826,7 @@
         foldState[id] = open;
         body.hidden = !open;
         btn.setAttribute('aria-expanded', String(open));
-        btn.textContent = open ? '접기 ▲' : '펼쳐서 보기 ▼';
+        btn.innerHTML = '<span class="fold-core">' + esc(foldCores[id] || '') + '</span><span>' + (open ? '접기 ▲' : '펼쳐서 보기 ▼') + '</span>';
       }
       btn.addEventListener('click', function () { set(!foldState[id]); });
       sec.appendChild(btn); sec.appendChild(body);
@@ -787,14 +906,24 @@
     }
   });
 
+  var prevResult = null;
   $('againBtn').addEventListener('click', function () {
     disarmModal();
+    if (last) { prevResult = last; if ($('prevResultBtn')) $('prevResultBtn').hidden = false; }
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
     $('gF').checked = false; $('gM').checked = false;
     $('calS').checked = true; $('leap').checked = false; $('jTrad').checked = true; syncCal();
     $('place').value = String(PLACE_DEFAULT); fillPlace2(0);
     $('result').hidden = true; syncFab(); $('form').scrollIntoView({ behavior: 'smooth' }); $('birth8').focus();
+  });
+  if ($('prevResultBtn')) $('prevResultBtn').addEventListener('click', function () {
+    if (!prevResult) return;
+    last = prevResult;
+    render(last.o, last.r);
+    $('result').hidden = false;
+    renderShare(last.o, last.r); syncFab();
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   // 개인정보 보호: 공유 주소와 문구에 이름·생년월일을 절대 넣지 않음
   var MAIN_URL = C.siteUrl || (location.origin + location.pathname);
@@ -898,7 +1027,7 @@
       if (desc.length > maxDesc) desc = desc.slice(0, maxDesc).trim();
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/og-20261225.jpg', imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/' + (/타로/.test(title) ? 'og-tarot.jpg' : /궁합/.test(title) ? 'og-match.jpg' : 'og-20261225.jpg'), imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
@@ -923,20 +1052,24 @@
   }
   // 여덟 글자 칸을 지난 뒤에만 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
   var fabOn = false;
+  var lastResultScroll = null;
   function syncFab() {
     var back = $('backResult');
     if ($('result').hidden) { fabOn = false; $('fabShare').hidden = true; if (back) back.hidden = true; return; }
-    var p = $('r-personality').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
+    var p = $('r-year').getBoundingClientRect(), s = $('r-share').getBoundingClientRect(), vh = window.innerHeight;
     var show = p.bottom <= 72 && s.top > vh;
     if (show !== fabOn) { fabOn = show; $('fabShare').hidden = !show; }
+    var rr = $('result').getBoundingClientRect();
+    if (rr.top < vh && rr.bottom > 0) lastResultScroll = window.scrollY;
     /* 타로·궁합·띠별 운세 쪽으로 벗어났을 때 내 결과로 바로 돌아가는 길 */
     if (back) {
-      var rr = $('result').getBoundingClientRect();
       back.hidden = !(rr.bottom < 0 || rr.top > vh);
+      back.textContent = (rr.top > vh ? '↓' : '↑') + ' 내 결과로 돌아가기';
     }
   }
   if ($('backResult')) $('backResult').addEventListener('click', function () {
-    $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (lastResultScroll !== null) window.scrollTo({ top: lastResultScroll, behavior: 'smooth' });
+    else $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   window.addEventListener('scroll', syncFab, { passive: true });
   window.addEventListener('resize', syncFab);
@@ -1018,12 +1151,23 @@
     var luckyHabit = HABITS[(seed + dayEl + ds) % HABITS.length];
     var n = LUCKY_NUM[weakest][seed % 2];
     $('todayEyebrow').textContent = t.m + '월 ' + t.d + '일 ' + '일월화수목금토'[t.w] + '요일 · ' + gzKo(tp) + '일(' + gz(tp) + ')';
-    $('todayTitle').textContent = sc <= 2 ? '조심하며 가는 날' : D[0];
-    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? ((minor ? DAILY_LOW_MINOR[g] : DAILY_LOW[g]) || '무리하지 말고 하던 일을 꾸준히 해 보세요.') : D[1]);
+    var todayTitle = sc === 1 ? '쉬어 가는 날' : sc === 2 ? '조심하며 가는 날' : (g === '편관' && sc >= 4) ? '책임을 맡으면 인정받는 날' : D[0];
+    $('todayTitle').textContent = todayTitle;
+    $('todayText').textContent = flowText(sc, '오늘') + ' ' + (sc <= 2 ? ((minor ? DAILY_LOW_MINOR[g] : DAILY_LOW[g]) || '무리하지 말고 하던 일을 꾸준히 해 보세요.') : (g === '편관' && sc >= 4) ? '급한 일을 맡으면 인정받기 쉬운 날이에요. 하나씩 처리하면 실력이 드러나요.' : D[1]);
     $('todayRate').textContent = '오늘의 흐름 ' + starStr(sc) + ' · ' + flowLabel(sc);
     $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
-      .map(function (f) { return '<div><small>' + f[0] + '</small><b>' + esc(f[1]) + '</b></div>'; }).join('');
-    lastToday = { title: sc <= 2 ? '조심하며 가는 날' : D[0], sc: sc };
+      .map(function (f) {
+        var inner = '<small>' + f[0] + '</small><b>' + esc(f[1]) + '</b>';
+        return f[0] === '행운 아이템' ? '<a href="#shop" class="lucky-link">' + inner + '<span>행운템 보기 →</span></a>' : '<div>' + inner + '</div>';
+      }).join('');
+    lastToday = { title: todayTitle, sc: sc };
+    /* 97 내일 별점만 먼저 보여 주기 */
+    try {
+      var tm = new Date(Date.UTC(t.y, t.m - 1, t.d) + 86400000);
+      var tp2 = S.calc({ calendar: 'solar', year: tm.getUTCFullYear(), month: tm.getUTCMonth() + 1, day: tm.getUTCDate(), hour: 12, minute: 0, lon: null }).pillars.day;
+      var sc2 = score(ds, counts, tp2.stem, tp2.branch);
+      if ($('tomorrowHint')) $('tomorrowHint').textContent = '내일 흐름은 ' + starStr(sc2) + '예요. 풀이는 내일 열려요.';
+    } catch (e) {}
   }
   var lastToday = null;
 
@@ -1066,7 +1210,7 @@
   ];
   function branchRel(a, b, ctx) { return window.BRANCH_REL(a, b, ctx); }
   function elRel(e1, e2, n1, n2) {
-    n1 = n1 || '첫 번째 사람'; n2 = n2 || '두 번째 사람';
+    n1 = n1 || '나'; n2 = n2 || '그 사람';
     if (e1 === e2) return { t: '같은 오행', s: 5, d: '성향이 닮아 말이 잘 통하지만, 고집이 부딪힐 수 있어요' };
     if ((e1 + 1) % 5 === e2) return { t: '상생', s: 11, d: josa(n1, '이', '가') + ' ' + josa(n2, '을', '를') + ' 키워 주는 흐름이에요' };
     if ((e2 + 1) % 5 === e1) return { t: '상생', s: 11, d: josa(n2, '이', '가') + ' ' + josa(n1, '을', '를') + ' 키워 주는 흐름이에요' };
@@ -1075,7 +1219,7 @@
   }
   function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   ['mBirth1', 'mBirth2'].forEach(function (id) {
-    $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); markField(id, false); });
+    $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); markField(id, false); $('matchErr').textContent = ''; });
   });
   $('birth8').addEventListener('input', function () { markField('birth8', false); });
   function relLabel(t) {
@@ -1102,7 +1246,7 @@
       $('matchErr').textContent = msg;
     }
     if (!b1 || !b2) {
-      matchFail((!b1 ? '첫 번째' : '두 번째') + ' 사람 생년월일을 8자리 숫자로 넣어 주세요. 예: 19650515', !b1 ? 'mBirth1' : 'mBirth2');
+      matchFail((!b1 ? '첫 번째' : '두 번째') + ' 사람 생년월일을 8자리 숫자로 넣어 주세요. 예: 19900515', !b1 ? 'mBirth1' : 'mBirth2');
       if (!b1 && !b2) markField('mBirth2', true);
       return;
     }
@@ -1127,8 +1271,8 @@
       r2 = S.calc({ calendar: $('mCal2').value, leap: $('mCal2').value === 'lunar' && $('mLeap2').checked, year: b2.year, month: b2.month, day: b2.day, hour: $('mHour2').value === '' ? null : +$('mHour2').value, minute: 0, lon: 127.5, gender: $('mGender2').value || undefined });
     } catch (e) { matchFail(e.message); return; }
     $('matchErr').textContent = ''; clearFieldErrors('#matchForm');
-    var n1 = matchEsc($('mName1').value.trim() || '첫 번째 사람');
-    var n2 = matchEsc($('mName2').value.trim() || '두 번째 사람');
+    var n1 = matchEsc($('mName1').value.trim() || '나');
+    var n2 = matchEsc($('mName2').value.trim() || '그 사람');
     var e1 = Math.floor(r1.pillars.day.stem / 2), e2 = Math.floor(r2.pillars.day.stem / 2);
     var yearRel = branchRel(r1.pillars.year.branch, r2.pillars.year.branch, 'year');
     var dayRel = branchRel(r1.pillars.day.branch, r2.pillars.day.branch, 'day');
@@ -1146,6 +1290,7 @@
       ['🏠 결혼·생활', sub(score, dayRel.s * 0.7 + (fill1 && fill2 ? 5 : 0))],
       ['💰 재물·현실', sub(score, ((r1.counts[3] + r2.counts[3]) >= 3 ? 5 : -2) + (yearRel.t === '삼합' ? 5 : 0))]
     ];
+    score = Math.round(subs.reduce(function (a, x) { return a + x[1]; }, 0) / subs.length);
     var verdict = score >= 90 ? '천생연분급 궁합이에요 💕' : score >= 82 ? '아주 잘 맞는 궁합이에요 💗'
       : score >= 74 ? '좋은 궁합이에요 💓' : score >= 65 ? '노력하면 더 좋아지는 궁합이에요'
       : score >= 55 ? '서로 배려가 필요한 궁합이에요' : '많이 다른 두 사람, 이해가 열쇠예요';
@@ -1154,8 +1299,9 @@
     if (stemRel.t === '상생') strengths.push('서로 키워 주는 관계라 함께 있을수록 기운이 살아나요.');
     if (fill1 || fill2) strengths.push('부족한 기운을 상대가 채워 주는 보완형 인연이에요.');
     if (!strengths.length) strengths.push('큰 충돌이 없어 차분히 맞춰 갈 수 있어요.');
-    if (yearRel.t === '충' || dayRel.t === '충') cautions.push('정반대 기운이 있어 의견이 갈릴 때가 있어요. 그날은 결론을 미루세요.');
-    if (yearRel.t === '원진' || dayRel.t === '원진') cautions.push('이유 없이 서운해지기 쉬운 원진 조합이에요. 작은 일은 그날 안에 바로 풀어 주세요.');
+    var hasChung = yearRel.t === '충' || dayRel.t === '충';
+    if (hasChung) cautions.push('정반대 기운이 있어 의견이 갈릴 때가 있어요. 그날은 결론을 미루고 하루 쉬고 다시 이야기하세요.');
+    else if (yearRel.t === '원진' || dayRel.t === '원진') cautions.push('이유 없이 서운해지기 쉬운 원진 조합이에요. 작은 일은 그날 안에 바로 풀어 주세요.');
     if (stemRel.t === '상극') cautions.push('한쪽이 주도하기 쉬운 관계예요. 결정은 번갈아 하세요.');
     if (e1 === e2) cautions.push('성향이 닮아 고집 대결이 될 수 있어요. 먼저 양보하는 쪽이 이겨요.');
     if (!cautions.length) cautions.push('특별한 충돌은 없어요. 익숙함에 표현을 줄이지 않는 게 중요해요.');
@@ -1184,13 +1330,16 @@
             : '연애에서 결혼까지 단계가 자연스럽게 이어지는 편이에요.')
         : '같은 성별끼리라 공감대가 넓고 친구 같은 편안함이 강점이에요. 역할 분담을 정해 두면 더 오래가요.') + '</p>';
       genderHtml += '<h3>연애 스타일</h3><p>' + josa(n1, '은', '는') + ' ' + EL_LOVE[e1] + '. ' + josa(n2, '은', '는') + ' ' + EL_LOVE[e2] + '. 서로의 방식을 알면 서운함이 확 줄어요.</p>';
-      genderHtml += '<h3>결혼·동거하면</h3><p>함께 사는 호흡은 ' + dayRel.d + '. 돈 관리는 ' +
-        josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하는 방식이 잘 맞아요.</p>';
+      genderHtml += '<h3>결혼·동거하면</h3><p>함께 사는 호흡을 보면, 생활비와 집안일은 역할을 나눠 맡는 쪽이 편해요. 돈 관리는 ' +
+        josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하세요. 연락 빈도와 혼자 있는 시간도 미리 맞춰 두면 서운함이 줄어요.</p>';
       genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
         ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
         : '크게 부딪히는 조합은 아니에요. 다만 속마음을 쌓아 두면 한 번에 터지니 그때그때 말하세요.') + '</p>';
     } else {
-      genderHtml += '<p class="hint">성별을 선택하면 음양 조화와 연애·결혼 풀이까지 더 자세히 나와요.</p>';
+      genderHtml += '<div class="match-gender-ask"><span>성별을 고르면 음양 조화·연애·결혼 풀이까지 나와요.</span>' +
+        '<button type="button" data-match-gender="F">둘 다 여자</button>' +
+        '<button type="button" data-match-gender="M">둘 다 남자</button>' +
+        '<button type="button" data-match-gender="FM">여자 × 남자</button></div>';
     }
     var animalNotes = [[r1, n1], [r2, n2]].filter(function (x) { return x[0].sajuYear < x[0].solar.year; })
       .map(function (x) { return josa(x[1], '은', '는') + ' 입춘(2월 초) 전에 태어나 ' + x[0].solar.year + '년 띠가 아닌 ' + x[0].animal + '띠로 봐요.'; });
@@ -1206,27 +1355,32 @@
     function showMatchResult() {
     box.hidden = false;
     box.innerHTML =
+      (matchFromShared ? '<div class="shared-match-banner"><span>친구가 보낸 궁합이에요</span><a href="#matchForm" id="matchMyTurn">나도 궁합 보기</a></div>' : '') +
       '<div class="match-score">' + score + '점</div>' +
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
       (animalNotes.length ? '<p class="hint" style="text-align:center">' + animalNotes.join(' ') + '</p>' : '') +
       '<div class="match-subs">' + bars + '</div>' +
-      '<div class="match-detail">' +
+      '<div class="match-summary"><p><b>강점</b> · ' + strengths[0] + '</p><p><b>주의</b> · ' + cautions[0] + '</p></div>' +
+      '<details class="match-more"><summary>상세 풀이 펼쳐 보기</summary><div class="match-detail">' +
       '<h3>두 사람의 기운</h3><p>' + josa(n1, '은', '는') + ' ' + EL_TRAIT[e1] + '이에요. ' +
       josa(n2, '은', '는') + ' ' + EL_TRAIT[e2] + '이에요.</p>' +
       '<h3>띠 궁합</h3><p>' + r1.animal + '띠와 ' + r2.animal + '띠는 ' + relLabel(yearRel.t) + ' 관계예요. ' + yearRel.d + '.</p>' +
       '<h3>성향 궁합</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
-      '<h3>함께 사는 호흡</h3><p>결혼·동거 생활이 잘 맞는지를 보는 자리예요. ' + dayRel.d + '.</p>' +
+      '<h3>함께 사는 호흡</h3><p>' + dayRel.d + '. 생활 리듬이 다르면 집안일·연락·쉬는 시간을 나눠 정해 두는 게 좋아요.</p>' +
       (hourRel ? '<h3>태어난 시간 궁합</h3><p>속마음과 생활 리듬까지 본 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 속마음 궁합까지 더 자세히 나와요.</p>') +
-      '<h3>부족한 기운 채우기</h3><p>' + n1 + '에게 부족한 기운은 ' + josa(S.ELEMENTS[weak1], '인데', '인데') + (fill1 ? ', 상대가 그 기운을 갖고 있어 채워 줘요.' : ', 상대와 함께 채워 가면 좋아요.') +
-      ' ' + n2 + '에게 부족한 기운은 ' + S.ELEMENTS[weak2] + (fill2 ? '인데, 상대가 채워 줘요.' : '인데, 서로 채워 가면 좋아요.') + '</p>' +
+      '<h3>부족한 기운 채우기</h3><p>' + n1 + '에게 부족한 기운은 ' + EL_NAME[weak1] + ' 기운인데' + (fill1 ? ', 상대가 그 기운을 갖고 있어 채워 줘요.' : ', 상대와 함께 채워 가면 좋아요.') +
+      ' ' + n2 + '에게 부족한 기운은 ' + EL_NAME[weak2] + ' 기운인데' + (fill2 ? ', 상대가 채워 줘요.' : ', 서로 채워 가면 좋아요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
       '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
       genderHtml +
-      '<h3>오래가는 비결</h3><p>' + EL_LOVE[e2] + '. 그리고 다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요. 이 두 가지만 지켜도 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
-      '</div>' +
+      '<h3>오래가는 비결</h3><p>' + (hasChung ? '다툰 날은 결론을 미루고 하루 쉬고 다시 이야기하세요.' : '다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요.') + ' ' + strengths[0] + ' 이 점을 살리면 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
+      '</div></details>' +
       matchCp +
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:10px">궁합 결과 카톡으로 공유하기</button>' +
+      '<div class="match-share-grid"><button class="btn ghost" type="button" id="matchCopyBtn">링크 복사</button>' +
+      '<button class="btn ghost" type="button" id="matchSaveBtn">이미지 저장</button></div>' +
+      '<p class="toast" id="matchToast" role="status"></p>' +
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
     var shareUrl = MAIN_URL + '?utm_source=kakao&utm_medium=share#m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
       ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
@@ -1240,6 +1394,50 @@
       if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', '눌러서 결과 보기', shareUrl, '궁합 결과 보기', fallback)) return;
       fallback();
     });
+    if ($('matchCopyBtn')) $('matchCopyBtn').addEventListener('click', function () {
+      copyText(shareUrl, function () { $('matchToast').textContent = '궁합 링크를 복사했어요.'; },
+        function () { $('matchToast').textContent = shareUrl; });
+    });
+    if ($('matchSaveBtn')) $('matchSaveBtn').addEventListener('click', function () {
+      var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1080;
+      var x = cv.getContext('2d');
+      var grd = x.createRadialGradient(540, 300, 60, 540, 560, 900);
+      grd.addColorStop(0, '#3a2566'); grd.addColorStop(1, '#0d0828');
+      x.fillStyle = grd; x.fillRect(0, 0, 1080, 1080);
+      x.textAlign = 'center'; x.fillStyle = '#c4b6ff'; x.font = '700 40px sans-serif';
+      x.fillText('오늘의 사주 · 궁합', 540, 150);
+      x.fillStyle = '#fff'; x.font = '700 56px sans-serif';
+      x.fillText(n1.replace(/&amp;/g,'&').replace(/&lt;/g,'<') + ' × ' + n2.replace(/&amp;/g,'&').replace(/&lt;/g,'<'), 540, 300);
+      x.fillStyle = '#ffcf7d'; x.font = '900 220px sans-serif';
+      x.fillText(score + '점', 540, 560);
+      x.fillStyle = '#fff'; x.font = '700 44px sans-serif';
+      x.fillText(verdict.replace(/[💕💗💓]/g, '').trim(), 540, 680);
+      x.fillStyle = '#d8ceff'; x.font = '400 36px sans-serif';
+      x.fillText(strengths[0], 540, 780);
+      x.fillStyle = '#a49bd6'; x.font = '400 32px sans-serif';
+      x.fillText('무료 궁합 보기 · free-saju.kro.kr', 540, 980);
+      window.SAJU_SAVE_IMAGE(window.SAJU_CANVAS_BLOB(cv), '궁합-' + score + '점.png', '우리 궁합 ' + score + '점',
+        '우리 궁합 ' + score + '점! ' + shareUrl,
+        function (m) { $('matchToast').textContent = m; });
+    });
+    /* 48 성별 바로 고르기 */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-match-gender]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = b.dataset.matchGender;
+        if (v === 'FM') { $('mGender1').value = 'F'; $('mGender2').value = 'M'; }
+        else { $('mGender1').value = v; $('mGender2').value = v; }
+        $('matchBtn').click();
+      });
+    });
+    if ($('matchMyTurn')) $('matchMyTurn').addEventListener('click', function () {
+      matchFromShared = false;
+      try { sessionStorage.removeItem('shared-match-hash'); } catch (e) {}
+      $('mName1').value = ''; $('mName2').value = '';
+      $('mBirth1').value = ''; $('mBirth2').value = '';
+      box.hidden = true;
+      setTimeout(function () { $('mBirth1').focus(); }, 350);
+    });
+    try { if (!history.state || history.state.view !== 'match') history.pushState({ view: 'match' }, ''); } catch (e) {}
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
@@ -1259,6 +1457,7 @@
   $('mCal2').addEventListener('change', syncMatchLeap);
   syncMatchLeap();
 
+  var matchFromShared = false;
   function loadMatchFromUrl() {
     /* 띠 궁합 페이지에서 넘어온 생일은 주소가 아니라 같은 탭 저장소로 받아 바로 지워요 */
     try {
@@ -1284,7 +1483,12 @@
     var hash = location.hash.replace(/^#/, '');
     var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
     var m = q.get('m');
+    if (!m) {
+      try { m = sessionStorage.getItem('shared-match-hash') || ''; if (m) q = new URLSearchParams(m); } catch (e) {}
+    }
     if (m && /^\d{8}-\d{8}$/.test(m)) {
+      matchFromShared = true;
+      try { sessionStorage.setItem('shared-match-hash', q.toString()); } catch (e) {}
       var parts = m.split('-');
       $('mBirth1').value = parts[0]; $('mBirth2').value = parts[1];
       $('mName1').value = q.get('n1') || '';
@@ -1368,19 +1572,115 @@
         x.fillText(n + '개', bx + bwid / 2, by0 + 100);
       });
       x.fillStyle = '#ffcf7d'; x.font = '700 30px ' + SANS;
-      x.fillText(lastToday ? '오늘 · ' + lastToday.title + '  ' + starStr(lastToday.sc) : '', W / 2, 1222);
+      x.fillText(lastYear ? lastYear.year + '년 · ' + lastYear.title.replace(/예요$/, '') + '  ' + starStr(lastYear.sc) : '', W / 2, 1222);
       x.fillStyle = '#a49bd6'; x.font = '400 26px ' + SANS;
       var site = location.host ? (location.host + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '')) : '';
       x.fillText(site ? '무료 사주 보기 · ' + site : '무료로 내 사주도 봐 보세요', W / 2, 1272);
       return window.SAJU_CANVAS_BLOB(cv);
     });
   }
-  if ($('saveBtn')) $('saveBtn').addEventListener('click', function () {
+  function saveResultImage(btn) {
     if (!last) return;
-    var btn = $('saveBtn'); btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
+    btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
     var name = '사주-' + (last.o.name || '결과') + '.png';
     window.SAJU_SAVE_IMAGE(makeCard(), name, C.siteName, '내 사주 결과 이미지예요. ' + MAIN_URL,
       function (m) { $('toast').textContent = m; }).then(function () { btn.disabled = false; });
+  }
+  if ($('saveBtn')) $('saveBtn').addEventListener('click', function () { saveResultImage($('saveBtn')); });
+  if ($('saveBtnTop')) $('saveBtnTop').addEventListener('click', function () { saveResultImage($('saveBtnTop')); });
+  /* 100 좋은 달 .ics 저장 */
+  if ($('icsBtn')) $('icsBtn').addEventListener('click', function () {
+    if (!monthData.length) return;
+    var best = monthData.slice().sort(function (a, b) { return b.sc - a.sc; })[0];
+    var Y = C.fortuneYear, mm = ('0' + best.m).slice(-2);
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//free-saju//KO', 'BEGIN:VEVENT',
+      'UID:goods-' + Y + mm + '@free-saju.kro.kr',
+      'DTSTAMP:' + Y + '0101T000000Z',
+      'DTSTART;VALUE=DATE:' + Y + mm + '01',
+      'SUMMARY:' + Y + '년 ' + best.m + '월, 내 흐름이 가장 좋은 달',
+      'DESCRIPTION:오늘의 사주에서 다시 확인해 보세요. https://free-saju.kro.kr/',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = '좋은달-' + Y + '-' + mm + '.ics';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+  /* 91 인앱 브라우저에서만 안내, 98 첫 화면 타로 연속 기록 */
+  if (/KAKAOTALK|Instagram/i.test(navigator.userAgent) && $('inAppHint')) $('inAppHint').hidden = false;
+  (function () {
+    var box = $('homeStreak'); if (!box) return;
+    try {
+      var st = JSON.parse(localStorage.getItem('tarotStreak') || 'null');
+      if (!st || !st.count) return;
+      var d = new Date(Date.now() + 9 * 3600000);
+      var today = d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+      var y = new Date(Date.now() + 9 * 3600000 - 86400000);
+      var yday = y.getUTCFullYear() + '-' + (y.getUTCMonth() + 1) + '-' + y.getUTCDate();
+      if (st.last !== today && st.last !== yday) return;
+      box.innerHTML = '🔥 타로 ' + st.count + '일 연속! <a href="#tarot">오늘 카드 보기 →</a>';
+      box.hidden = false;
+    } catch (e) {}
+  })();
+  /* 96 저장된 생일 상자 */
+  syncSavedBirth();
+  if ($('savedBirthDel')) $('savedBirthDel').addEventListener('click', function () {
+    try { localStorage.removeItem('saju-saved-birth'); } catch (e) {}
+    if ($('saveBirthConsent')) $('saveBirthConsent').checked = false;
+    syncSavedBirth();
+  });
+  if ($('savedBirthGo')) $('savedBirthGo').addEventListener('click', function () {
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); } catch (e) {}
+    if (!v) return;
+    $('birth8').value = v.birth8;
+    $('birth8').dispatchEvent(new Event('input', { bubbles: true }));
+    (v.gender === 'M' ? $('gM') : $('gF')).checked = true;
+    (v.calendar === 'lunar' ? $('calL') : $('calS')).checked = true;
+    $('leap').checked = !!v.leap; syncCal();
+    if (v.hour !== '' && v.hour !== null && v.hour !== undefined) { $('hour').value = String(v.hour); $('minute').value = v.minute || 0; if ($('timeDetails')) $('timeDetails').open = true; }
+    syncTime(); syncBirthPreview();
+    run(readForm(), true);
+  });
+  /* 34 이어 보기: 본 항목 ✓, 안 본 항목 앞으로 */
+  (function () {
+    var seen = {};
+    function mark(key) {
+      if (seen[key]) return; seen[key] = true;
+      var a = document.querySelector('[data-next="' + key + '"]');
+      if (a) { a.classList.add('done'); var b = a.querySelector('b'); if (b && b.textContent.indexOf('✓') < 0) b.textContent += ' ✓'; }
+      var grid = document.querySelector('.next-grid');
+      if (grid) Array.prototype.slice.call(grid.children).sort(function (x, y) {
+        return (seen[x.dataset.next] ? 1 : 0) - (seen[y.dataset.next] ? 1 : 0);
+      }).forEach(function (el) { grid.appendChild(el); });
+      if (Object.keys(seen).length >= 4 && $('nextTitle')) $('nextTitle').textContent = '다 봤어요! 또 볼까요?';
+    }
+    document.querySelectorAll('[data-next]').forEach(function (a) {
+      a.addEventListener('click', function () { mark(a.dataset.next); });
+    });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          if (e.target.id === 'tarotResult' && !e.target.hidden) mark('tarot');
+          if (e.target.id === 'matchResult' && !e.target.hidden) mark('match');
+          if (e.target.id === 'shop') mark('shop');
+        });
+      }, { threshold: 0.2 });
+      ['tarotResult', 'matchResult', 'shop'].forEach(function (id) { if ($(id)) io.observe($(id)); });
+    }
+  })();
+  /* 39 결과/궁합에서 뒤로 가면 이전 화면으로 */
+  window.addEventListener('popstate', function (e) {
+    var view = e.state && e.state.view;
+    if (!view && !$('result').hidden) {
+      $('result').hidden = true; syncFab();
+      $('form').scrollIntoView({ block: 'start' });
+    }
+    if (!view && !$('matchResult').hidden && matchFromShared) {
+      /* 공유 궁합은 그대로 두고 목록 위치로만 이동 */
+      $('matchForm').scrollIntoView({ block: 'start' });
+    }
   });
   // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
   if (fromQuery()) {

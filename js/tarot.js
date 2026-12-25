@@ -265,9 +265,109 @@
   };
   var EL_NAME = { wood: '나무', fire: '불', earth: '흙', metal: '쇠', water: '물' };
 
+  /* 오늘의 타로 자리별 조언: [아침, 낮, 저녁] × 흐름(긍정/보통/조심)마다 4개씩.
+     카드 번호(id)로 골라 같은 자리라도 카드마다 다른 조언이 나와요. */
+  var TODAY_ADVICE = {
+    pos: [
+      ['아침 햇살처럼 가볍게 첫 일을 시작하면 하루 리듬이 잡혀요.',
+       '오전에 미뤄 둔 연락 하나만 해도 흐름이 풀려요.',
+       '아침부터 하고 싶은 일을 먼저 잡으면 기분이 살아나요.',
+       '하루를 시작하며 오늘 꼭 할 일 하나만 정해 보세요.'],
+      ['낮에는 사람을 만나거나 의견을 나누면 좋은 힌트를 얻어요.',
+       '점심 무렵 떠오른 아이디어를 메모해 두면 쓸모가 있어요.',
+       '오후에는 미뤄 둔 일을 밀어붙이기 좋은 흐름이에요.',
+       '낮 시간에 먼저 연락하면 일이 생각보다 빨리 풀려요.'],
+      ['저녁에는 오늘 잘된 일을 떠올리며 기분 좋게 마무리하세요.',
+       '밤에 가벼운 약속이나 취미가 내일 기운을 채워 줘요.',
+       '저녁 시간에 내일 준비를 해 두면 아침이 한결 가벼워요.',
+       '오늘 받은 도움을 떠올려 고맙다고 전하면 인연이 깊어져요.']
+    ],
+    neu: [
+      ['아침에는 서두르기보다 오늘 일정부터 차분히 확인하세요.',
+       '오전에는 주변 분위기를 살피고 움직이는 편이 좋아요.',
+       '아침 식사나 물 한 잔으로 몸을 깨우고 천천히 시작하세요.',
+       '오전 약속은 시간을 넉넉히 잡으면 마음이 편해요.'],
+      ['낮에는 계획한 일만 차근차근 처리하면 충분해요.',
+       '점심시간에 잠깐 쉬면 오후 집중력이 돌아와요.',
+       '오후에는 새 일을 벌이기보다 하던 일을 마무리하세요.',
+       '낮에 의견이 갈리면 결론을 서두르지 말고 들어 보세요.'],
+      ['저녁에는 오늘 일을 짧게 정리하고 일찍 쉬어 보세요.',
+       '밤에는 내일 할 일을 적어 두고 마음은 내려놓으세요.',
+       '저녁 약속은 무리하지 않는 선에서 즐기면 돼요.',
+       '자기 전 휴대폰을 잠시 내려놓으면 잠이 깊어져요.']
+    ],
+    neg: [
+      ['아침부터 무리한 약속은 줄이고 천천히 몸을 깨우세요.',
+       '오전에는 중요한 결정을 미루고 확인부터 하세요.',
+       '아침 준비를 서두르면 실수가 생기기 쉬우니 여유를 두세요.',
+       '오전에 기분이 가라앉으면 가벼운 산책이나 스트레칭이 도움이 돼요.'],
+      ['낮에는 밀어붙이기보다 한 박자 쉬어 가는 편이 나아요.',
+       '오후 약속이나 지출은 한 번 더 확인하고 정하세요.',
+       '점심을 거르면 오후에 더 지치기 쉬우니 챙겨 드세요.',
+       '낮에 말이 날카로워지기 쉬우니 답장은 잠시 뒤에 보내세요.'],
+      ['저녁에는 서두르지 말고 몸과 마음을 쉬게 해 주세요.',
+       '밤늦은 결정이나 지출은 내일 아침으로 미루세요.',
+       '오늘 서운했던 일은 밤새 곱씹기보다 적어 두고 덮어 두세요.',
+       '저녁 약속이 부담되면 솔직히 말하고 일찍 쉬세요.']
+    ]
+  };
+
+  /* 질문 키워드별 첫 한마디: [키워드, 긍정 흐름, 보통 흐름, 조심 흐름] */
+  var QUESTION_TOPICS = [
+    [/연락|답장|문자|카톡|전화|메시지/,
+     '연락을 기다리는 마음이네요. 카드는 먼저 가볍게 닿아도 좋은 흐름이라고 말해요.',
+     '연락을 기다리는 마음이네요. 아직은 상대 속도를 지켜보며 때를 보는 편이 좋아요.',
+     '연락을 기다리는 마음이네요. 지금은 재촉하면 멀어지기 쉬우니 한 박자 쉬어 가세요.'],
+    [/임신|출산|아기|자녀/,
+     '새 생명을 묻는 질문이네요. 카드는 따뜻하게 기다려도 좋은 흐름이라고 말해요.',
+     '새 생명을 묻는 질문이네요. 몸과 마음의 리듬을 먼저 챙기며 기다려 보세요.',
+     '새 생명을 묻는 질문이네요. 지금은 조급해하기보다 몸을 쉬게 하는 편이 좋아요.'],
+    [/이직|퇴사|취업|면접|승진|직장|회사|사업|장사|창업/,
+     '일과 진로를 묻는 질문이네요. 카드는 움직이는 쪽에 힘을 실어 줘요.',
+     '일과 진로를 묻는 질문이네요. 지금은 조건을 더 확인하고 결정하는 편이 좋아요.',
+     '일과 진로를 묻는 질문이네요. 지금은 서두른 이동보다 버티며 준비하는 편이 나아요.'],
+    [/돈|월급|연봉|투자|주식|코인|대출|빚|수입|재물|매출|계약금|집값/,
+     '돈의 흐름을 묻는 질문이네요. 카드는 계획한 지출이나 기회는 잡아도 좋다고 말해요.',
+     '돈의 흐름을 묻는 질문이네요. 큰돈 결정은 숫자를 한 번 더 확인하고 하세요.',
+     '돈의 흐름을 묻는 질문이네요. 지금은 지갑을 닫고 새는 곳부터 막는 편이 좋아요.'],
+    [/연애|사랑|결혼|이별|재회|고백|썸|남자친구|여자친구|남친|여친|남편|아내|그 사람|짝사랑/,
+     '마음의 방향을 묻는 질문이네요. 카드는 솔직하게 다가가도 좋은 흐름이라고 말해요.',
+     '마음의 방향을 묻는 질문이네요. 상대 반응을 살피며 천천히 다가가세요.',
+     '마음의 방향을 묻는 질문이네요. 지금은 재촉하기보다 거리를 두고 마음을 확인하세요.'],
+    [/시험|합격|공부|학교|자격증|입시/,
+     '시험과 배움을 묻는 질문이네요. 카드는 해 온 준비가 결과로 이어지는 흐름이라고 말해요.',
+     '시험과 배움을 묻는 질문이네요. 부족한 부분 하나만 정해 채우면 흐름이 잡혀요.',
+     '시험과 배움을 묻는 질문이네요. 지금은 무리한 벼락치기보다 기초부터 다지는 편이 나아요.'],
+    [/건강|병원|수술|아프|아파|치료|다이어트/,
+     '몸 상태를 묻는 질문이네요. 카드는 회복과 활력이 돌아오는 흐름이라고 말해요.',
+     '몸 상태를 묻는 질문이네요. 무리하지 말고 생활 리듬부터 챙기세요.',
+     '몸 상태를 묻는 질문이네요. 지금은 쉬는 게 먼저예요. 증상이 있으면 진료를 미루지 마세요.'],
+    [/이사|부동산|전세|월세|집|계약/,
+     '집과 자리를 묻는 질문이네요. 카드는 옮기거나 정하는 쪽에 좋은 흐름이라고 말해요.',
+     '집과 자리를 묻는 질문이네요. 조건을 꼼꼼히 비교한 뒤 결정하세요.',
+     '집과 자리를 묻는 질문이네요. 지금은 서두른 계약보다 한 번 더 확인하는 편이 좋아요.'],
+    [/여행|휴가|해외/,
+     '여행을 묻는 질문이네요. 카드는 떠나면 좋은 기운을 얻는 흐름이라고 말해요.',
+     '여행을 묻는 질문이네요. 일정에 여유를 두면 무난하게 즐길 수 있어요.',
+     '여행을 묻는 질문이네요. 지금은 일정과 비용을 다시 점검하고 움직이세요.']
+  ];
+  /* sign: 1 긍정, 0 보통, -1 조심 */
+  function questionLine(q, sign) {
+    if (!q) return '';
+    for (var i = 0; i < QUESTION_TOPICS.length; i++) {
+      if (QUESTION_TOPICS[i][0].test(q)) return QUESTION_TOPICS[i][sign > 0 ? 1 : sign < 0 ? 3 : 2];
+    }
+    if (sign > 0) return '적어 주신 질문을 마음에 두고 카드를 읽었어요. 전체 흐름은 긍정적인 쪽이에요.';
+    if (sign < 0) return '적어 주신 질문을 마음에 두고 카드를 읽었어요. 지금은 조심하며 가는 쪽이 나은 흐름이에요.';
+    return '적어 주신 질문을 마음에 두고 카드를 읽었어요. 아직 답이 하나로 정해지지 않은 흐름이에요.';
+  }
+
   var menu = 'today', drawn = [], flipped = [], question = '';
-  var spreadPool = [], picked = [], autoFlipTimers = [], keyboardNav = false;
-  function clearAutoFlip() { autoFlipTimers.forEach(clearTimeout); autoFlipTimers = []; }
+  var spreadPool = [], picked = [], autoFlipTimers = [], keyboardNav = false, resultTimer = null;
+  function clearAutoFlip() {
+    autoFlipTimers.forEach(clearTimeout); autoFlipTimers = [];
+    if (resultTimer) { clearTimeout(resultTimer); resultTimer = null; }
+  }
 
   function rand() {
     if (window.crypto && crypto.getRandomValues) {
@@ -1008,6 +1108,43 @@
     syncStreak();
   }
   function todayPickKey() { return 'tarotTodayPick-' + kstDateStr(0); }
+  /* 오늘 이미 뽑은 기록이 있으면(다시 보기 가능) true */
+  function hasTodayPick() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(todayPickKey()) || 'null'); } catch (e) { saved = null; }
+    return Array.isArray(saved) && saved.length === MENUS.today.count &&
+      saved.every(function (i) { return Number.isInteger(i) && i >= 0 && i < 9; });
+  }
+  /* 메뉴 장수에 맞춰 섹션 제목 변경 (YES/NO는 한 장) */
+  function syncHeading() {
+    var sec = $('tarot');
+    var h2 = sec ? sec.querySelector('h2') : null;
+    if (h2) h2.textContent = MENUS[menu].count === 1 ? '카드 한 장으로 보는 내 운세' : '카드 세 장으로 보는 내 운세';
+  }
+  function syncDrawButton() {
+    var btn = $('tarotDrawBtn');
+    if (!btn) return;
+    btn.textContent = (menu === 'today' && hasTodayPick())
+      ? MENUS.today.icon + ' 오늘 뽑은 카드 다시 보기'
+      : MENUS[menu].icon + ' ' + MENUS[menu].title + ' 카드 뽑기';
+  }
+  /* 질문 공유 포함 여부: 기본은 포함 안 함. 안내 문구도 실제 동작과 맞게 바꿔요 */
+  function setupQuestionShareOption() {
+    var input = $('tarotQuestion');
+    if (!input || $('tarotShareQuestion')) return;
+    var field = input.parentElement;
+    var hint = field ? field.querySelector('.hint') : null;
+    if (hint) hint.textContent = '질문은 서버에 저장·전송되지 않아요. 공유 이미지·공유 문구에 질문을 넣을지는 아래에서 고를 수 있어요.';
+    var label = document.createElement('label');
+    label.className = 'check tarot-share-question';
+    label.innerHTML = '<input type="checkbox" id="tarotShareQuestion"> 공유할 때 질문도 함께 보내기 (기본은 포함 안 함)';
+    if (hint && hint.parentNode) hint.parentNode.insertBefore(label, hint.nextSibling);
+    else if (field) field.appendChild(label);
+  }
+  function includeQuestionInShare() {
+    var c = $('tarotShareQuestion');
+    return !!(c && c.checked && question);
+  }
   function renderCards() {
     var M = MENUS[menu];
     $('tarotCards').innerHTML = drawn.map(function (d, i) {
@@ -1069,11 +1206,58 @@
     return verdict;
   }
 
+  /* 전체 흐름 부호: 결론(summaryText)의 구간과 같은 기준으로 정해요 */
+  function overallSign() {
+    if (menu === 'yesno') { var s = polarity(drawn[0]); return s > 0 ? 1 : s < 0 ? -1 : 0; }
+    var scores = drawn.map(polarity);
+    var total = scores[0] + scores[1] * 2 + scores[2] * 2;
+    return total >= 1 ? 1 : total <= -4 ? -1 : 0;
+  }
+  /* 풀이 맨 위 작은 카드 그림: 스크롤 뒤에도 뽑은 카드를 바로 확인할 수 있어요 */
+  function resultCardsHtml() {
+    var M = MENUS[menu];
+    return '<div class="t-result-cards" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px">' +
+      drawn.map(function (d, i) {
+        return '<figure class="t-result-card" style="margin:0;width:72px;text-align:center">' +
+          '<img src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardArt(d.card)) + '"' +
+          ' alt="' + esc(M.pos[i] + ' ' + d.card.name + ' ' + dirLabel(d)) + '"' +
+          ' style="display:block;width:72px;height:auto;border-radius:8px' + (d.reversed ? ';transform:rotate(180deg)' : '') + '">' +
+          '<figcaption class="t-result-card-name" style="display:block;margin-top:4px;font-size:12px;line-height:1.35">' +
+          esc(M.pos[i]) + ' · ' + esc(d.card.name) + '<br>' + dirLabel(d) + '</figcaption></figure>';
+      }).join('') + '</div>';
+  }
+  /* 행운템 아래 이어보기: 연애 타로 / 내 2027년 운세(사주 폼) */
+  function renderNextActions() {
+    var old = $('tarotNext');
+    if (old) old.remove();
+    var shop = $('tarotShop');
+    if (!shop || !shop.parentNode) return;
+    var box = document.createElement('div');
+    box.id = 'tarotNext';
+    box.className = 'tarot-next';
+    box.style.cssText = 'display:grid;gap:10px;margin-top:18px';
+    box.innerHTML =
+      '<button class="btn ghost full tarot-next-btn" type="button" id="tarotNextLove">💗 연애 타로도 보기</button>' +
+      '<a class="btn ghost full tarot-next-btn" href="#form">🌅 내 2027년 운세 보기</a>';
+    shop.parentNode.insertBefore(box, shop.nextSibling);
+    $('tarotNextLove').addEventListener('click', function () {
+      selectMenu('love');
+      $('tarot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  function hideNextActions() {
+    var box = $('tarotNext');
+    if (box) box.hidden = true;
+  }
+
   function renderResult() {
     if (menu === 'today') recordStreak();
     var M = MENUS[menu];
-    var html = '';
-    if (question) html += '<p class="t-question">“' + esc(question) + '”</p>';
+    var html = resultCardsHtml();
+    if (question) {
+      html += '<p class="t-question">“' + esc(question) + '”</p>';
+      html += '<p class="t-question-note">' + esc(questionLine(question, overallSign())) + '</p>';
+    }
     if (menu === 'yesno') {
       var a = yesAnswer(drawn[0]);
       html += '<div class="t-yes">' + a.label + '</div><p class="t-yes-text">' + a.text + '</p>';
@@ -1081,7 +1265,14 @@
     if (menu !== 'yesno') html += '<div class="t-summary t-conclusion"><h3>결론부터</h3><p>' + esc(summaryText()) + '</p></div>';
     var seen = {};
     html += drawn.map(function (d, i) {
-      var advice = polarity(d) > 0 ? M.advice[i] : polarity(d) < 0 ? M.adviceNeg[i] : (M.adviceNeu || M.advice)[i];
+      var advice;
+      if (menu === 'today') {
+        var bucket = polarity(d) > 0 ? TODAY_ADVICE.pos : polarity(d) < 0 ? TODAY_ADVICE.neg : TODAY_ADVICE.neu;
+        var list = bucket[i];
+        advice = list[d.card.id % list.length];
+      } else {
+        advice = polarity(d) > 0 ? M.advice[i] : polarity(d) < 0 ? M.adviceNeg[i] : (M.adviceNeu || M.advice)[i];
+      }
       return '<div class="t-read"><h3>' + M.pos[i] + ' · ' + esc(d.card.name) + ' <span class="tdir' + (d.reversed ? ' rev' : '') + '">' + dirLabel(d) + '</span></h3>' +
         '<p class="t-kw">' + esc(d.card.kw) + '</p><p>' + esc(meaningFor(d, i, seen)) + ' ' + advice + '</p></div>';
     }).join('');
@@ -1089,6 +1280,8 @@
     $('tarotResult').hidden = false;
     $('tarotShare').hidden = false;
     renderShop();
+    renderNextActions();
+    syncDrawButton();
   }
 
   function renderShop() {
@@ -1121,19 +1314,16 @@
     } else renderCards();
     syncActionButtons();
     if (allFlipped()) {
-      function showTarotResult() {
+      /* 뒤집힌 카드 그림을 1.5초쯤 볼 수 있게 멈춘 뒤 풀이로 스크롤해요.
+         (로딩 오버레이를 띄우면 그 시간에도 그림이 가려져서 쓰지 않아요) */
+      if (resultTimer) clearTimeout(resultTimer);
+      resultTimer = setTimeout(function () {
+        resultTimer = null;
         renderResult();
-        $('tarotResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        $('tarotResult').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
         if (keyboardNav) $('tarotResult').focus({ preventScroll: true });
-      }
-      if (!window.SAJU_LOADING) showTarotResult();
-      else if (!window.SAJU_LOADING(
-        '카드의 뜻을 읽는 중이에요',
-        '고른 카드들의 흐름을 이어보고 있어요',
-        showTarotResult
-      )) {
-        setTimeout(showTarotResult, 1050);
-      }
+      }, 1500);
     }
   }
   function renderSpread() {
@@ -1157,6 +1347,7 @@
     $('tarotStage').hidden = false;
     renderCards();
     syncActionButtons();
+    syncDrawButton();
     $('tarotStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (keyboardNav) {
       var first = $('tarotCards').querySelector('.tcard');
@@ -1191,6 +1382,7 @@
     $('tarotResult').hidden = true;
     $('tarotShare').hidden = true;
     $('tarotShop').hidden = true;
+    hideNextActions();
     $('tarotToast').textContent = '';
     if (menu === 'today') {
       var saved = null;
@@ -1216,12 +1408,14 @@
       b.setAttribute('aria-pressed', String(on));
     });
     $('tarotDesc').textContent = MENUS[key].desc;
+    syncHeading();
     $('tarotSpread').hidden = true; picked = []; spreadPool = [];
-    $('tarotDrawBtn').textContent = MENUS[key].icon + ' ' + MENUS[key].title + ' 카드 뽑기';
+    syncDrawButton();
     $('tarotStage').hidden = true;
     $('tarotResult').hidden = true;
     $('tarotShare').hidden = true;
     $('tarotShop').hidden = true;
+    hideNextActions();
     $('tarotToast').textContent = '';
     drawn = []; flipped = [];
     syncActionButtons();
@@ -1245,10 +1439,30 @@
       navigator.clipboard.writeText(text).then(done, function () { if (fb()) done(); else fail(); });
     } else if (fb()) done(); else fail();
   }
+  /* 카톡 카드 제목용 짧은 결론 (summaryText와 같은 총점 구간) */
+  function conclusionShort() {
+    if (!drawn.length) return '';
+    if (menu === 'yesno') return yesAnswer(drawn[0]).label;
+    var scores = drawn.map(polarity);
+    var total = scores[0] + scores[1] * 2 + scores[2] * 2;
+    var tier = total >= 5 ? 0 : total >= 1 ? 1 : total >= -3 ? 2 : 3;
+    if (menu === 'love') return ['다가가도 좋아요', '조심스럽게 다가가요', '기다리며 확인해요', '거리를 두세요'][tier];
+    if (menu === 'money') return ['돈 흐름이 좋아요', '계획 지출은 괜찮아요', '큰 지출은 미루세요', '지갑을 닫으세요'][tier];
+    return ['오늘은 흐름이 좋은 날', '오늘은 무난하게 풀리는 날', '오늘은 조심하며 가는 날', '오늘은 쉬어 가는 날'][tier];
+  }
+  /* 공유 제목에 뽑은 카드와 결론을 함께 넣어요 */
+  function shareTitle() {
+    var M = MENUS[menu];
+    if (!drawn.length) return M.icon + ' ' + M.title + ' 결과';
+    var names = menu === 'yesno'
+      ? drawn[0].card.name + '(' + dirLabel(drawn[0]) + ')'
+      : drawn.map(function (d) { return d.card.name; }).join('·');
+    return M.icon + ' ' + M.title + ' · ' + names + ' → ' + conclusionShort();
+  }
   function shareText() {
     var M = MENUS[menu];
     var lines = drawn.map(function (d, i) { return M.pos[i] + ': ' + d.card.name + '(' + dirLabel(d) + ')'; }).join('\n');
-    return '🔮 ' + M.title + ' 결과\n' + (question ? '질문: ' + question + '\n' : '') + lines +
+    return shareTitle() + '\n' + (includeQuestionInShare() ? '질문: ' + question + '\n' : '') + lines +
       '\n' + summaryText() + '\n너도 타로 봐 봐 👉 ' + TAROT_SHARE_URL;
   }
   function wrap(x, text, cx, y, maxW, lh) {
@@ -1291,7 +1505,7 @@
       x.fillStyle = '#ffffff'; x.font = '700 68px ' + SANS;
       x.fillText(M.icon + ' ' + M.title, W / 2, 230);
       var y = 300;
-      if (question) { x.fillStyle = '#ffcf7d'; x.font = '400 36px ' + SANS; y = wrap(x, '“' + question + '”', W / 2, y, 880, 48) + 10; }
+      if (includeQuestionInShare()) { x.fillStyle = '#ffcf7d'; x.font = '400 36px ' + SANS; y = wrap(x, '“' + question + '”', W / 2, y, 880, 48) + 10; }
       var n = drawn.length, bw = n === 1 ? 330 : 272, bh = bw * (n === 1 ? 1.7 : 1.86), gap = 36;
       var sx = (W - (bw * n + gap * (n - 1))) / 2, top = Math.max(y, 320);
       var EL_HEX = { wood: '#3f8a57', fire: '#c7432b', earth: '#b9822e', metal: '#7d8fa8', water: '#2f5fb3' };
@@ -1333,6 +1547,7 @@
     });
     document.addEventListener('pointerdown', function () { keyboardNav = false; });
     if ($('tarotResult')) $('tarotResult').setAttribute('tabindex', '-1');
+    setupQuestionShareOption();
     document.querySelectorAll('.tarot-menu').forEach(function (b) {
       b.addEventListener('click', function () { selectMenu(b.dataset.menu); });
     });
@@ -1356,7 +1571,7 @@
     $('tarotSaveBtn').addEventListener('click', function () {
       if (!drawn.length) return;
       var btn = $('tarotSaveBtn'); btn.disabled = true; toast('이미지를 만드는 중이에요…');
-      window.SAJU_SAVE_IMAGE(makeImage(), '타로-' + MENUS[menu].title + '.png', MENUS[menu].title, shareText(), toast)
+      window.SAJU_SAVE_IMAGE(makeImage(), '타로-' + MENUS[menu].title + '.png', shareTitle(), shareText(), toast)
         .then(function () { btn.disabled = false; });
     });
     var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1376,8 +1591,8 @@
       }
       };
       if (window.SAJU_KAKAO_SHARE && window.SAJU_KAKAO_SHARE(
-        MENUS[menu].icon + ' ' + MENUS[menu].title + ' 결과',
-        '너도 카드 뽑아 봐!', TAROT_SHARE_URL, '타로 보러 가기', fallback)) return;
+        shareTitle(),
+        conclusionShort(), TAROT_SHARE_URL, '타로 보러 가기', fallback)) return;
       fallback();
     });
     $('tarotCopyBtn').addEventListener('click', function () {
@@ -1389,5 +1604,7 @@
   }
   init();
 
-  window.TAROT = { cards: DECK, menus: MENUS, draw: drawCards, yesAnswer: yesAnswer, art: cardArt, backArt: cardBackArt, numeral: cardNumeral, meaningFor: meaningFor, isNegative: isNegative, polarity: polarity, summaryText: function (m, cards) { var om = menu, od = drawn; menu = m; drawn = cards; var s = summaryText(); menu = om; drawn = od; return s; } };
+  window.TAROT = { cards: DECK, menus: MENUS, draw: drawCards, yesAnswer: yesAnswer, art: cardArt, backArt: cardBackArt, numeral: cardNumeral, meaningFor: meaningFor, isNegative: isNegative, polarity: polarity, questionLine: questionLine,
+    summaryText: function (m, cards) { var om = menu, od = drawn; menu = m; drawn = cards; var s = summaryText(); menu = om; drawn = od; return s; },
+    shareTitle: function (m, cards) { var om = menu, od = drawn; menu = m; drawn = cards; var s = shareTitle(); menu = om; drawn = od; return s; } };
 })();

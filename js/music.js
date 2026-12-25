@@ -7,7 +7,8 @@
   var icon = btn.querySelector('.music-icon');
 
   var ctx = null, master = null, verb = null;
-  var playing = false, wanted = true, timers = [], chordIdx = 0, bellStep = 0;
+  var playing = false, wanted = true;
+  try { if (localStorage.getItem('saju-music') === 'off') wanted = false; } catch (e) {} timers = [], chordIdx = 0, bellStep = 0;
 
   /* Am9 → Fmaj7 → Cmaj7 → Em7, 신비롭고 잔잔한 진행 */
   var CHORDS = [
@@ -129,6 +130,7 @@
 
   function stop() {
     wanted = false;
+    try { localStorage.setItem('saju-music', 'off'); } catch (e) {}
     playing = false;
     timers.forEach(clearTimeout);
     timers = [];
@@ -141,7 +143,7 @@
   }
 
   btn.addEventListener('click', function () {
-    if (playing) { stop(); } else { wanted = true; start(); }
+    if (playing) { stop(); } else { wanted = true; try { localStorage.setItem('saju-music', 'on'); } catch (e) {} start(); }
   });
 
   /* 자동 재생: 바로 시도하고, 정책에 막히면 첫 터치·클릭·키 입력 때 시작해요.
@@ -154,7 +156,7 @@
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
     document.addEventListener(ev, firstTouch, { passive: true });
   });
-  start();
+  if (wanted) start(); else setUi();
 
   /* 다른 탭으로 가면 잠시 멈추고, 돌아오면 이어서 들려줘요 */
   document.addEventListener('visibilitychange', function () {

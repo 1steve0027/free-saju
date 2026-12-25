@@ -13,7 +13,7 @@
   function elPhrase(a, b, ctx) {
     var S = window.Saju;
     var ea = S.BRANCH_ELEMENT[a], eb = S.BRANCH_ELEMENT[b];
-    var na = (ctx === 'year' ? S.ANIMALS[a] + '띠' : '첫 번째 사람') + '의 ' + EL_KO[ea] + ' 기운', nb = (ctx === 'year' ? S.ANIMALS[b] + '띠' : '두 번째 사람') + '의 ' + EL_KO[eb] + ' 기운';
+    var na = (ctx === 'year' ? S.ANIMALS[a] + '띠' : '나') + '의 ' + EL_KO[ea] + ' 기운', nb = (ctx === 'year' ? S.ANIMALS[b] + '띠' : '그 사람') + '의 ' + EL_KO[eb] + ' 기운';
     if (ea === eb) return na + '과 ' + nb + '은 같은 결이라 닮은 점이 많아요';
     if ((ea + 1) % 5 === eb) return na + '이 ' + nb + '을 키워 주는 흐름이에요';
     if ((eb + 1) % 5 === ea) return nb + '이 ' + na + '을 키워 주는 흐름이에요';

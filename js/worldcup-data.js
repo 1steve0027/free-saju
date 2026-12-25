@@ -89,6 +89,33 @@ var DEFAULTS=[
   '✈️|당일치기 여행|가까운 곳으로 훌쩍','💆|마사지·스파|몸 풀고 재충전','🎨|원데이 클래스|새로운 것 배우기','📱|아무것도 안 하기|그냥 뒹굴뒹굴'])
 ];
 
+  /* 여자 아이돌 사진 출처 (2026-12-25 Wikimedia Commons 파일 페이지에서 확인)
+   * license가 비어 있으면 버전·라이선스를 확정하지 못한 것이므로 화면에는
+   * '원본 페이지에서 확인'으로 표시한다. 사진 URL 자체는 바꾸지 않는다. */
+  var PHOTO_CREDITS = {
+    '장원영': { author: '티비텐 TV10', license: 'CC BY 3.0' },
+    '안유진': { author: '티비텐 TV10', license: 'CC BY 3.0' },
+    '카리나': { author: '티비텐 TV10', license: 'CC BY 4.0' },
+    '윈터': { author: '티비텐', license: 'CC BY 3.0' },
+    '김채원': { author: 'MUSHROOM COMPANY', license: 'CC BY 3.0' },
+    /* 업로더 Kaming309의 자작 주장이나 라이선스 문구를 확인하지 못했고,
+       워터마크를 지운 편집 이력이 있어 미확인으로 둔다. */
+    '사쿠라': { author: 'Kaming309 (업로더 자작 주장)', license: '' },
+    '민지': { author: 'K-POPIT 케이팝잇', license: 'CC BY 3.0' },
+    '하니': { author: 'K-POPIT 케이팝잇', license: 'CC BY 3.0' },
+    '제니': { author: '', license: 'CC BY 3.0' },
+    '지수': { author: 'Off the page', license: 'CC BY' },
+    '로제': { author: 'TV10', license: 'CC BY 3.0' },
+    '리사': { author: '티비텐', license: 'CC BY 3.0' },
+    /* 지수·나연·사나·아이유는 CC BY인 것은 확인되나 파일 페이지의 버전
+       표기가 촬영·업로드 시점과 맞지 않아 버전을 확정하지 않는다. */
+    '나연': { author: 'TV10', license: 'CC BY' },
+    '사나': { author: '티비텐 TV10', license: 'CC BY' },
+    '쯔위': { author: '티비텐 TV10', license: 'CC BY 3.0' },
+    '아이유': { author: '티비텐', license: 'CC BY' }
+  };
+  window.WORLDCUP_PHOTO_CREDITS = PHOTO_CREDITS;
+
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function sanitize(list) {
