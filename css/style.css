@@ -1188,3 +1188,49 @@ html{scroll-padding-top:124px}
   .prod{padding:12px}
   .prod .pimg{height:104px}
 }
+
+/* ===== Claude 검토 개선 (2026-12-25 밤) ===== */
+/* P0 탭 이동 여백: scroll-padding+scroll-margin 이중 적용 제거 */
+html{scroll-padding-top:0}
+section[id]{scroll-margin-top:72px}
+#result .sec{scroll-margin-top:134px}
+/* summary 화살표 */
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details.adv>summary,.faq-item>summary,.match-adv>summary,.match-more>summary,.wc-credit>summary,.pk-credits>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box}
+details.adv>summary::after,.faq-item>summary::after,.match-adv>summary::after,.match-more>summary::after,.wc-credit>summary::after,.pk-credits>summary::after{content:"▾";flex:none;font-size:18px;line-height:1;color:#ffcf7d;transition:transform .2s}
+details[open].adv>summary::after,details[open].faq-item>summary::after,details[open].match-adv>summary::after,details[open].match-more>summary::after,details[open].wc-credit>summary::after,details[open].pk-credits>summary::after{transform:rotate(180deg)}
+/* 광고 묶기: 쿠팡 노골 표시는 유지, 한 덩어리 패널로 묶어 본문과 구분 */
+.cp-mega-wrap{margin-top:18px;margin-bottom:6px}
+.cp-mega-wrap>.cp-inline,.cp-mega-wrap>.cp-grid{border:2px solid rgba(255,106,61,.75);border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(255,106,61,.16),rgba(255,106,61,.05));box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.cp-mega-wrap>.cp-grid{padding:16px}
+#result .cp-inline,#result .cp-banner{border:2px solid rgba(255,106,61,.55);border-radius:20px;padding:12px;background:rgba(255,106,61,.07)}
+/* 입력 간격·대비 */
+.field{margin-bottom:16px}
+.field>label,.field>.lab{color:#fff;margin-bottom:8px}
+input[type=text],input[type=number],select{border-color:rgba(196,182,255,.6);background:#171040}
+input::placeholder{color:#cdbfff;opacity:1}
+.form .hint,.match-person .hint{color:#ddd4ff}
+.seg span{color:#e8e2ff}
+@media(max-width:860px){.field{margin-bottom:14px}.form{padding:18px 16px}}
+/* 월드컵 보라 2열 */
+.pk-board{background:linear-gradient(180deg,#241a57,#17123a);color:#f2eeff;border:1px solid rgba(196,182,255,.4)}
+.pk-grid{grid-template-columns:1fr 1fr}
+.pk-card{background:#1d1647;border:1px solid rgba(196,182,255,.45);border-radius:16px;overflow:hidden}
+.pk-names{background:#120d33}.pk-names span{color:#e8e2ff}
+.pk-body h3{color:#fff}.pk-body p{color:#d8d0ff}.pk-meta{color:#c4b6ff!important}
+.pk-tabs button{background:#1d1647;border-color:rgba(196,182,255,.5);color:#e8e2ff}
+.pk-tabs button.on,.pk-search button{background:linear-gradient(90deg,#8f7dff,#ff7ab0);border-color:transparent;color:#fff}
+.pk-search input{background:#120d33;border-color:rgba(196,182,255,.5);color:#fff}
+.pk-search input::placeholder{color:#cdbfff}
+.pk-btns button{background:#120d33}
+.pk-empty{color:#d8d0ff}
+@media(max-width:400px){.pk-grid{grid-template-columns:1fr 1fr;gap:8px}.pk-thumb{height:96px}.pk-btns button{padding:8px 6px;font-size:12.5px}}
+/* 하단 고정 메뉴 (모바일) */
+@media(max-width:860px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .quick-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(13,10,40,.97);border-top:1px solid rgba(196,182,255,.35);box-shadow:0 -10px 28px rgba(0,0,0,.45);max-width:none;margin:0}
+  .quick-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 0;font-size:13px;border:0;background:transparent;border-radius:12px}
+  .quick-nav a:active{background:rgba(143,125,255,.3)}
+  .fab,.back-result{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

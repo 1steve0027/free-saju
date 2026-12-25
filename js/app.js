@@ -942,7 +942,7 @@
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
     var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
     openCoupangPopup('결과가 나왔어요! 내 행운템은?',
-      EL_NAME[el] + ' 기운이 ' + counts[el] + '개라 ' + (item ? item.title : '행운템') + '을 골랐어요.', item, 'saju', 'sumEyebrow');
+      EL_NAME[el] + ' 기운이 ' + counts[el] + '개라 ' + (item ? item.title : '행운템') + '을 골랐어요.', item, 'saju', 'r-year');
   }
   function hideModal() {
     $('cpModal').hidden = true;
