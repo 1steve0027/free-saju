@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261225zzw'
+CSSV = '20261225zzz31'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -263,8 +263,11 @@ def page(k, d):
   <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
-<script src="../js/coupang-apply.js?v={cssv}"></script>
-<script src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/config.js?v={cssv}"></script>
+<script defer src="../js/coupang-apply.js?v={cssv}"></script>
+<script defer src="../js/menu-games.js?v={cssv}"></script>
+<script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 %s 운세' % (YEAR, name)), summary=e(summary),
@@ -319,8 +322,11 @@ def index_page(data):
   <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
-<script src="../js/coupang-apply.js?v={cssv}"></script>
-<script src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/config.js?v={cssv}"></script>
+<script defer src="../js/coupang-apply.js?v={cssv}"></script>
+<script defer src="../js/menu-games.js?v={cssv}"></script>
+<script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 띠별 운세' % YEAR), site=SITE, cssv=CSSV, year=YEAR,
