@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /tools/
 Sitemap: https://free-saju.kro.kr/sitemap.xml
