@@ -3,6 +3,7 @@
  * 초대 링크에는 생일 없이 띠 번호(from)만 넣어요.
  */
 (function () {
+  function escT(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
   'use strict';
   var S = window.Saju;
   var $ = function (id) { return document.getElementById(id); };
@@ -70,10 +71,10 @@
       var item = cfg && cfg.products && (cfg.products[elKeys[elIdx]] || [])[0];
       var shop = $('ttiShop');
       if (shop && item && /^https:\/\/link\.coupang\.com\//.test(item.url || '')) {
-        shop.innerHTML = '<div class="cp-inline cp-f-text"><a href="' + item.url + '" target="_blank" rel="sponsored nofollow noopener">'
+        shop.innerHTML = '<div class="cp-inline cp-f-text"><a href="' + escT(item.url) + '" target="_blank" rel="sponsored nofollow noopener">'
           + '<span class="cp-inline-tag">광고 · 행운템</span>'
-          + (item.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + item.image + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
-          + '<span class="cp-inline-text"><b>' + S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + josa(item.title, '으로', '로') + ' 기운 채우기</b></span>'
+          + (item.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + escT(item.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
+          + '<span class="cp-inline-text"><b>' + S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + escT(josa(item.title, '으로', '로')) + ' 기운 채우기</b></span>'
           + '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>'
           + '<p class="disc cp-inline-disc">' + cfg.disclosure + '</p></div>';
       }
