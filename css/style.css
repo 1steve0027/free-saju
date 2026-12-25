@@ -999,3 +999,10 @@ body:has(#fabShare:not([hidden])) .music-btn{bottom:auto}
 .pk-start-label{font-weight:800}
 .pk-coupang{margin-top:14px}
 .bal-type-desc{line-height:1.7}
+.pk-card{cursor:pointer}
+.pk-card:focus-visible{outline:3px solid #1db584;outline-offset:2px}
+.pk-tabs button,.pk-back,.pk-quit button{min-height:44px}
+.pk-popup-x{width:44px;height:44px}
+.pk-popup{max-height:calc(100dvh - 36px);overflow:auto}
+.pk-quit{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.pk-start-label{display:inline-flex;align-items:center;min-height:44px}
