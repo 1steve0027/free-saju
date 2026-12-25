@@ -807,3 +807,20 @@ body.menu-open{overflow:hidden}
 .piku-rank li{display:flex;gap:12px;align-items:center;padding:11px 15px;border:1px solid rgba(196,182,255,.25);border-radius:12px;background:rgba(255,255,255,.04)}
 .piku-rank span{color:#ffcf7d;font-weight:900}.piku-rank small{margin-left:auto;color:var(--mute)}
 @media(max-width:560px){.piku-card{min-height:330px}.piku-emoji{font-size:78px}.piku-name b{font-size:19px}.piku-name small{font-size:12.5px}}
+.wc-tools{display:grid;gap:12px;max-width:820px;margin:18px auto 16px}
+.wc-tools input{width:100%;padding:14px 18px;border-radius:99px;border:1px solid rgba(196,182,255,.45);background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.wc-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wc-cats button{padding:9px 18px;border-radius:99px;border:1px solid rgba(196,182,255,.45);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.wc-cats button.on{background:linear-gradient(90deg,#8f7dff,#ff7ab0);color:#fff}
+.wc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;max-width:980px;margin:0 auto}
+.wc-item{text-align:left;border:1px solid rgba(196,182,255,.3);border-radius:18px;overflow:hidden;background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer;padding:0;transition:transform .15s ease,border-color .15s ease}
+.wc-item:hover{transform:translateY(-3px);border-color:#ffcf7d}
+.wc-thumb{position:relative;display:grid;grid-template-columns:1fr 1fr;height:150px}
+.wc-thumb i{font-style:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:52px;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.4)}
+.wc-thumb i small{font-size:13px;font-weight:800;background:rgba(0,0,0,.45);padding:3px 10px;border-radius:99px}
+.wc-thumb b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#e4533a,#b8361d);color:#fff;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;font-size:15px;z-index:2}
+.wc-info{display:grid;gap:5px;padding:14px 16px 16px}
+.wc-info b{font-size:18px}.wc-info small{color:var(--mute);line-height:1.5}
+.wc-info em{font-style:normal;font-size:13px;font-weight:700;color:#ffcf7d}
+.wc-tags{font-size:13px;color:#b9a8ff}
+.wc-back{border:0;background:none;color:#b9a8ff;font:inherit;font-weight:800;cursor:pointer;padding:6px}
