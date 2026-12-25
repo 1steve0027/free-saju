@@ -1032,7 +1032,7 @@ section[id]{scroll-margin-top:132px}
 .cp-thumb{height:82px;margin-bottom:8px}
 .cp-mega a{padding:16px!important}
 .pimg{aspect-ratio:4/3}
-.img-ref{position:absolute;left:6px;bottom:6px;z-index:2;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.62);border-radius:999px;padding:2px 7px;line-height:1.3}
+.img-ref{position:absolute;left:6px;bottom:6px;z-index:2;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.62);border-radius:999px;padding:2px 7px;line-height:1.3}
 .cp-thumb-wrap{position:relative;flex:none;display:inline-block}
 .cp-grid-items a,.cp-mega a{position:relative}
 .cp-grid-items .img-ref,.cp-mega .img-ref{left:auto;right:8px;bottom:8px}
