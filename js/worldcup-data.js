@@ -6,7 +6,7 @@
 var GRADS=['linear-gradient(160deg,#ff9a9e,#fecfef)','linear-gradient(160deg,#f6d365,#fda085)','linear-gradient(160deg,#667eea,#764ba2)','linear-gradient(160deg,#43e97b,#38f9d7)','linear-gradient(160deg,#fa709a,#fee140)','linear-gradient(160deg,#30cfd0,#330867)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#ff0844,#ffb199)','linear-gradient(160deg,#fddb92,#d1fdff)','linear-gradient(160deg,#4facfe,#00f2fe)','linear-gradient(160deg,#c471f5,#fa71cd)','linear-gradient(160deg,#f9d423,#ff4e50)','linear-gradient(160deg,#a18cd1,#fbc2eb)','linear-gradient(160deg,#84fab0,#8fd3f4)','linear-gradient(160deg,#2b5876,#4e4376)','linear-gradient(160deg,#f83600,#f9d423)'];
 function W(id,cat,title,desc,tags,items){
   return {id:id,cat:cat,title:title,desc:desc,tags:tags,items:items.map(function(s,i){
-    var p=s.split('|');return {e:p[0],t:p[1],d:p[2]||'',g:GRADS[i%GRADS.length],img:p[3]||''};
+    var p=s.split('|');return {e:p[0],t:p[1],d:p[2]||'',g:GRADS[i%GRADS.length],img:p[3]||'',src:p[4]||''};
   })};
 }
 var DEFAULTS=[
@@ -89,6 +89,11 @@ var DEFAULTS=[
   '✈️|당일치기 여행|가까운 곳으로 훌쩍','💆|마사지·스파|몸 풀고 재충전','🎨|원데이 클래스|새로운 것 배우기','📱|아무것도 안 하기|그냥 뒹굴뒹굴'])
 ];
 
+  /* 추가 월드컵 50개 (js/worldcup-data2.js에서 로드) */
+  (window.WORLDCUP_EXTRA || []).forEach(function (x) {
+    DEFAULTS.push(W(x[0], x[1], x[2], x[3], x[4], x[5]));
+  });
+
   /* 여자 아이돌 사진 출처 (2026-12-25 Wikimedia Commons 파일 페이지에서 확인)
    * license가 비어 있으면 버전·라이선스를 확정하지 못한 것이므로 화면에는
    * '원본 페이지에서 확인'으로 표시한다. 사진 URL 자체는 바꾸지 않는다. */
@@ -132,12 +137,14 @@ var DEFAULTS=[
         if (!it || !str(it.t, 60).trim()) return null;
         var img = str(it.img, 500).trim();
         if (img && !/^https:\/\/[^\s"'<>]+$/.test(img)) return null;
+        var src = str(it.src, 500).trim();
+        if (src && !/^https:\/\/[^\s"'<>]+$/.test(src)) src = '';
         items.push({
           e: str(it.e, 16).trim() || '⭐',
           t: str(it.t, 60).trim(),
           d: str(it.d, 160),
           g: GRADS.indexOf(it.g) > -1 ? it.g : GRADS[j % GRADS.length],
-          img: img
+          img: img, src: src
         });
       }
       out.push({

@@ -193,7 +193,7 @@
   function wcById(id) {
     return WORLDCUPS.filter(function (w) { return w.id === id; })[0] || null;
   }
-  function wcUnit(game) { return game && game.id === 'idol' ? '명' : '개'; }
+  function wcUnit(game) { return game && ['idol','male-idol','female-actor','male-actor'].indexOf(game.id) > -1 ? '명' : '개'; }
   function roundName(n) { return n === 2 ? '결승' : n === 4 ? '준결승' : n + '강'; }
   function wcLog(id) { try { return JSON.parse(localStorage.getItem('wc-playlog-' + id) || '[]'); } catch (e) { return []; } }
   function wcWins(id) { try { return JSON.parse(localStorage.getItem('wc-wins-' + id) || '{}'); } catch (e) { return {}; } }
@@ -242,25 +242,32 @@
      이 게임 화면에는 광고를 붙이지 않는다. */
   function wcFooterHtml(game) {
     var html = '';
-    if (game.id === 'idol') {
+    if (['idol','male-idol','female-actor','male-actor','girl-group','boy-group'].indexOf(game.id) > -1) {
       html += '<p class="pk-fan-notice">이 게임은 소속사·아티스트와 무관한 비공식 팬 콘텐츠예요. ' +
         '사진 삭제 등 요청은 인스타그램 <a href="https://www.instagram.com/saju.narakr/" target="_blank" rel="noopener">@saju.narakr</a> DM으로 보내 주세요.</p>';
     }
     var withImg = game.items.filter(function (it) { return it.img; });
     if (withImg.length) {
       var rows = withImg.map(function (it) {
-        var c = PHOTO_CREDITS[it.t] || {};
-        var author = c.author ? esc(c.author) : '작가는 원본 페이지에서 확인';
-        var lic;
-        if (!c.license) lic = '라이선스 미확인 — 원본 페이지에서 확인';
-        else if (licenseUrl(c.license)) lic = '<a href="' + licenseUrl(c.license) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a>';
-        else lic = esc(c.license) + ' (버전은 원본 페이지에서 확인)';
+        var c = (game.id === 'idol' && PHOTO_CREDITS[it.t]) || {};
         var fileUrl = commonsFileUrl(it.img);
-        var orig = fileUrl ? ' · <a href="' + esc(fileUrl) + '" target="_blank" rel="noopener">원본 페이지</a>' : '';
-        return '<li><b>' + esc(it.t) + '</b> — ' + author + ' · ' + lic + orig + '</li>';
+        var origUrl = it.src || fileUrl;
+        var orig = origUrl ? ' · <a href="' + esc(origUrl) + '" target="_blank" rel="noopener">원본 페이지</a>' : '';
+        if (c.author || c.license) {
+          var author = c.author ? esc(c.author) : '작가는 원본 페이지에서 확인';
+          var lic;
+          if (!c.license) lic = '라이선스 미확인 — 원본 페이지에서 확인';
+          else if (licenseUrl(c.license)) lic = '<a href="' + licenseUrl(c.license) + '" target="_blank" rel="noopener">' + esc(c.license) + '</a>';
+          else lic = esc(c.license) + ' (버전은 원본 페이지에서 확인)';
+          return '<li><b>' + esc(it.t) + '</b> — ' + author + ' · ' + lic + orig + '</li>';
+        }
+        var host = /images\.unsplash\.com/.test(it.img) ? 'Unsplash'
+          : /images\.pexels\.com/.test(it.img) ? 'Pexels'
+          : /upload\.wikimedia\.org/.test(it.img) ? 'Wikimedia Commons' : '외부 이미지';
+        return '<li><b>' + esc(it.t) + '</b> — ' + host + orig + '</li>';
       }).join('');
       html += '<details class="pk-credits"><summary>사진 출처</summary>' +
-        '<p>사진은 Wikimedia Commons에서 가져왔고, 화면 표시에 맞게 잘려 보일 수 있어요.</p>' +
+        '<p>사진은 Wikimedia Commons·Unsplash·Pexels 등에서 가져왔고, 화면 표시에 맞게 잘려 보일 수 있어요. 작가·라이선스는 원본 페이지에서 확인해 주세요.</p>' +
         '<ul>' + rows + '</ul></details>';
     }
     return html;

@@ -64,6 +64,7 @@
         '</div>' +
         '<label>설명<input data-f="d" value="' + esc(it.d) + '" maxlength="160"></label>' +
         '<label>이미지 주소 (선택, https만 · 넣으면 이모지 대신 사진 표시)<input data-f="img" type="url" inputmode="url" value="' + esc(it.img || '') + '" placeholder="https://..."></label>' +
+        '<label>사진 출처 주소 (선택, https만)<input data-f="src" type="url" inputmode="url" value="' + esc(it.src || '') + '" placeholder="https://..."></label>' +
         '</div>';
     }).join('');
     renderPreview();
@@ -99,7 +100,7 @@
   }
 
   function newItem(n) {
-    return { e: '⭐', t: '새 후보 ' + n, d: '', g: grads()[(n - 1) % grads().length], img: '' };
+    return { e: '⭐', t: '새 후보 ' + n, d: '', g: grads()[(n - 1) % grads().length], img: '', src: '' };
   }
 
   window.renderWorldcupAdmin = function () {

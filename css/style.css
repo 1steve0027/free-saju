@@ -1006,3 +1006,17 @@ body:has(#fabShare:not([hidden])) .music-btn{bottom:auto}
 .pk-popup{max-height:calc(100dvh - 36px);overflow:auto}
 .pk-quit{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .pk-start-label{display:inline-flex;align-items:center;min-height:44px}
+
+/* 쿠팡 극대화 블록 */
+.cp-mega-wrap{padding-top:18px;padding-bottom:2px}
+.cp-mega a{padding:22px 20px!important;border-radius:20px}
+.cp-mega .cp-inline-text b{font-size:20px}
+.cp-mega .cp-inline-text small{font-size:15px}
+.cp-mega .cp-inline-go{font-size:16px;background:#fff;color:#c93a1c;border-radius:999px;padding:10px 14px}
+.cp-grid{border:2px solid #e4533a;border-radius:20px;padding:18px;background:linear-gradient(180deg,rgba(228,83,58,.14),transparent)}
+.cp-grid-head{font-weight:900;font-size:18px;margin:0 0 12px}
+.cp-grid-items{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cp-grid-items a{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cp-grid-items b{display:block;font-size:16px}
+.cp-grid-items span{color:#ff9d7a;font-weight:800;font-size:14px}
+@media(max-width:480px){.cp-grid-items{grid-template-columns:1fr}.cp-mega .cp-inline-go{align-self:stretch;text-align:center}}
