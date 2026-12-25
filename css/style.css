@@ -1234,3 +1234,10 @@ input::placeholder{color:#cdbfff;opacity:1}
   .quick-nav a:active{background:rgba(143,125,255,.3)}
   .fab,.back-result{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* 헤더 오른쪽 방문자수 */
+.top-right{display:flex;align-items:center;gap:10px;flex:none}
+.head-visitor{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(196,182,255,.45);border-radius:999px;background:rgba(123,92,255,.18);font-size:13px;line-height:1}
+.head-visitor img{display:block;height:20px;width:auto;border-radius:4px}
+@media(max-width:400px){.head-visitor{padding:4px 7px;gap:4px}.head-visitor img{height:18px}.top-left{gap:8px}.logo{font-size:16px}}
+@media(max-width:340px){.head-visitor>span{display:none}}
