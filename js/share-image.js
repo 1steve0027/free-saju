@@ -40,6 +40,8 @@
     ov.id = 'imgSaveOverlay';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-label', '결과 이미지 저장');
+    ov.setAttribute('aria-modal','true');
+    var lastFocus=document.activeElement;
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,3,20,.88);' +
       'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;overflow:auto';
     var img = document.createElement('img');
@@ -72,10 +74,14 @@
     dl.style.cssText = 'border-radius:999px;padding:13px 22px;font-size:16px;font-weight:700;text-decoration:none;background:#2a2150;color:#e9e4ff';
     row.appendChild(dl);
     var close = btn('닫기', false);
-    close.addEventListener('click', function () { ov.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000); });
+    function closeOv(){document.removeEventListener('keydown',onKey);ov.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+    function onKey(e){if(e.key==='Escape')closeOv();}
+    document.addEventListener('keydown',onKey);
+    close.addEventListener('click', closeOv);
     row.appendChild(close);
     ov.appendChild(img); ov.appendChild(hint); ov.appendChild(row);
     document.body.appendChild(ov);
+    close.focus();
   }
 
   /* blobPromise: Promise<Blob|null>, toast: 메시지 표시 함수 */
