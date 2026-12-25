@@ -824,3 +824,80 @@ body.menu-open{overflow:hidden}
 .wc-info em{font-style:normal;font-size:13px;font-weight:700;color:#ffcf7d}
 .wc-tags{font-size:13px;color:#b9a8ff}
 .wc-back{border:0;background:none;color:#b9a8ff;font:inherit;font-weight:800;cursor:pointer;padding:6px}
+
+/* 이상형 월드컵 피쿠 스타일 */
+.pk-board{background:#f4f4f6;color:#222;border-radius:18px;padding:16px;margin-top:18px;text-align:left}
+.pk-filters{display:grid;gap:8px;margin-bottom:14px}
+.pk-frow{display:flex;flex-wrap:wrap;gap:8px}
+.pk-tabs{display:flex}
+.pk-tabs button{padding:10px 18px;border:1px solid #ddd;background:#fff;color:#555;font:inherit;font-weight:700;cursor:pointer}
+.pk-tabs button:first-child{border-radius:6px 0 0 6px}
+.pk-tabs button:last-child{border-radius:0 6px 6px 0}
+.pk-tabs button+button{border-left:0}
+.pk-tabs button.on{background:#1db584;border-color:#1db584;color:#fff}
+.pk-search{display:flex}
+.pk-search input{flex:1;min-width:0;padding:13px 16px;border:1px solid #ddd;border-right:0;border-radius:6px 0 0 6px;font:inherit;background:#fff;color:#222}
+.pk-search button{flex:none;padding:13px 26px;border:0;border-radius:0 6px 6px 0;background:#1db584;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.pk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pk-card{background:#fff;border:1px solid #e3e3e8;display:flex;flex-direction:column}
+.pk-thumb{display:grid;grid-template-columns:1fr 1fr;height:170px}
+.pk-thumb i{font-style:normal;display:grid;place-items:center;font-size:64px;color:#fff;text-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pk-names{display:grid;grid-template-columns:1fr 1fr;background:#f7f7f9}
+.pk-names span{padding:7px 6px;text-align:center;font-weight:700;font-size:14px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pk-body h3{font-size:20px;margin:0;line-height:1.35;color:#222}
+.pk-body p{margin:0;color:#666;line-height:1.55;font-size:14.5px}
+.pk-meta{font-size:13px!important;color:#999!important}
+.pk-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.pk-btns.center{justify-content:center}
+.pk-btns button{padding:10px 16px;background:#fff;font:inherit;font-weight:700;cursor:pointer;border-radius:4px}
+.pk-start{border:1px solid #e4536a;color:#e4536a}
+.pk-rank-btn{border:1px solid #e8a13a;color:#d98a1f}
+.pk-share{border:1px solid #3a7bd5;color:#3a7bd5}
+.pk-btns button:hover{filter:brightness(.96)}
+.pk-empty{text-align:center;color:#777;padding:36px 10px}
+.pk-page{text-align:center}
+.pk-page h3{font-size:24px;color:#222;margin:10px 0}
+.pk-sub{color:#777}
+.pk-back{border:0;background:none;color:#1a9e74;font:inherit;font-weight:800;cursor:pointer;padding:6px}
+.pk-rank-list{list-style:none;padding:0;margin:16px auto;display:grid;gap:8px;max-width:520px;text-align:left}
+.pk-rank-list li{display:flex;gap:12px;align-items:center;padding:11px 15px;background:#fff;border:1px solid #e3e3e8;border-radius:8px;color:#333}
+.pk-rank-list span{color:#1a9e74;font-weight:900}
+.pk-rank-list small{margin-left:auto;color:#999}
+.pk-popup-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:grid;place-items:center;padding:18px}
+.pk-popup{position:relative;background:#fff;color:#333;border-radius:10px;max-width:640px;width:100%;padding:34px 30px 26px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.pk-popup-x{position:absolute;top:8px;right:14px;border:0;background:none;font-size:28px;color:#999;cursor:pointer}
+.pk-trophy{font-size:72px;filter:grayscale(1);opacity:.35;line-height:1}
+.pk-popup h3{font-size:clamp(24px,5vw,34px);margin:14px 0 8px;color:#555}
+.pk-popup>p{color:#777;margin:0 0 20px}
+.pk-round-box{background:#f7f8fa;border-top:1px solid #e6e8ec;border-bottom:1px solid #e6e8ec;padding:18px;margin:0 -30px 22px;text-align:left}
+.pk-round-box label{font-weight:800;color:#555;display:block;margin-bottom:10px}
+.pk-round-box select{width:100%;padding:13px 14px;border:1px solid #ccc;border-radius:5px;font:inherit;background:#fff;color:#333}
+.pk-round-box p{color:#777;margin:10px 0 0}
+.pk-popup-btns{display:flex;gap:10px}
+.pk-go{flex:2;padding:16px;border:0;border-radius:5px;background:#1db584;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.pk-list-btn{flex:1;padding:16px;border:1px solid #ddd;border-radius:5px;background:#fff;color:#666;font:inherit;font-weight:700;cursor:pointer}
+.pk-battle{margin-top:18px}
+.pk-battle-head{background:#111;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;font-size:clamp(16px,3.4vw,22px)}
+.pk-battle-head span{white-space:nowrap;font-weight:700}
+.pk-vs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#111;transition:grid-template-columns .45s ease}
+.pk-vs.picked-left{grid-template-columns:1.6fr .4fr}
+.pk-vs.picked-right{grid-template-columns:.4fr 1.6fr}
+.pk-vs.locked .pk-vs-card{pointer-events:none}
+.pk-vs.picked-left .pk-vs-card[data-side="1"],.pk-vs.picked-right .pk-vs-card[data-side="0"]{opacity:.35}
+.pk-vs-card{position:relative;border:0;min-height:460px;cursor:pointer;color:#fff;font:inherit;overflow:hidden;padding:0;transition:opacity .4s ease}
+.pk-vs-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:130px;text-shadow:0 12px 34px rgba(0,0,0,.4)}
+.pk-vs-name{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:clamp(18px,3.6vw,24px);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+.pk-vs-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:64px;font-weight:900;font-style:italic;background:linear-gradient(90deg,#7be3c3,#b9a8ff,#ff9ecb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55));pointer-events:none}
+.pk-quit{text-align:center;margin-top:12px}
+.pk-quit button{border:0;background:none;color:#b9a8ff;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:640px){
+  .pk-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .pk-thumb{height:120px}.pk-thumb i{font-size:44px}
+  .pk-body{padding:11px 12px 13px}.pk-body h3{font-size:16.5px}.pk-body p{font-size:13px}
+  .pk-btns button{padding:8px 10px;font-size:13.5px}
+  .pk-tabs button{padding:9px 13px;font-size:14px}
+  .pk-vs-card{min-height:340px}.pk-vs-emoji{font-size:84px}.pk-vs-mark{font-size:44px}
+  .pk-popup{padding:26px 20px 20px}.pk-round-box{margin:0 -20px 18px}
+}
+@media(max-width:400px){.pk-grid{grid-template-columns:1fr}}
