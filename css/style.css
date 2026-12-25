@@ -1150,3 +1150,5 @@ footer a{padding:0 4px}
 a[href*="instagram.com"]{display:inline-flex;align-items:center;min-height:44px}
 
 .skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:#ffcf7d;color:#1d1550;padding:10px 14px;border-radius:10px;font-weight:800;transition:top .2s}.skip-link:focus{top:12px}
+
+.faq-item{border-top:1px solid rgba(196,182,255,.25);padding:14px 2px}.faq-item summary{cursor:pointer;font-weight:800;font-size:16px}.faq-item p{margin:10px 0 2px;line-height:1.65;color:#ddd6ff}
