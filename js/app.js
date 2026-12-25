@@ -44,6 +44,11 @@
   }
   function opt(v, label, sel) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + label + '</option>'; }
   function josa(word, a, b) { // 받침 여부로 조사 고르기 (으로/로는 ㄹ 받침도 '로')
+    if (a === '이' && b === '가') { // 대명사 불규칙: 나가→내가, 너가→네가, 저가→제가
+      if (word === '나') return '내가';
+      if (word === '너') return '네가';
+      if (word === '저') return '제가';
+    }
     var w = word.replace(/\([^)]*\)$/, '');
     var c = w.charCodeAt(w.length - 1);
     if (c < 0xAC00 || c > 0xD7A3) return word + b;
@@ -370,10 +375,10 @@
     // 띠 궁합
     renderMatch(P.year.branch);
     /* 25 접힌 칸 핵심 한 줄 */
-    var topGroup = T.groups.slice().sort(function (a, b) { return groupCount[b.key] - groupCount[a.key]; })[0];
-    setFoldCore('r-stars', '가장 강한 성향: ' + topGroup.label.replace('의 별', '') + ' ' + groupCount[topGroup.key] + '개');
+    var topGroups = T.groups.filter(function (gr) { return groupCount[gr.key] === gmax; });
+    setFoldCore('r-stars', '가장 강한 성향: ' + topGroups.map(function (gr) { return gr.label.replace('의 별', ''); }).join('·') + ' ' + gmax + '개');
     setFoldCore('r-pillars', gzKo(P.day) + '일주 · ' + r.animal + '띠');
-    setFoldCore('r-elements', '강한 기운 ' + EL_NAME[strongEls[0]] + ' · 약한 기운 ' + EL_NAME[weakest]);
+    setFoldCore('r-elements', '강한 기운 ' + strongEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' · 약한 기운 ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·'));
     var grpCore = SAMHAP.filter(function (g) { return g.indexOf(P.year.branch) >= 0; })[0].filter(function (x) { return x !== P.year.branch; });
     setFoldCore('r-match', '잘 맞는 띠: ' + grpCore.map(function (i) { return S.ANIMALS[i] + '띠'; }).join('·'));
   }
@@ -565,7 +570,7 @@
     var yearMain = yearSc <= 2
       ? (minor ? (LOW_YEAR_MINOR[g] || '새로 벌이기보다 하던 공부를 지키고, 몸과 마음을 먼저 챙기세요.') : (lowYear ? lowYear[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'))
       : yearSc === 3
-        ? '크게 벌이기보다 하던 일을 꾸준히 이어 가고, 점검할 것은 점검하는 해예요. ' + (midYear ? midYear[3] : '')
+        ? (midYear ? midYear[3] : '점검할 것은 점검하는 해예요.')
         : ((minor && YD.body) || G.year || G.text).replace(/^올해는\s*/, '');
     var yearBody = flowText(yearSc, Y + '년') + ' ' + yearMain + extra;
     $('yearText').textContent = yearBody;
@@ -647,20 +652,20 @@
     if (nowIdx >= 0) setFoldCore('r-daeun', '지금은 ' + godEasy(list[nowIdx].god) + '의 시기');
   }
 
-  function productCard(it, el) {
+  function productCard(it, el, reason) {
     var key = EL_KEYS[el];
     var svg = (it.art && window.ITEM_SVG) ? window.ITEM_SVG(it.art, key) : '';
     var img = it.image
-      ? '<div class="pimg has-photo">' + svg + '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>'
+      ? '<div class="pimg has-photo">' + svg + '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></div>'
       : (svg ? '<div class="pimg">' + svg + '</div>' : '');
     var price = it.price ? '<span>' + Number(it.price).toLocaleString('ko-KR') + '원' + (it.rocket ? ' · 로켓배송' : '') + '</span>' : (it.desc ? '<span>' + esc(it.desc) + '</span>' : '');
     // 상품별 파트너스 링크(url)가 있으면 그걸 쓰고, 없으면 그 상품의 쿠팡 검색 결과로 보내요.
     // (예전에는 네 카드가 모두 같은 쿠팡 홈 링크로 가서 눌러도 상품을 찾을 수 없었어요)
     var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
-    if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>링크 준비 중</em></div>';
+    if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + (reason ? '<span class="prod-reason">' + esc(reason) + '</span>' : '') + price + '<em>링크 준비 중</em></div>';
     var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
     var go = it.url ? '쿠팡 가격 보기 →' : '쿠팡에서 검색 →';
-    return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + price + '<em>' + go + '</em></a>';
+    return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + (reason ? '<span class="prod-reason">' + esc(reason) + '</span>' : '') + price + '<em>' + go + '</em></a>';
   }
 
   /* 결과 중간중간 넣는 쿠팡 링크: 자리마다 형식을 바꿔요
@@ -674,7 +679,7 @@
       if (!it || !it.url) { box.hidden = true; box.innerHTML = ''; return; }
       box.className = 'cp-inline ' + forms[i % forms.length];
       var art = it.image
-        ? '<img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+        ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>'
         : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
       var sub = i % forms.length === 0 ? ''
         : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
@@ -696,7 +701,7 @@
       (firstItem ? ', ' + firstItem.title + '부터 골랐어요.' : ' 맞춰 골랐어요.') +
       (weakEls && weakEls.length > 1 ? ' ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요.' : '');
     var items = (C.coupang.products && C.coupang.products[key]) || [];
-    $('products').innerHTML = items.map(function (it) { return productCard(it, el); }).join('');
+    $('products').innerHTML = items.map(function (it, i) { return productCard(it, el, i === 0 ? EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에, ' + it.title : ''); }).join('');
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
@@ -854,9 +859,11 @@
   function armModal() {
     disarmModal();
     if (!C.coupang.popup || !last || modalShownFor === last) return;
-    var shownFor = last, target = $('r-daeun');
-    if (!target) return;
+    var shownFor = last, target = $('r-pillars'), share = $('r-share');
+    if (!target || !share) return;
+    function passedShare() { return share.getBoundingClientRect().bottom < 0; }
     function trigger() {
+      if (!passedShare()) return; // 공유 칸을 지난 뒤에만
       if (modalShownFor === shownFor) return;
       modalShownFor = shownFor;
       disarmModal();
@@ -864,28 +871,22 @@
         if (last === shownFor && !$('result').hidden && $('cpModal').hidden) openModal();
       }, 600);
     }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        if (entries.some(function (e) { return e.isIntersecting; })) trigger();
-      }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-      io.observe(target);
-      modalCleanup = function () { io.disconnect(); };
-    } else {
-      var onScroll = function () {
-        var r = target.getBoundingClientRect();
-        if (r.top < window.innerHeight * 0.85 && r.bottom > 0) trigger();
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      modalCleanup = function () { window.removeEventListener('scroll', onScroll); };
-      onScroll();
-    }
+    var onScroll = function () {
+      var r = target.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9 && r.bottom > 0) trigger();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    modalCleanup = function () { window.removeEventListener('scroll', onScroll); };
+    onScroll();
   }
   function openModal() {
     if (!C.coupang.popup) return;
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
-    $('cpModalText').textContent = '10년 흐름까지 보셨네요. 부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 나의 행운템도 확인해 보세요.';
-    $('cpModalDisc').textContent = C.coupang.disclosure;
-    if (C.coupang.popupLink) $('cpModalLink').href = C.coupang.popupLink;
+    var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
+    $('cpModalText').textContent = '공유까지 보셨네요. ' + EL_NAME[el] + ' 기운이 ' + counts[el] + '개인 내 사주에, ' + (item ? item.title : '행운템') + '부터 확인해 보세요.';
+    $('cpModalDisc').textContent = C.coupang.disclosure + ' 이미지는 참고용이에요.';
+    if (item && item.url) { $('cpModalLink').href = item.url; $('cpModalLink').textContent = '🍀 ' + item.title + ' 쿠팡 가격 보기 →'; }
+    else if (C.coupang.popupLink) $('cpModalLink').href = C.coupang.popupLink;
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
@@ -1301,13 +1302,13 @@
     if (yearRel.s >= 12) strengths.push('띠끼리 아주 잘 맞는 관계라 기본 호흡이 좋아요.');
     if (stemRel.t === '상생') strengths.push('서로 키워 주는 관계라 함께 있을수록 기운이 살아나요.');
     if (fill1 || fill2) strengths.push('부족한 기운을 상대가 채워 주는 보완형 인연이에요.');
-    if (!strengths.length) strengths.push('큰 충돌이 없어 차분히 맞춰 갈 수 있어요.');
+    if (!strengths.length) strengths.push('차분히 맞춰 갈 수 있는 조합이에요.');
     var hasChung = yearRel.t === '충' || dayRel.t === '충';
     if (hasChung) cautions.push('정반대 기운이 있어 의견이 갈릴 때가 있어요. 그날은 결론을 미루고 하루 쉬고 다시 이야기하세요.');
-    else if (yearRel.t === '원진' || dayRel.t === '원진') cautions.push('이유 없이 서운해지기 쉬운 원진 조합이에요. 작은 일은 그날 안에 바로 풀어 주세요.');
+    else if ((yearRel.t === '원진' || dayRel.t === '원진') && stemRel.t !== '상극') cautions.push('이유 없이 서운해지기 쉬운 원진 조합이에요. 작은 일은 그날 안에 바로 풀어 주세요.');
     if (stemRel.t === '상극') cautions.push('한쪽이 주도하기 쉬운 관계예요. 결정은 번갈아 하세요.');
     if (e1 === e2) cautions.push('성향이 닮아 고집 대결이 될 수 있어요. 먼저 양보하는 쪽이 이겨요.');
-    if (!cautions.length) cautions.push('특별한 충돌은 없어요. 익숙함에 표현을 줄이지 않는 게 중요해요.');
+    if (!cautions.length) cautions.push('익숙함에 표현을 줄이지 않는 게 중요해요.');
     var bars = subs.map(function (s) {
       return '<div class="sub-row"><span>' + s[0] + '</span><div class="sub-bar"><i style="width:' + s[1] + '%"></i></div><b>' + s[1] + '점</b></div>';
     }).join('');
@@ -1336,7 +1337,7 @@
       genderHtml += '<h3>결혼·동거하면</h3><p>함께 사는 호흡을 보면, 생활비와 집안일은 역할을 나눠 맡는 쪽이 편해요. 돈 관리는 ' +
         josa((r1.counts[3] >= r2.counts[3]) ? n1 : n2, '이', '가') + ' 맡고, 큰 결정은 함께 상의하세요. 연락 빈도와 혼자 있는 시간도 미리 맞춰 두면 서운함이 줄어요.</p>';
       genderHtml += '<h3>갈등 패턴과 화해법</h3><p>' + ((stemRel.t === '상극' || yearRel.t === '충')
-        ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 30분만 쉬었다가 다시 이야기하면 대부분 풀려요.'
+        ? '부딪힐 때는 말의 강도가 세지기 쉬워요. 그날은 결론을 미루고 하루 쉬고 다시 이야기하세요.'
         : '크게 부딪히는 조합은 아니에요. 다만 속마음을 쌓아 두면 한 번에 터지니 그때그때 말하세요.') + '</p>';
     } else {
       genderHtml += '<div class="match-gender-ask"><span>성별을 고르면 음양 조화·연애·결혼 풀이까지 나와요.</span>' +
@@ -1351,7 +1352,7 @@
     var matchCp = matchCpItem && matchCpItem.url
       ? '<div class="cp-inline cp-f-text match-cp"><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>'
-        + (matchCpItem.image ? '<img class="cp-thumb-sm" src="' + esc(matchCpItem.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
+        + (matchCpItem.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(matchCpItem.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
         + '<span class="cp-inline-text"><b>' + n1 + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + josa(esc(matchCpItem.title), '으로', '로') + ' 채워 보세요</b></span>'
         + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
         + '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p></div>'
@@ -1377,7 +1378,7 @@
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
       '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
       genderHtml +
-      '<h3>오래가는 비결</h3><p>' + (hasChung ? '다툰 날은 결론을 미루고 하루 쉬고 다시 이야기하세요.' : '다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요.') + ' ' + strengths[0] + ' 이 점을 살리면 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
+      '<h3>오래가는 비결</h3><p>' + ((hasChung || stemRel.t === '상극') ? '다툰 날은 결론을 미루고 하루 쉬고 다시 이야기하세요.' : '다툰 날은 그날 안에 풀고, 고마운 일은 말로 표현하세요.') + ' ' + strengths[0] + ' 이 점을 살리면 궁합 점수보다 훨씬 좋은 인연이 돼요.</p>' +
       '</div></details>' +
       matchCp +
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
@@ -1488,7 +1489,10 @@
     var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
     var m = q.get('m');
     if (!m) {
-      try { m = sessionStorage.getItem('shared-match-hash') || ''; if (m) q = new URLSearchParams(m); } catch (e) {}
+      try {
+        m = sessionStorage.getItem('shared-match-hash') || '';
+        if (m) { q = new URLSearchParams(m); m = q.get('m') || m; }
+      } catch (e) {}
     }
     if (m && /^\d{8}-\d{8}$/.test(m)) {
       matchFromShared = true;
@@ -1644,7 +1648,7 @@
     $('leap').checked = !!v.leap; syncCal();
     if (v.hour !== '' && v.hour !== null && v.hour !== undefined) { $('hour').value = String(v.hour); $('minute').value = v.minute || 0; if ($('timeDetails')) $('timeDetails').open = true; }
     syncTime(); syncBirthPreview();
-    run(readForm(), true);
+    run(readForm(), false, function () { var t = $('r-today'); if (t) { if (t._openFold) t._openFold(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
   });
   /* 34 이어 보기: 본 항목 ✓, 안 본 항목 앞으로 */
   (function () {
@@ -1676,6 +1680,7 @@
   })();
   /* 39 결과/궁합에서 뒤로 가면 이전 화면으로 */
   window.addEventListener('popstate', function (e) {
+    if (location.hash) return; // 결과 탭 등 앵커 이동은 결과를 숨기지 않아요
     var view = e.state && e.state.view;
     if (!view && !$('result').hidden) {
       $('result').hidden = true; syncFab();

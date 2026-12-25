@@ -1,4 +1,4 @@
-/* 정적 쿠팡 광고(그리드·큰 CTA)에 실제 상품 사진 넣기 + 관리자 링크 교체 */
+/* 정적 쿠팡 광고: HTML에는 data-product 상품명만 적고, 링크·사진은 config.js에서 채워요 */
 (function () {
   function products() {
     var cfg = window.SITE_CONFIG && window.SITE_CONFIG.coupang;
@@ -8,8 +8,8 @@
     });
     return all;
   }
-  function byUrl(url) {
-    return products().filter(function (p) { return p.url === url; })[0] || null;
+  function byTitle(title) {
+    return products().filter(function (p) { return p.title === title; })[0] || null;
   }
   function photo(p, cls) {
     if (!p || !p.image) return null;
@@ -23,35 +23,47 @@
     img.addEventListener('error', function () { img.remove(); });
     return img;
   }
+  function refLabel() {
+    var s = document.createElement('span');
+    s.className = 'img-ref';
+    s.textContent = '이미지는 참고용';
+    return s;
+  }
   function enhance() {
-    /* 그리드: 링크 주소로 상품을 찾아 썸네일 추가 */
-    document.querySelectorAll('.cp-grid-items a').forEach(function (a) {
-      if (a.querySelector('img')) return;
-      var img = photo(byUrl(a.getAttribute('href')), 'cp-thumb');
-      if (img) a.insertBefore(img, a.firstChild);
-    });
-    /* 큰 CTA 배너: 링크 상품 사진, 없으면 대표 행운템 사진 */
-    var reps = ['무드등 · 캔들 워머', '공기정화 식물 화분', '레드 포인트 지갑', '향초 세트', '실버 액세서리'];
-    document.querySelectorAll('.cp-mega a').forEach(function (a, i) {
-      if (a.querySelector('img')) return;
-      var p = byUrl(a.getAttribute('href'));
-      if (!p || !p.image) {
-        var title = reps[i % reps.length];
-        p = products().filter(function (x) { return x.title === title; })[0];
+    document.querySelectorAll('a[data-product]').forEach(function (a) {
+      var p = byTitle(a.getAttribute('data-product'));
+      if (!p) return;
+      if (p.url) a.href = p.url;
+      var isGrid = a.closest && a.closest('.cp-grid-items');
+      var isMega = a.closest && a.closest('.cp-mega');
+      if ((isGrid || isMega) && !a.querySelector('img')) {
+        var img = photo(p, isGrid ? 'cp-thumb' : 'cp-mega-img');
+        if (img) {
+          if (isGrid) a.insertBefore(img, a.firstChild);
+          else {
+            var text = a.querySelector('.cp-inline-text');
+            if (text) a.insertBefore(img, text); else a.insertBefore(img, a.firstChild);
+          }
+          a.appendChild(refLabel());
+        }
       }
-      var img = photo(p, 'cp-mega-img');
-      if (!img) return;
-      var text = a.querySelector('.cp-inline-text');
-      if (text) a.insertBefore(img, text); else a.insertBefore(img, a.firstChild);
+      var b = a.querySelector('b');
+      if (b && isMega && b.textContent.indexOf(p.title) < 0) b.textContent += ' · ' + p.title;
+      if (b && isGrid && b.textContent.indexOf(p.title) < 0) {
+        var emoji = b.textContent.trim().split(/\s+/)[0];
+        b.textContent = emoji + ' ' + p.title;
+      }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
   else enhance();
 
+  /* 관리자 팝업 링크 교체는 팝업 버튼에만 (배너는 상품명·사진·링크 일치 유지) */
   try {
     var o = JSON.parse(localStorage.getItem('saju-coupang-override-v1') || 'null');
     if (!o || !o.popupLink) return;
     if (!/^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(o.popupLink)) return;
-    document.querySelectorAll('a[href="https://link.coupang.com/a/jJkIlB9XjM"]').forEach(function (a) { a.href = o.popupLink; });
+    var modal = document.getElementById('cpModalLink');
+    if (modal) modal.href = o.popupLink;
   } catch (e) {}
 })();

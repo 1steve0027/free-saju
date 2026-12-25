@@ -34,6 +34,14 @@
   var sender = (from !== null && /^\d{1,2}$/.test(from) && +from < 12) ? +from : null;
   var mine = null, partner = null;
 
+  function josa(word, a, b) {
+    var w = String(word).replace(/\([^)]*\)$/, '');
+    var c = w.charCodeAt(w.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return word + b;
+    var batchim = (c - 0xAC00) % 28;
+    if (a === '으로' && batchim === 8) return word + b;
+    return word + (batchim ? a : b);
+  }
   function ani(i) { return window.ANIMAL_SVG ? window.ANIMAL_SVG(i, S.ANIMALS[i]) : ''; }
   function grid(el, onPick) {
     el.innerHTML = S.ANIMALS.map(function (name, i) {
@@ -64,8 +72,8 @@
       if (shop && item && item.url) {
         shop.innerHTML = '<div class="cp-inline cp-f-text"><a href="' + item.url + '" target="_blank" rel="sponsored nofollow noopener">'
           + '<span class="cp-inline-tag">광고 · 행운템</span>'
-          + (item.image ? '<img class="cp-thumb-sm" src="' + item.image + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
-          + '<span class="cp-inline-text"><b>' + S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + item.title + '으로 기운 채우기</b></span>'
+          + (item.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + item.image + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
+          + '<span class="cp-inline-text"><b>' + S.ANIMALS[mine] + '띠 × ' + S.ANIMALS[partner] + '띠, ' + josa(item.title, '으로', '로') + ' 기운 채우기</b></span>'
           + '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>'
           + '<p class="disc cp-inline-disc">' + cfg.disclosure + '</p></div>';
       }

@@ -187,7 +187,8 @@
   var PHOTO_CREDITS = window.WORLDCUP_PHOTO_CREDITS || {};
   var wcStage = document.getElementById('wcStage'), wc = null;
   var wcQuery = '', wcCat = '전체', wcVisible = 4;
-  var WC_CATS = ['전체', '연애', '음식', '여행', '라이프'];
+  var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '라이프'];
+  var PERSON_GAMES = ['idol','male-idol','female-actor','male-actor','girl-group','boy-group'];
   var WC_PAGE = 12; /* 더보기 한 번에 늘리는 개수 (월드컵이 많아져도 단계적) */
 
   function wcById(id) {
@@ -200,8 +201,24 @@
 
   /* 사진: Wikimedia URL 유지. 목록은 lazy, 대결 화면은 바로 불러온다.
      깨지면 이름+✨ 대체 카드로 바꾼다. */
-  function wcImg(item, cls, eager) {
-    return '<img class="' + cls + '" src="' + esc(item.img) + '" alt="" data-fallback="' + esc(item.t) + '"' +
+  function wcThumb(url, width) {
+    if (!url) return url;
+    if (/upload\.wikimedia\.org/.test(url)) {
+      if (/\/\d+px-/.test(url)) return url.replace(/\/\d+px-/, '/' + width + 'px-');
+      var m = /^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/)([0-9a-f]\/[0-9a-f]{2}\/)([^/?#]+)$/.exec(url);
+      if (m) return m[1] + 'thumb/' + m[2] + m[3] + '/' + width + 'px-' + m[3];
+      return url;
+    }
+    if (/images\.pexels\.com/.test(url)) {
+      var u = url.replace(/([?&])w=\d+/, '$1w=' + width).replace(/([?&])h=\d+&?/, '$1');
+      if (!/[?&]w=/.test(u)) u += (u.indexOf('?') > -1 ? '&' : '?') + 'w=' + width;
+      return u;
+    }
+    if (/images\.unsplash\.com/.test(url)) return url.replace(/([?&])w=\d+/, '$1w=' + width);
+    return url;
+  }
+  function wcImg(item, cls, eager, width) {
+    return '<img class="' + cls + '" src="' + esc(wcThumb(item.img, width || (eager ? 500 : 330))) + '" alt="" data-fallback="' + esc(item.t) + '"' +
       ' loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"' +
       (eager ? ' fetchpriority="high"' : '') + '>';
   }
@@ -226,13 +243,16 @@
     if (!item || !item.img) return;
     var im = new Image();
     im.decoding = 'async';
-    im.src = item.img;
+    im.src = wcThumb(item.img, 500);
   }
 
   /* Wikimedia 파일 페이지 주소: 이미지 URL에서 파일명 추출 */
   function commonsFileUrl(img) {
-    var m = /upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(img || '');
-    return m ? 'https://commons.wikimedia.org/wiki/File:' + m[1] : '';
+    var m = /upload\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(img || '');
+    if (!m) return '';
+    return m[1] === 'commons'
+      ? 'https://commons.wikimedia.org/wiki/File:' + m[2]
+      : 'https://' + m[1] + '.wikipedia.org/wiki/File:' + m[2];
   }
   function licenseUrl(license) {
     var m = /^CC BY (3\.0|4\.0)$/.exec(license || '');
@@ -251,7 +271,8 @@
       var rows = withImg.map(function (it) {
         var c = (game.id === 'idol' && PHOTO_CREDITS[it.t]) || {};
         var fileUrl = commonsFileUrl(it.img);
-        var origUrl = it.src || fileUrl;
+        var pexelsId = /images\.pexels\.com\/photos\/(\d+)\//.exec(it.img || '');
+        var origUrl = fileUrl || (pexelsId ? 'https://www.pexels.com/photo/' + pexelsId[1] + '/' : it.src);
         var orig = origUrl ? ' · <a href="' + esc(origUrl) + '" target="_blank" rel="noopener">원본 페이지</a>' : '';
         if (c.author || c.license) {
           var author = c.author ? esc(c.author) : '작가는 원본 페이지에서 확인';
@@ -264,7 +285,10 @@
         var host = /images\.unsplash\.com/.test(it.img) ? 'Unsplash'
           : /images\.pexels\.com/.test(it.img) ? 'Pexels'
           : /upload\.wikimedia\.org/.test(it.img) ? 'Wikimedia Commons' : '외부 이미지';
-        return '<li><b>' + esc(it.t) + '</b> — ' + host + orig + '</li>';
+        var credit = host === 'Pexels' ? 'Pexels License · 작가는 원본 페이지에서 확인'
+          : host === 'Unsplash' ? 'Unsplash License · 작가는 원본 페이지에서 확인'
+          : '작가·라이선스는 원본 페이지에서 확인';
+        return '<li><b>' + esc(it.t) + '</b> — ' + host + ' · ' + credit + orig + '</li>';
       }).join('');
       html += '<details class="pk-credits"><summary>사진 출처</summary>' +
         '<p>사진은 Wikimedia Commons·Unsplash·Pexels 등에서 가져왔고, 화면 표시에 맞게 잘려 보일 수 있어요. 작가·라이선스는 원본 페이지에서 확인해 주세요.</p>' +
@@ -304,17 +328,27 @@
     return best;
   }
   function coupangHtml(game, winner) {
-    if (game.id !== 'lucky') return '';
+    var shopGames = ['lucky','couple-gift','appliance','plant','car','fashion'];
+    if (shopGames.indexOf(game.id) < 0) return '';
     var cfg = window.SITE_CONFIG && window.SITE_CONFIG.coupang;
+    if (!cfg) return '';
     var p = findCoupangProduct(winner.t);
-    if (!cfg || !p) return '';
+    if (!p) {
+      var q = game.id === 'car' ? winner.t + ' 자동차용품' : winner.t;
+      return '<div class="cp-inline pk-coupang"><a href="https://www.coupang.com/np/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="sponsored nofollow noopener">' +
+        '<span class="cp-inline-tag">광고</span>' +
+        '<span class="cp-inline-text"><b>우승 후보 · ' + esc(winner.t) + '</b>' +
+        '<small>쿠팡에서 ' + esc(q) + ' 검색 결과 보기</small></span>' +
+        '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
+        '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
+    }
     var url = p.url;
     if (!/^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(url || '')) {
       url = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(p.keyword || p.title);
     }
     return '<div class="cp-inline pk-coupang"><a href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<span class="cp-inline-tag">광고</span>' +
-      (p.image ? '<img class="cp-thumb-sm" src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+      (p.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '') +
       '<span class="cp-inline-text"><b>우승 행운템 · ' + esc(p.title) + '</b>' +
       '<small>' + esc(p.desc || '쿠팡에서 보기') + '</small></span>' +
       '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>' +
@@ -340,9 +374,35 @@
   function wcInitialVisible() {
     return (wcQuery || wcCat !== '전체') ? 24 : 4;
   }
+  function wcOrdered(list) {
+    if (wcQuery || wcCat !== '전체') return list;
+    var photo = list.filter(function (w) { return w.items.some(function (it) { return it.img; }); });
+    if (photo.length <= 4) return list;
+    var now = new Date();
+    var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    var start = (day * 4) % photo.length;
+    var featured = [];
+    for (var i = 0; i < 4; i++) featured.push(photo[(start + i) % photo.length]);
+    return featured.concat(list.filter(function (w) { return featured.indexOf(w) < 0; }));
+  }
+  function moveGameAds(personGame) {
+    var before = document.getElementById('cpBeforeGames');
+    var after = document.getElementById('cpAfterGames');
+    var wcSec = document.getElementById('worldcup');
+    var balSec = document.getElementById('balance');
+    if (!before || !after || !wcSec || !balSec || !balSec.parentNode) return;
+    if (personGame) {
+      balSec.parentNode.insertBefore(before, balSec.nextSibling);
+      balSec.parentNode.insertBefore(after, before.nextSibling);
+    } else {
+      wcSec.parentNode.insertBefore(before, wcSec);
+      wcSec.parentNode.insertBefore(after, balSec);
+    }
+  }
   function wcList(opts) {
     opts = opts || {};
     wc = null;
+    moveGameAds(false);
     closePopupEl();
     if (opts.push) navPush({ kind: 'wc-list' }, '#worldcup');
     var cats = WC_CATS.slice();
@@ -353,6 +413,7 @@
       var hay = w.title + w.desc + w.tags + w.items.map(function (it) { return it.t; }).join(' ');
       return hay.indexOf(wcQuery) > -1;
     });
+    filtered = wcOrdered(filtered);
     var visible = filtered.slice(0, wcVisible);
     var cards = visible.map(function (w) {
       var a = w.items[0], b = w.items[1], plays = wcLog(w.id).length;
@@ -435,7 +496,7 @@
       prevWins = n; prevRank = rank;
       var tied = sorted.filter(function (x) { return (wins[x.t] || 0) === n; }).length > 1 && n > 0;
       rows += '<li><span>' + (tied ? '공동 ' : '') + rank + '위</span><b>' + esc(it.e) + ' ' + esc(it.t) +
-        (w.id === 'idol' && it.d ? ' <small class="pk-rank-sub">' + esc(it.d) + '</small>' : '') +
+        (PERSON_GAMES.indexOf(w.id) > -1 && it.d ? ' <small class="pk-rank-sub">' + esc(it.d) + '</small>' : '') +
         '</b><small>우승 ' + n + '회</small></li>';
     });
     wcStage.innerHTML = '<div class="pk-board pk-page"><button type="button" class="pk-back" id="wcBack">← 이전으로</button>' +
@@ -481,6 +542,7 @@
       '<button type="button" class="pk-list-btn" id="wcToList">이상형 월드컵 목록</button></div>' +
       wcFooterHtml(w) + '</div>';
     document.body.appendChild(pop);
+    moveGameAds(PERSON_GAMES.indexOf(w.id) > -1);
     var sel = pop.querySelector('#wcRoundSel'), info = pop.querySelector('#wcRoundInfo');
     function upd() {
       var n = +sel.value, unit = wcUnit(w);
@@ -510,7 +572,7 @@
       wcStart(w, n, { replace: true });
       scrollToId('worldcup');
     });
-    pop.querySelector('#wcGo').focus();
+    pop.querySelector('#wcGo').focus({ preventScroll: true });
   }
   /* 공유 링크 진입: 팝업 전에 월드컵 위치로 스크롤 */
   function wcDetail(id) {
@@ -541,7 +603,7 @@
     wcRender();
   }
   function wcCard(item, side) {
-    var sub = (wc.game.id === 'idol' && item.d)
+    var sub = (PERSON_GAMES.indexOf(wc.game.id) > -1 && item.d)
       ? '<small class="pk-vs-sub">' + esc(item.d) + '</small>' : '';
     return '<button type="button" class="pk-vs-card" data-side="' + side + '" style="background:' + item.g + '">' +
       wcVisual(item, item.img ? 'pk-vs-img' : 'pk-vs-emoji', true) +
@@ -549,6 +611,7 @@
   }
   function wcRender() {
     if (!wc) return;
+    moveGameAds(PERSON_GAMES.indexOf(wc.game.id) > -1);
     if (wc.pool.length === 1 && wc.idx === 0) { wcFinish(); return; }
     navUpdate({ kind: 'wc-battle', id: wc.game.id, snapshot: wcSnapshot() });
     var a = wc.pool[wc.idx], b = wc.pool[wc.idx + 1];
@@ -607,9 +670,10 @@
   }
   function wcWinnerRender(game, winner, rank) {
     wc = null;
+    moveGameAds(PERSON_GAMES.indexOf(game.id) > -1);
     var rows = rank.slice(0, 7).map(function (r) {
       return '<li><span>' + rankLabel(r.roundSize || 2) + '</span><b>' + esc(r.item.e) + ' ' + esc(r.item.t) +
-        (game.id === 'idol' && r.item.d ? ' <small class="pk-rank-sub">' + esc(r.item.d) + '</small>' : '') +
+        (PERSON_GAMES.indexOf(game.id) > -1 && r.item.d ? ' <small class="pk-rank-sub">' + esc(r.item.d) + '</small>' : '') +
         '</b><small>' + esc(r.round) + ' 탈락</small></li>';
     }).join('');
     wcStage.innerHTML = '<div class="pk-board pk-page"><p class="pk-sub">🏆 ' + esc(game.title) + ' 우승</p>' +
