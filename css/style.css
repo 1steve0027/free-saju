@@ -901,3 +901,8 @@ body.menu-open{overflow:hidden}
   .pk-popup{padding:26px 20px 20px}.pk-round-box{margin:0 -20px 18px}
 }
 @media(max-width:400px){.pk-grid{grid-template-columns:1fr}}
+
+.pk-thumb i{overflow:hidden}
+.pk-thumb i img{width:100%;height:100%;object-fit:cover;display:block}
+.pk-vs-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pk-winner-img{width:min(320px,80vw);height:320px;object-fit:cover;border-radius:16px}
