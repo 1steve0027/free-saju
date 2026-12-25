@@ -1,5 +1,5 @@
 {
-  "name": "오늘의 사주 | 무료 사주팔자 풀이",
+  "name": "2027년 운세 무료 사주 | 오늘의 사주",
   "short_name": "오늘의 사주",
   "start_url": "./",
   "scope": "./",
@@ -21,7 +21,7 @@
     }
   ],
   "id": "./",
-  "description": "사주팔자·오늘의 운세·타로점을 무료로 풀어 드려요",
+  "description": "2027년 운세·사주팔자·궁합·타로·이상형 월드컵을 무료로 풀어 드려요",
   "prefer_related_applications": false,
   "shortcuts": [
     {
