@@ -274,7 +274,7 @@ body{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' 
 .form{background:linear-gradient(180deg,rgba(33,26,77,.96),rgba(23,18,58,.96));border:1px solid rgba(170,150,255,.22);box-shadow:0 0 0 1px rgba(170,150,255,.08),0 20px 60px rgba(5,2,25,.7),0 0 60px rgba(143,125,255,.15)}
 .form::before{height:3px;background:linear-gradient(90deg,var(--wood),var(--fire),var(--earth),var(--metal),var(--water));box-shadow:0 0 12px rgba(196,182,255,.7)}
 input[type=text],select{background:#120d33;border-color:var(--line)}
-input[type=text]::placeholder{color:#7c73ad}
+input[type=text]::placeholder{color:#9a8fd0}
 .seg{background:#120d33}
 .seg input:checked+span{background:var(--grad);box-shadow:0 0 16px rgba(196,125,255,.45)}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline-color:#ffcf7d}
