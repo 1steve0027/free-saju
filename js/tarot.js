@@ -1282,6 +1282,13 @@
     renderShop();
     renderNextActions();
     syncDrawButton();
+    // 쿠팡 팝업: 카드 결과 표시 직후 행운템으로 유도해요
+    if (window.showCoupangPopup) {
+      var focusCard = drawn[drawn.length - 1].card;
+      var cpItem = ((C.coupang && C.coupang.products && C.coupang.products[focusCard.el]) || [])[0];
+      window.showCoupangPopup('타로 결과가 나왔어요! 행운템도 확인해 보세요',
+        focusCard.name + ' 카드의 ' + EL_NAME[focusCard.el] + ' 기운 행운템' + (cpItem ? ' ' + cpItem.title : '') + '부터 확인해 보세요. 닫으면 바로 타로 결과를 볼 수 있어요.', cpItem);
+    }
   }
 
   function renderShop() {

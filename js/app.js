@@ -131,7 +131,7 @@
   }
 
   /* ---------- 계산과 출력 ---------- */
-  var last = null, monthData = [], modalShownFor = null, modalTimer = null, modalCleanup = null;
+  var last = null, monthData = [];
 
   function readForm() {
     var pr = +$('place').value, pc = $('place2').hidden ? 0 : +$('place2').value, place = placeOf(pr, pc);
@@ -148,10 +148,9 @@
     };
   }
 
-  function run(o, scroll, onDone) {
+  function run(o, scroll, onDone, fromClick) {
     $('err').textContent = '';
     function fail(msg, focusId) {
-      disarmModal();
       $('result').hidden = true; last = null;
       clearFieldErrors('#sajuForm');
       ['birthErr','genderErr','minuteErr'].forEach(function(id){ if($(id)) $(id).textContent=''; });
@@ -188,8 +187,8 @@
       renderShare(o, r); syncFab();
       if (onDone) onDone();
       if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      // 쿠팡 팝업: 결과를 바로 가리지 않고, 10년 흐름까지 내려본 뒤 한 번만 띄워요
-      armModal();
+      // 쿠팡 팝업: 결과 버튼을 누른 경우에만 결과 표시 직후 바로 띄워요 (공유 링크 수신자는 제외)
+      if (fromClick) openModal();
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
       '사주팔자를 풀어보는 중이에요',
@@ -768,7 +767,7 @@
   ['calS', 'calL', 'leap'].forEach(function (id) { $(id).addEventListener('change', syncBirthPreview); });
   $('sajuForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    run(readForm(), true);
+    run(readForm(), true, null, true);
   });
   // 생년월일 숫자 8자리 빠른 입력 ↔ 연/월/일 선택 동기화
   function syncBirthPreview() {
@@ -850,47 +849,28 @@
   }
   setupFolds();
 
-  /* ---------- 쿠팡 팝업 ---------- */
+  /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
   var lastFocus = null;
-  function disarmModal() {
-    clearTimeout(modalTimer); modalTimer = null;
-    if (modalCleanup) { modalCleanup(); modalCleanup = null; }
-  }
-  function armModal() {
-    disarmModal();
-    if (!C.coupang.popup || !last || modalShownFor === last) return;
-    var shownFor = last, target = $('r-pillars'), share = $('r-share');
-    if (!target || !share) return;
-    function passedShare() { return share.getBoundingClientRect().bottom < 0; }
-    function trigger() {
-      if (!passedShare()) return; // 공유 칸을 지난 뒤에만
-      if (modalShownFor === shownFor) return;
-      modalShownFor = shownFor;
-      disarmModal();
-      modalTimer = setTimeout(function () {
-        if (last === shownFor && !$('result').hidden && $('cpModal').hidden) openModal();
-      }, 600);
-    }
-    var onScroll = function () {
-      var r = target.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.9 && r.bottom > 0) trigger();
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    modalCleanup = function () { window.removeEventListener('scroll', onScroll); };
-    onScroll();
-  }
-  function openModal() {
-    if (!C.coupang.popup) return;
-    var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
-    var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
-    $('cpModalText').textContent = '공유까지 보셨네요. ' + EL_NAME[el] + ' 기운이 ' + counts[el] + '개인 내 사주에, ' + (item ? item.title : '행운템') + '부터 확인해 보세요.';
+  function openCoupangPopup(title, text, item) {
+    if (!C.coupang.popup || !$('cpModal').hidden) return;
+    $('cpModalTitle').textContent = title;
+    $('cpModalText').textContent = text;
     $('cpModalDisc').textContent = C.coupang.disclosure + ' 이미지는 참고용이에요.';
-    if (item && item.url) { $('cpModalLink').href = item.url; $('cpModalLink').textContent = '🍀 ' + item.title + ' 쿠팡 가격 보기 →'; }
-    else if (C.coupang.popupLink) $('cpModalLink').href = C.coupang.popupLink;
+    var link = $('cpModalLink');
+    if (item && item.url) { link.href = item.url; link.textContent = '🍀 ' + item.title + ' 쿠팡 가격·후기 보기 →'; }
+    else if (C.coupang.popupLink) { link.href = C.coupang.popupLink; link.textContent = '🍀 행운템 쿠팡 가격·후기 보기 →'; }
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
     $('cpModalClose').focus();
+  }
+  window.showCoupangPopup = openCoupangPopup;
+  function openModal() {
+    if (!last) return;
+    var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
+    var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
+    openCoupangPopup('결과가 나왔어요! 내 행운템도 확인해 보세요',
+      EL_NAME[el] + ' 기운이 ' + counts[el] + '개인 내 사주에는 ' + (item ? item.title : '행운템') + '부터 확인해 보세요. 닫으면 바로 결과를 볼 수 있어요.', item);
   }
   function closeModal() {
     if ($('cpModal').hidden) return;
@@ -912,7 +892,6 @@
 
   var prevResult = null;
   $('againBtn').addEventListener('click', function () {
-    disarmModal();
     if (last) { prevResult = last; if ($('prevResultBtn')) $('prevResultBtn').hidden = false; }
     $('name').value = ''; $('birth8').value = ''; $('year').value = ''; $('month').value = ''; fillDays();
     $('hour').value = ''; $('minute').value = ''; syncTime();
@@ -1444,6 +1423,8 @@
     });
     try { if (!history.state || history.state.view !== 'match') history.pushState({ view: 'match' }, ''); } catch (e) {}
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!matchFromShared) openCoupangPopup('궁합 결과가 나왔어요! 행운템도 확인해 보세요',
+      ($('mName1').value.trim() || '나') + '에게 부족한 ' + EL_NAME[weak1] + ' 기운을 채워 줄 ' + (matchCpItem ? matchCpItem.title : '행운템') + '부터 확인해 보세요. 닫으면 바로 궁합 결과를 볼 수 있어요.', matchCpItem);
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
       '두 사람의 기운을 맞춰보는 중이에요',
@@ -1648,7 +1629,7 @@
     $('leap').checked = !!v.leap; syncCal();
     if (v.hour !== '' && v.hour !== null && v.hour !== undefined) { $('hour').value = String(v.hour); $('minute').value = v.minute || 0; if ($('timeDetails')) $('timeDetails').open = true; }
     syncTime(); syncBirthPreview();
-    run(readForm(), false, function () { var t = $('r-today'); if (t) { if (t._openFold) t._openFold(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    run(readForm(), false, function () { var t = $('r-today'); if (t) { if (t._openFold) t._openFold(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, true);
   });
   /* 34 이어 보기: 본 항목 ✓, 안 본 항목 앞으로 */
   (function () {
