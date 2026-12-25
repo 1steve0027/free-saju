@@ -18,7 +18,7 @@ var DEFAULTS=[
   '✨|김채원|LE SSERAFIM|https://upload.wikimedia.org/wikipedia/commons/0/0d/Kim_Chaewon_LE_SSERAFIM_220923.jpg',
   '✨|사쿠라|LE SSERAFIM|https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/%EB%AF%B8%EC%95%BC%EC%99%80%ED%82%A4%EC%82%AC%EC%BF%A0%EB%9D%BC.jpg/960px-%EB%AF%B8%EC%95%BC%EC%99%80%ED%82%A4%EC%82%AC%EC%BF%A0%EB%9D%BC.jpg',
   '✨|민지|NewJeans|https://upload.wikimedia.org/wikipedia/commons/7/70/20230905_Minji_%28NewJeans%29.jpg',
-  '✨|하니|NewJeans|https://upload.wikimedia.org/wikipedia/commons/2/2c/20230905_Hanni_%28NewJeans%29.jpg',
+  '✨|화사|MAMAMOO|https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/20230918_Hwasa_%28%ED%99%94%EC%82%AC%29.jpg/960px-20230918_Hwasa_%28%ED%99%94%EC%82%AC%29.jpg',
   '✨|제니|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/d/de/Jennie_Kim_in_November_2023_(Unedited)_(cropped).jpg',
   '✨|지수|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/9/93/Jisoo_in_2022.jpg',
   '✨|로제|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/7/76/Blackpink_Ros%C3%A9_Rimowa_3.jpg',
@@ -28,7 +28,7 @@ var DEFAULTS=[
   '✨|쯔위|TWICE|https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Tzuyu_at_Gucci_Ancora_on_05032024_(3).png/1280px-Tzuyu_at_Gucci_Ancora_on_05032024_(3).png',
   '✨|아이유|솔로|https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/IU_%40_K-Expo_PhotoCall%2C_28_August_2025_02.png/960px-IU_%40_K-Expo_PhotoCall%2C_28_August_2025_02.png']),
  W('ideal','연애','이상형 매력 월드컵','16가지 매력 중 더 끌리는 쪽을 골라 보세요. 마지막까지 남는 매력이 내 이상형 핵심이에요.','이상형,연애,매력',[
-  '💬|다정한 말투|말 한마디가 따뜻해서 마음이 놓이는 사람|https://upload.wikimedia.org/wikipedia/commons/f/f0/Two_young_people_demonstrating_a_lively_conversation.jpg','😂|웃음이 많은|별것 아닌 일에도 같이 웃어 주는 사람|https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Laughing_boy_at_golden_hour.jpg/3840px-Laughing_boy_at_golden_hour.jpg','🧠|똑똑한 대화|이야기할수록 생각이 떠오르는 사람|https://upload.wikimedia.org/wikipedia/commons/a/a3/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg','💪|든든한 체력|운동도 여행도 함께해 주는 사람|https://upload.wikimedia.org/wikipedia/commons/1/1f/USMC-Rich_Froning_Jr.jpg',
+  '💬|다정한 말투|말 한마디가 따뜻해서 마음이 놓이는 사람|https://upload.wikimedia.org/wikipedia/commons/f/f0/Two_young_people_demonstrating_a_lively_conversation.jpg','😂|웃음이 많은|별것 아닌 일에도 같이 웃어 주는 사람|https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Laughing_woman.jpg/960px-Laughing_woman.jpg','🧠|똑똑한 대화|이야기할수록 생각이 떠오르는 사람|https://upload.wikimedia.org/wikipedia/commons/a/a3/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg','💪|든든한 체력|운동도 여행도 함께해 주는 사람|https://upload.wikimedia.org/wikipedia/commons/1/1f/USMC-Rich_Froning_Jr.jpg',
   '🍳|요리 잘하는|집밥 한 상으로 위로해 주는 사람|https://upload.wikimedia.org/wikipedia/commons/f/f8/Agdz-rosino-05.jpg','🎧|취향이 맞는|음악·영화 취향이 겹치는 사람|https://upload.wikimedia.org/wikipedia/commons/2/24/ACL2009SBH.jpg','🌿|차분한 성격|급한 상황에서도 중심을 잡는 사람|https://upload.wikimedia.org/wikipedia/commons/e/ed/Sacred_lotus_Nelumbo_nucifera.jpg','🔥|열정적인|자기 일에 진심인 사람|https://upload.wikimedia.org/wikipedia/commons/1/19/Crack_climbing_in_Indian_Creek%2C_Utah.jpg',
   '🐶|동물 좋아하는|동물 앞에서 부드러워지는 사람|https://upload.wikimedia.org/wikipedia/commons/d/df/The_usual_suspects%2C_redux_._._._Plus_one_additional_dog._%283587242113%29.jpg','✈️|여행 좋아하는|주말이면 떠나자고 하는 사람|https://upload.wikimedia.org/wikipedia/commons/8/88/Urban_backpacking.jpg','🏠|집순이·집돌이|집에서 뒹구는 시간이 행복한 사람|https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg/3840px-2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg','💰|알뜰한 경제관념|돈 관리를 똑소리 나게 하는 사람|https://upload.wikimedia.org/wikipedia/commons/e/e2/Sparschwein_Haspa02.jpg',
   '🎨|감각 있는 스타일|옷차림도 공간도 센스 있는 사람|https://upload.wikimedia.org/wikipedia/commons/a/a6/Carolina_Herrera_AW14_12.jpg','🤝|약속 잘 지키는|말한 건 꼭 지키는 사람|https://upload.wikimedia.org/wikipedia/commons/6/69/Hermandad_-_friendship.jpg','🌙|밤 대화가 잘 통하는|새벽까지 속 얘기를 나누는 사람|https://upload.wikimedia.org/wikipedia/commons/2/22/Astronomy_Amateur_3_V2.jpg','☀️|아침형 부지런함|일찍 일어나 하루를 시작하는 사람|https://upload.wikimedia.org/wikipedia/commons/8/8b/2010-07-20_Black_windup_alarm_clock_face.jpg']),
@@ -90,9 +90,18 @@ var DEFAULTS=[
 ];
 
   /* 추가 월드컵 50개 (js/worldcup-data2.js에서 로드) */
-  (window.WORLDCUP_EXTRA || []).forEach(function (x) {
+  (window.WORLDCUP_EXTRA || []).concat(window.WORLDCUP_EXTRA3 || []).forEach(function (x) {
     DEFAULTS.push(W(x[0], x[1], x[2], x[3], x[4], x[5]));
   });
+  /* 분류 정리: 아이돌은 엔터, 라이프는 세부 분류로 (Claude 100점 설계 W-5·W-7) */
+  var CAT_REMAP = {
+    'idol': '엔터', 'male-idol': '엔터',
+    'animal': '동물·식물', 'cat-breed': '동물·식물', 'dog-breed': '동물·식물', 'flower': '동물·식물', 'plant': '동물·식물',
+    'movie': '문화·여가', 'korean-movie': '문화·여가', 'drama': '문화·여가', 'karaoke': '문화·여가',
+    'retro': '문화·여가', 'instrument': '문화·여가', 'boardgame': '문화·여가', 'sport': '문화·여가', 'hobby': '문화·여가',
+    'tti': '운세·성격', 'star-sign': '운세·성격', 'mbti': '운세·성격', 'color': '운세·성격', 'lucky': '운세·성격', 'gem': '운세·성격'
+  };
+  DEFAULTS.forEach(function (w) { if (CAT_REMAP[w.id]) w.cat = CAT_REMAP[w.id]; });
 
   /* 여자 아이돌 사진 출처 (2026-12-25 Wikimedia Commons 파일 페이지에서 확인)
    * license가 비어 있으면 버전·라이선스를 확정하지 못한 것이므로 화면에는
@@ -124,7 +133,7 @@ var DEFAULTS=[
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
   function sanitize(list) {
-    if (!Array.isArray(list) || !list.length || list.length > 100) return null;
+    if (!Array.isArray(list) || !list.length || list.length > 300) return null;
     var ids = {}, out = [];
     for (var i = 0; i < list.length; i++) {
       var w = list[i];
@@ -163,7 +172,13 @@ var DEFAULTS=[
       var raw = localStorage.getItem('saju-worldcup-override-v1');
       if (raw) {
         var clean = sanitize(JSON.parse(raw));
-        if (clean) return clean;
+        if (clean) {
+          /* 예전 저장본에 없는 새 월드컵은 기본값에서 채워 넣는다 */
+          var have = {};
+          clean.forEach(function (w) { have[w.id] = 1; });
+          DEFAULTS.forEach(function (w) { if (!have[w.id]) clean.push(clone(w)); });
+          return clean;
+        }
       }
     } catch (e) {}
     return clone(DEFAULTS);

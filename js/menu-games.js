@@ -187,14 +187,14 @@
   var PHOTO_CREDITS = window.WORLDCUP_PHOTO_CREDITS || {};
   var wcStage = document.getElementById('wcStage'), wc = null;
   var wcQuery = '', wcCat = '전체', wcVisible = 4;
-  var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '라이프'];
-  var PERSON_GAMES = ['idol','male-idol','female-actor','male-actor','girl-group','boy-group'];
+  var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '동물·식물', '자연·풍경', '문화·여가', '운세·성격', '라이프'];
+  var PERSON_GAMES = ['idol','male-idol','female-actor','male-actor','girl-group','boy-group','female-solo','male-solo','band','hiphop','trot','comedian','variety','drama-male-char','drama-female-char','hollywood-actress','hollywood-actor','soccer-player','baseball-player','basketball-player','golfer','movie-director','classic-singer','idol-gen2'];
   var WC_PAGE = 12; /* 더보기 한 번에 늘리는 개수 (월드컵이 많아져도 단계적) */
 
   function wcById(id) {
     return WORLDCUPS.filter(function (w) { return w.id === id; })[0] || null;
   }
-  function wcUnit(game) { return game && ['idol','male-idol','female-actor','male-actor'].indexOf(game.id) > -1 ? '명' : '개'; }
+  function wcUnit(game) { return game && PERSON_GAMES.indexOf(game.id) > -1 ? '명' : '개'; }
   function roundName(n) { return n === 2 ? '결승' : n === 4 ? '준결승' : n + '강'; }
   function wcLog(id) { try { return JSON.parse(localStorage.getItem('wc-playlog-' + id) || '[]'); } catch (e) { return []; } }
   function wcWins(id) { try { return JSON.parse(localStorage.getItem('wc-wins-' + id) || '{}'); } catch (e) { return {}; } }
@@ -203,7 +203,7 @@
      깨지면 이름+✨ 대체 카드로 바꾼다. */
   function wcThumb(url, width) {
     if (!url) return url;
-    if (/upload\.wikimedia\.org/.test(url)) {
+    if (/(?:upload|thumb)\.wikimedia\.org/.test(url)) {
       if (/\/\d+px-/.test(url)) return url.replace(/\/\d+px-/, '/' + width + 'px-');
       var m = /^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/)([0-9a-f]\/[0-9a-f]{2}\/)([^/?#]+)$/.exec(url);
       if (m) return m[1] + 'thumb/' + m[2] + m[3] + '/' + width + 'px-' + m[3];
@@ -248,7 +248,7 @@
 
   /* Wikimedia 파일 페이지 주소: 이미지 URL에서 파일명 추출 */
   function commonsFileUrl(img) {
-    var m = /upload\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(img || '');
+    var m = /(?:upload|thumb)\.wikimedia\.org\/wikipedia\/([a-z-]+)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(img || '');
     if (!m) return '';
     return m[1] === 'commons'
       ? 'https://commons.wikimedia.org/wiki/File:' + m[2]
@@ -262,7 +262,7 @@
      이 게임 화면에는 광고를 붙이지 않는다. */
   function wcFooterHtml(game) {
     var html = '';
-    if (['idol','male-idol','female-actor','male-actor','girl-group','boy-group'].indexOf(game.id) > -1) {
+    if (PERSON_GAMES.indexOf(game.id) > -1) {
       html += '<p class="pk-fan-notice">이 게임은 소속사·아티스트와 무관한 비공식 팬 콘텐츠예요. ' +
         '사진 삭제 등 요청은 인스타그램 <a href="https://www.instagram.com/saju.narakr/" target="_blank" rel="noopener">@saju.narakr</a> DM으로 보내 주세요.</p>';
     }
@@ -380,9 +380,14 @@
     if (photo.length <= 4) return list;
     var now = new Date();
     var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-    var start = (day * 4) % photo.length;
+    /* 오늘의 네 개: 서로 다른 분류에서 하나씩, 날짜마다 교체 (W-5) */
+    var cats = [];
+    photo.forEach(function (w) { if (cats.indexOf(w.cat) < 0) cats.push(w.cat); });
     var featured = [];
-    for (var i = 0; i < 4; i++) featured.push(photo[(start + i) % photo.length]);
+    for (var i = 0; i < 4 && i < cats.length; i++) {
+      var inCat = photo.filter(function (w) { return w.cat === cats[(day + i) % cats.length]; });
+      featured.push(inCat[day % inCat.length]);
+    }
     return featured.concat(list.filter(function (w) { return featured.indexOf(w) < 0; }));
   }
   function moveGameAds(personGame) {
@@ -570,14 +575,22 @@
       var n = +sel.value;
       closePopupEl();
       wcStart(w, n, { replace: true });
-      scrollToId('worldcup');
+      holdAt('wcStage');
     });
     pop.querySelector('#wcGo').focus({ preventScroll: true });
+  }
+  /* 사진이 늦게 열려 밀려도 위치 유지 (W-3) */
+  function holdAt(id) {
+    scrollToId(id);
+    var n = 0, t = setInterval(function () { scrollToId(id); if (++n >= 8) clearInterval(t); }, 150);
+    ['touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+      window.addEventListener(ev, function () { clearInterval(t); }, { once: true, passive: true });
+    });
   }
   /* 공유 링크 진입: 팝업 전에 월드컵 위치로 스크롤 */
   function wcDetail(id) {
     wcList({ push: false });
-    scrollToId('worldcup');
+    holdAt('wcStage');
     wcRoundPopup(id, { under: { kind: 'wc-list' } });
   }
 

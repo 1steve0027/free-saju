@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>월드컵 사진 검수</title>
+<p id="sum">불러오는 중…</p><div id="list"></div>
+<script src="../js/worldcup-data3.js"></script>
+<script src="../js/worldcup-data2.js"></script>
+<script src="../js/worldcup-data.js"></script>
+<script>
+var all = [], bad = [], done = 0;
+WORLDCUP_DEFAULTS.forEach(function (w) {
+  var h = document.createElement('h3'); h.textContent = w.title; list.append(h);
+  w.items.forEach(function (it) {
+    var f = document.createElement('figure'), m = new Image();
+    f.style = 'display:inline-block;width:150px;margin:4px;vertical-align:top;font-size:13px';
+    m.style = 'width:150px;height:150px;object-fit:cover'; m.referrerPolicy = 'no-referrer';
+    f.append(m, document.createElement('br'), it.t); list.append(f); all.push([m, it, w, f]);
+  });
+});
+function next() {
+  var x = all.shift(); if (!x) return;
+  function end(ok) {
+    done++; if (!ok) { bad.push(x[2].id + ' / ' + x[1].t); x[3].style.background = 'red'; }
+    sum.textContent = done + '장 확인, 실패 ' + bad.length + '장 ' + bad.join(', '); next();
+  }
+  x[0].onload = function () { end(true); }; x[0].onerror = function () { end(false); };
+  if (x[1].img) x[0].src = x[1].img.replace(/\/\d+px-/, '/330px-'); else end(true);
+}
+for (var i = 0; i < 6; i++) next();
+</script>

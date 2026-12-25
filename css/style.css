@@ -1049,3 +1049,9 @@ section[id]{scroll-margin-top:132px}
   .cp-thumb{height:76px}
   .cp-f-mini .pimg{margin:0 auto}
 }
+
+/* Claude 100점 설계 W-4: 목록 카드 버튼·더 보기·분류 탭 한 줄 */
+.pk-start-label{justify-content:center;padding:0 12px;white-space:nowrap}
+.pk-more-btn{background:#4b2fd6;border-color:#4b2fd6;color:#fff}
+.pk-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.pk-tabs button{flex:none}
