@@ -748,9 +748,9 @@
       var f = document.createElement('iframe');
       f.title = '쿠팡 파트너스 배너';
       f.style.width = '100%'; f.style.height = '100%'; f.style.border = '0';
-      f.src = 'https://ads-partners.coupang.com/widgets.html?id=' + box.dataset.cpId +
-        '&template=carousel&trackingCode=AF6912305&subId=&width=' + box.dataset.cpW +
-        '&height=' + box.dataset.cpH + '&tsource=';
+      f.src = 'https://ads-partners.coupang.com/widgets.html?id=' + encodeURIComponent(box.dataset.cpId) +
+        '&template=carousel&trackingCode=AF6912305&subId=&width=' + encodeURIComponent(box.dataset.cpW) +
+        '&height=' + encodeURIComponent(box.dataset.cpH) + '&tsource=';
       var loaded = false;
       f.addEventListener('load', function () { loaded = true; });
       box.appendChild(f);
