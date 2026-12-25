@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>관리자 | 오늘의 사주</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz45">
-<link rel="stylesheet" href="css/style.css?v=20261225zzz45">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz46">
+<link rel="stylesheet" href="css/style.css?v=20261225zzz46">
 <style>
 .admin-wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
 .admin-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}
@@ -85,7 +85,7 @@ textarea#cpJson,textarea#wcJson,textarea#wcBulk{width:100%;min-height:110px;box-
       <div id="cpPreview" hidden></div>
       <h3 style="margin-top:22px">설정 내보내기 / 가져오기</h3>
       <p class="admin-note">내보낸 JSON을 꼼꼼이에게 보내면 전체 방문자용으로 배포할 수 있어요. 다른 기기에서는 가져오기로 붙여넣어 적용해요.</p>
-      <textarea id="cpJson" placeholder="내보내기 결과가 여기 나와요. 가져올 때는 JSON을 붙여넣으세요."></textarea>
+      <textarea id="cpJson" aria-label="쿠팡 설정 JSON" placeholder="내보내기 결과가 여기 나와요. 가져올 때는 JSON을 붙여넣으세요."></textarea>
       <div class="cp-row" style="margin-top:8px">
         <button class="btn" type="button" id="cpExport">설정 내보내기</button>
         <button class="btn" type="button" id="cpImport">가져오기 적용</button>
@@ -121,7 +121,7 @@ textarea#cpJson,textarea#wcJson,textarea#wcBulk{width:100%;min-height:110px;box-
       </div>
       <h3 style="margin-top:22px">후보 일괄 추가</h3>
       <p class="admin-note">한 줄에 하나씩, <b>이모지|후보 이름|설명</b> 형식으로 넣어 주세요. 설명은 없어도 돼요.</p>
-      <textarea id="wcBulk" placeholder="🍜|라면|밤에 끓여 먹는 그 맛&#10;🍗|치킨|바삭한 튀김옷"></textarea>
+      <textarea id="wcBulk" aria-label="월드컵 후보 일괄 추가" placeholder="🍜|라면|밤에 끓여 먹는 그 맛&#10;🍗|치킨|바삭한 튀김옷"></textarea>
       <div class="cp-row" style="margin-top:8px">
         <button class="btn" type="button" id="wcBulkAdd">일괄 추가하기</button>
       </div>
@@ -132,7 +132,7 @@ textarea#cpJson,textarea#wcJson,textarea#wcBulk{width:100%;min-height:110px;box-
       </div>
       <h3 style="margin-top:22px">설정 내보내기 / 가져오기</h3>
       <p class="admin-note">내보낸 JSON을 꼼꼼이에게 보내면 전체 방문자용으로 배포할 수 있어요. 다른 기기에서는 가져오기로 붙여넣어 적용해요.</p>
-      <textarea id="wcJson" placeholder="내보내기 결과가 여기 나와요. 가져올 때는 JSON을 붙여넣으세요."></textarea>
+      <textarea id="wcJson" aria-label="월드컵 설정 JSON" placeholder="내보내기 결과가 여기 나와요. 가져올 때는 JSON을 붙여넣으세요."></textarea>
       <div class="cp-row" style="margin-top:8px">
         <button class="btn" type="button" id="wcExport">설정 내보내기</button>
         <button class="btn" type="button" id="wcImport">가져오기 적용</button>
@@ -142,11 +142,11 @@ textarea#cpJson,textarea#wcJson,textarea#wcBulk{width:100%;min-height:110px;box-
     </div>
   </section>
 </main>
-<script src="js/config.js?v=20261225zzz45"></script>
-<script src="js/worldcup-data3.js?v=20261225zzz45"></script>
-<script src="js/worldcup-data2.js?v=20261225zzz45"></script>
-<script src="js/worldcup-data.js?v=20261225zzz45"></script>
-<script src="js/admin-worldcup.js?v=20261225zzz45"></script>
+<script src="js/config.js?v=20261225zzz46"></script>
+<script src="js/worldcup-data3.js?v=20261225zzz46"></script>
+<script src="js/worldcup-data2.js?v=20261225zzz46"></script>
+<script src="js/worldcup-data.js?v=20261225zzz46"></script>
+<script src="js/admin-worldcup.js?v=20261225zzz46"></script>
 <script>
 (function () {
   'use strict';
