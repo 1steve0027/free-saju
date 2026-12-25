@@ -49,34 +49,34 @@ window.SITE_CONFIG = {
     // 상품마다 다른 쿠팡 파트너스 링크를 만들면 url에 넣으세요. art는 그림 이름, image에 사진 주소를 넣으면 그림 대신 사진이 나와요.
     products: {
       wood: [
-        { title: '공기정화 식물 화분', art: 'plant', keyword: '공기정화 식물 화분', desc: '책상 위 초록 기운', url: 'https://link.coupang.com/a/jKBjozN0KG', image: 'https://images.pexels.com/photos/18294113/pexels-photo-18294113.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '그린 컬러 텀블러', art: 'tumblerG', keyword: '그린 컬러 텀블러', desc: '매일 쓰는 초록 소품', url: 'https://link.coupang.com/a/jKBkbizcZg', image: 'https://images.pexels.com/photos/27045220/pexels-photo-27045220/free-photo-of-femme-tasse-main-porter.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '편백 디퓨저', art: 'diffuser', keyword: '편백 디퓨저', desc: '숲 향으로 채우는 나무 기운', url: 'https://link.coupang.com/a/jKBlsc3mVg', image: 'https://images.pexels.com/photos/18987029/pexels-photo-18987029.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '산책용 운동화', art: 'shoe', keyword: '산책용 운동화', desc: '아침 걷기 습관 만들기', url: 'https://link.coupang.com/a/jKBmtGZnjw', image: 'https://images.pexels.com/photos/2787249/pexels-photo-2787249.jpeg?auto=compress&cs=tinysrgb&w=800' }
+        { title: '공기정화 식물 화분', art: 'plant', keyword: '공기정화 식물 화분', desc: '책상 위 초록 기운', url: 'https://link.coupang.com/a/jKBjozN0KG', image: 'https://images.pexels.com/photos/18294113/pexels-photo-18294113.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '그린 컬러 텀블러', art: 'tumblerG', keyword: '그린 컬러 텀블러', desc: '매일 쓰는 초록 소품', url: 'https://link.coupang.com/a/jKBkbizcZg', image: 'https://images.pexels.com/photos/27045220/pexels-photo-27045220/free-photo-of-femme-tasse-main-porter.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '편백 디퓨저', art: 'diffuser', keyword: '편백 디퓨저', desc: '숲 향으로 채우는 나무 기운', url: 'https://link.coupang.com/a/jKBlsc3mVg', image: 'https://images.pexels.com/photos/18987029/pexels-photo-18987029.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '산책용 운동화', art: 'shoe', keyword: '산책용 운동화', desc: '아침 걷기 습관 만들기', url: 'https://link.coupang.com/a/jKBmtGZnjw', image: 'https://images.pexels.com/photos/2787249/pexels-photo-2787249.jpeg?auto=compress&cs=tinysrgb&w=360' }
       ],
       fire: [
-        { title: '무드등 · 캔들 워머', art: 'lamp', keyword: '무드등', desc: '따뜻한 빛으로 채우는 불 기운', url: 'https://link.coupang.com/a/jKBnsvYokC', image: 'https://images.pexels.com/photos/31236093/pexels-photo-31236093/free-photo-of-cozy-home-ambience-with-lit-candle-and-modern-lamp.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '레드 포인트 지갑', art: 'wallet', keyword: '레드 포인트 지갑', desc: '붉은색 행운 아이템', url: 'https://link.coupang.com/a/jKBoiicZtQ', image: 'https://images.pexels.com/photos/6651189/pexels-photo-6651189.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '향초 세트', art: 'candle', keyword: '향초 세트', desc: '저녁을 밝히는 작은 불', url: 'https://link.coupang.com/a/jKBo0Q3pEy', image: 'https://images.pexels.com/photos/5782655/pexels-photo-5782655.jpeg?auto=compress&cs=tinysrgb&w=800' },
+        { title: '무드등 · 캔들 워머', art: 'lamp', keyword: '무드등', desc: '따뜻한 빛으로 채우는 불 기운', url: 'https://link.coupang.com/a/jKBnsvYokC', image: 'https://images.pexels.com/photos/31236093/pexels-photo-31236093/free-photo-of-cozy-home-ambience-with-lit-candle-and-modern-lamp.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '레드 포인트 지갑', art: 'wallet', keyword: '레드 포인트 지갑', desc: '붉은색 행운 아이템', url: 'https://link.coupang.com/a/jKBoiicZtQ', image: 'https://images.pexels.com/photos/6651189/pexels-photo-6651189.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '향초 세트', art: 'candle', keyword: '향초 세트', desc: '저녁을 밝히는 작은 불', url: 'https://link.coupang.com/a/jKBo0Q3pEy', image: 'https://images.pexels.com/photos/5782655/pexels-photo-5782655.jpeg?auto=compress&cs=tinysrgb&w=360' },
         { title: '전기 찜질팩', art: 'heatpack', keyword: '전기 찜질팩', desc: '몸을 따뜻하게', url: 'https://link.coupang.com/a/jKBpKEsYzA', image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Electric_heating_pad.jpg/960px-Electric_heating_pad.jpg' }
       ],
       earth: [
-        { title: '도자기 머그컵', art: 'mug', keyword: '도자기 머그컵', desc: '흙으로 빚은 생활 소품', url: 'https://link.coupang.com/a/jKBqvSYxxc', image: 'https://images.pexels.com/photos/20843712/pexels-photo-20843712/free-photo-of-taza-copa-naturaleza-muerta-encargarse-de.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '잡곡 선물 세트', art: 'grain', keyword: '잡곡 선물 세트', desc: '든든한 흙 기운 식탁', url: 'https://link.coupang.com/a/jKBrutrX7k', image: 'https://images.pexels.com/photos/3737645/pexels-photo-3737645.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '수납 정리함', art: 'box', keyword: '수납 정리함', desc: '집을 정돈하는 습관', url: 'https://link.coupang.com/a/jKBsBJFx9g', image: 'https://images.pexels.com/photos/3912293/pexels-photo-3912293.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '베이지 쿠션', art: 'cushion', keyword: '베이지 쿠션', desc: '편안한 노란빛 공간', url: 'https://link.coupang.com/a/jKBtGfXjOK', image: 'https://images.pexels.com/photos/37023127/pexels-photo-37023127/free-photo-of-cozy-sofa-with-neutral-colored-throw-pillows.jpeg?auto=compress&cs=tinysrgb&w=800' }
+        { title: '도자기 머그컵', art: 'mug', keyword: '도자기 머그컵', desc: '흙으로 빚은 생활 소품', url: 'https://link.coupang.com/a/jKBqvSYxxc', image: 'https://images.pexels.com/photos/20843712/pexels-photo-20843712/free-photo-of-taza-copa-naturaleza-muerta-encargarse-de.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '잡곡 선물 세트', art: 'grain', keyword: '잡곡 선물 세트', desc: '든든한 흙 기운 식탁', url: 'https://link.coupang.com/a/jKBrutrX7k', image: 'https://images.pexels.com/photos/3737645/pexels-photo-3737645.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '수납 정리함', art: 'box', keyword: '수납 정리함', desc: '집을 정돈하는 습관', url: 'https://link.coupang.com/a/jKBsBJFx9g', image: 'https://images.pexels.com/photos/3912293/pexels-photo-3912293.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '베이지 쿠션', art: 'cushion', keyword: '베이지 쿠션', desc: '편안한 노란빛 공간', url: 'https://link.coupang.com/a/jKBtGfXjOK', image: 'https://images.pexels.com/photos/37023127/pexels-photo-37023127/free-photo-of-cozy-sofa-with-neutral-colored-throw-pillows.jpeg?auto=compress&cs=tinysrgb&w=360' }
       ],
       metal: [
-        { title: '실버 액세서리', art: 'ring', keyword: '실버 액세서리', desc: '흰빛·은빛으로 채우는 쇠 기운', url: 'https://link.coupang.com/a/jKBuIbudjw', image: 'https://images.pexels.com/photos/3214241/pexels-photo-3214241.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '스테인리스 텀블러', art: 'tumblerS', keyword: '스테인리스 텀블러', desc: '단단한 금속 소품', url: 'https://link.coupang.com/a/jKBvMGDAsK', image: 'https://images.pexels.com/photos/3887709/pexels-photo-3887709.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '다이어리 · 플래너', art: 'diary', keyword: '다이어리', desc: '계획을 세우는 정리 습관', url: 'https://link.coupang.com/a/jKBwQ4jtF6', image: 'https://images.pexels.com/photos/5124881/pexels-photo-5124881.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '화이트 무드 탁상시계', art: 'clock', keyword: '화이트 무드 탁상시계', desc: '깔끔한 하루 정리', url: 'https://link.coupang.com/a/jKBxXAxl00', image: 'https://images.pexels.com/photos/15988974/pexels-photo-15988974.jpeg?auto=compress&cs=tinysrgb&w=800' }
+        { title: '실버 액세서리', art: 'ring', keyword: '실버 액세서리', desc: '흰빛·은빛으로 채우는 쇠 기운', url: 'https://link.coupang.com/a/jKBuIbudjw', image: 'https://images.pexels.com/photos/3214241/pexels-photo-3214241.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '스테인리스 텀블러', art: 'tumblerS', keyword: '스테인리스 텀블러', desc: '단단한 금속 소품', url: 'https://link.coupang.com/a/jKBvMGDAsK', image: 'https://images.pexels.com/photos/3887709/pexels-photo-3887709.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '다이어리 · 플래너', art: 'diary', keyword: '다이어리', desc: '계획을 세우는 정리 습관', url: 'https://link.coupang.com/a/jKBwQ4jtF6', image: 'https://images.pexels.com/photos/5124881/pexels-photo-5124881.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '화이트 무드 탁상시계', art: 'clock', keyword: '화이트 무드 탁상시계', desc: '깔끔한 하루 정리', url: 'https://link.coupang.com/a/jKBxXAxl00', image: 'https://images.pexels.com/photos/15988974/pexels-photo-15988974.jpeg?auto=compress&cs=tinysrgb&w=360' }
       ],
       water: [
-        { title: '가습기', art: 'humid', keyword: '가습기', desc: '촉촉하게 채우는 물 기운', url: 'https://link.coupang.com/a/jKBy9jT2aG', image: 'https://images.pexels.com/photos/18507871/pexels-photo-18507871.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '미니 어항 · 수경 재배', art: 'bowl', keyword: '미니 어항', desc: '물이 흐르는 작은 정원', url: 'https://link.coupang.com/a/jKBz4N2C16', image: 'https://images.pexels.com/photos/8434731/pexels-photo-8434731.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '입욕제 세트', art: 'bath', keyword: '입욕제 세트', desc: '반신욕으로 쉬어 가기', url: 'https://link.coupang.com/a/jKBAVaKwN2', image: 'https://images.pexels.com/photos/373985/pexels-photo-373985.jpeg?auto=compress&cs=tinysrgb&w=800' },
-        { title: '수면 안대 · 베개', art: 'mask', keyword: '수면 안대', desc: '깊은 잠으로 충전', url: 'https://link.coupang.com/a/jKBBCSemwC', image: 'https://images.pexels.com/photos/9832083/pexels-photo-9832083.jpeg?auto=compress&cs=tinysrgb&w=800' }
+        { title: '가습기', art: 'humid', keyword: '가습기', desc: '촉촉하게 채우는 물 기운', url: 'https://link.coupang.com/a/jKBy9jT2aG', image: 'https://images.pexels.com/photos/18507871/pexels-photo-18507871.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '미니 어항 · 수경 재배', art: 'bowl', keyword: '미니 어항', desc: '물이 흐르는 작은 정원', url: 'https://link.coupang.com/a/jKBz4N2C16', image: 'https://images.pexels.com/photos/8434731/pexels-photo-8434731.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '입욕제 세트', art: 'bath', keyword: '입욕제 세트', desc: '반신욕으로 쉬어 가기', url: 'https://link.coupang.com/a/jKBAVaKwN2', image: 'https://images.pexels.com/photos/373985/pexels-photo-373985.jpeg?auto=compress&cs=tinysrgb&w=360' },
+        { title: '수면 안대 · 베개', art: 'mask', keyword: '수면 안대', desc: '깊은 잠으로 충전', url: 'https://link.coupang.com/a/jKBBCSemwC', image: 'https://images.pexels.com/photos/9832083/pexels-photo-9832083.jpeg?auto=compress&cs=tinysrgb&w=360' }
       ]
     }
   }
