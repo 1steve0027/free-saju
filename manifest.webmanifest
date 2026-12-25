@@ -22,5 +22,47 @@
   ],
   "id": "./",
   "description": "사주팔자·오늘의 운세·타로점을 무료로 풀어 드려요",
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "2027년 운세",
+      "url": "./#form",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "타로 보기",
+      "url": "./#tarot",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "궁합 보기",
+      "url": "./#matchForm",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "이상형 월드컵",
+      "url": "./#worldcup",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
 }
