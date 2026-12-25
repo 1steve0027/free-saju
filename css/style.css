@@ -1020,3 +1020,11 @@ body:has(#fabShare:not([hidden])) .music-btn{bottom:auto}
 .cp-grid-items b{display:block;font-size:16px}
 .cp-grid-items span{color:#ff9d7a;font-weight:800;font-size:14px}
 @media(max-width:480px){.cp-grid-items{grid-template-columns:1fr}.cp-mega .cp-inline-go{align-self:stretch;text-align:center}}
+
+/* 쿠팡 광고 실제 상품 사진 */
+.pimg.has-photo{position:relative}
+.pimg.has-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cp-thumb{display:block;width:100%;height:110px;object-fit:cover;border-radius:10px;margin-bottom:10px;background:var(--soft)}
+.cp-thumb-sm{flex:none;width:64px;height:64px;object-fit:cover;border-radius:12px;background:var(--soft)}
+.cp-mega-img{flex:none;width:92px;height:92px;object-fit:cover;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+@media(max-width:480px){.cp-thumb{height:130px}.cp-mega-img{width:100%;height:150px}.cp-thumb-sm{width:56px;height:56px}}

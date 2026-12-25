@@ -314,6 +314,7 @@
     }
     return '<div class="cp-inline pk-coupang"><a href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<span class="cp-inline-tag">광고</span>' +
+      (p.image ? '<img class="cp-thumb-sm" src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
       '<span class="cp-inline-text"><b>우승 행운템 · ' + esc(p.title) + '</b>' +
       '<small>' + esc(p.desc || '쿠팡에서 보기') + '</small></span>' +
       '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>' +

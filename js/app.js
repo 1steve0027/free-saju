@@ -649,8 +649,10 @@
 
   function productCard(it, el) {
     var key = EL_KEYS[el];
-    var img = it.image ? '<img src="' + esc(it.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-      : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, key) + '</div>' : '');
+    var svg = (it.art && window.ITEM_SVG) ? window.ITEM_SVG(it.art, key) : '';
+    var img = it.image
+      ? '<div class="pimg has-photo">' + svg + '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>'
+      : (svg ? '<div class="pimg">' + svg + '</div>' : '');
     var price = it.price ? '<span>' + Number(it.price).toLocaleString('ko-KR') + '원' + (it.rocket ? ' · 로켓배송' : '') + '</span>' : (it.desc ? '<span>' + esc(it.desc) + '</span>' : '');
     // 상품별 파트너스 링크(url)가 있으면 그걸 쓰고, 없으면 그 상품의 쿠팡 검색 결과로 보내요.
     // (예전에는 네 카드가 모두 같은 쿠팡 홈 링크로 가서 눌러도 상품을 찾을 수 없었어요)
@@ -671,8 +673,9 @@
       var it = items && items.length ? items[i % items.length] : null;
       if (!it || !it.url) { box.hidden = true; box.innerHTML = ''; return; }
       box.className = 'cp-inline ' + forms[i % forms.length];
-      var art = (i % forms.length === 1 && it.art && window.ITEM_SVG)
-        ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '';
+      var art = it.image
+        ? '<img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">'
+        : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
       var sub = i % forms.length === 0 ? ''
         : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
       var go = i % forms.length === 2 ? '→' : '쿠팡 가격 보기 →';
@@ -1348,6 +1351,7 @@
     var matchCp = matchCpItem && matchCpItem.url
       ? '<div class="cp-inline cp-f-text match-cp"><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>'
+        + (matchCpItem.image ? '<img class="cp-thumb-sm" src="' + esc(matchCpItem.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '')
         + '<span class="cp-inline-text"><b>' + n1 + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + josa(esc(matchCpItem.title), '으로', '로') + ' 채워 보세요</b></span>'
         + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
         + '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p></div>'
