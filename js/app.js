@@ -1088,6 +1088,11 @@
     if (loveBtn) loveBtn.click();
     $('tarot').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  ['mName1', 'mBirth1', 'mName2', 'mBirth2'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('matchBtn').click(); }
+    });
+  });
   $('matchBtn').addEventListener('click', function () {
     var b1 = parseBirth8($('mBirth1').value), b2 = parseBirth8($('mBirth2').value);
     function matchFail(msg, focusId) {
@@ -1194,7 +1199,7 @@
     var matchCp = matchCpItem && matchCpItem.url
       ? '<div class="cp-inline cp-f-text match-cp"><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>'
-        + '<span class="cp-inline-text"><b>두 사람에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + esc(matchCpItem.title) + '으로 채워 보세요</b></span>'
+        + '<span class="cp-inline-text"><b>' + n1 + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + josa(esc(matchCpItem.title), '으로', '로') + ' 채워 보세요</b></span>'
         + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
         + '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p></div>'
       : '';
