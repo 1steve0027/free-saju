@@ -1241,3 +1241,6 @@ input::placeholder{color:#cdbfff;opacity:1}
 .head-visitor img{display:block;height:20px;width:auto;border-radius:4px}
 @media(max-width:400px){.head-visitor{padding:4px 7px;gap:4px}.head-visitor img{height:18px}.top-left{gap:8px}.logo{font-size:16px}}
 @media(max-width:340px){.head-visitor>span{display:none}}
+
+/* 2026-12-26 새벽 Claude 검토: 궁합 총점이 상단 메뉴에 가리지 않게 */
+#matchResult,#tarotResult{scroll-margin-top:84px}

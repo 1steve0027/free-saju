@@ -716,7 +716,7 @@
         ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>'
         : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
       var sub = '<small>' + EL_NAME[el] + ' 기운을 채우려고 골랐어요' + (it.desc ? ' · ' + esc(it.desc) : '') + '</small>';
-      var go = i % forms.length === 2 ? '→' : '쿠팡 가격 보기 →';
+      var go = '쿠팡 가격 보기 →';
       box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
         + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
