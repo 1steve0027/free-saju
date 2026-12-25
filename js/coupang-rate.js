@@ -2,7 +2,7 @@
  * 이름·생년월일·상품명은 보내지 않고 고정된 카운터 이름만 사용해요. */
 (function () {
   'use strict';
-  if (navigator.webdriver || /bot|crawler|spider|preview|headless/i.test(navigator.userAgent || '')) return;
+  if (!window.fetch || navigator.webdriver || /bot|crawler|spider|preview|headless/i.test(navigator.userAgent || '')) return;
   var BASE = 'https://abacus.jasoncameron.dev';
   var NS = 'free-saju-kro-kr';
   function once(key) {

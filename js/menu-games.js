@@ -189,6 +189,42 @@
   /* ---------- 이상형 월드컵 ---------- */
   var WORLDCUPS = window.getWorldcups ? window.getWorldcups() : [];
   var PHOTO_CREDITS = window.WORLDCUP_PHOTO_CREDITS || {};
+  var wcDataReady = !!window.getWorldcups, wcDataLoading = null;
+  function wcLoadData() {
+    if (wcDataReady) return Promise.resolve();
+    if (wcDataLoading) return wcDataLoading;
+    var q = '';
+    try { q = new URL(document.currentScript.src).search; } catch (e) {}
+    var files = ['js/worldcup-data3.js', 'js/worldcup-data2.js', 'js/worldcup-data.js'];
+    wcDataLoading = files.reduce(function (p, f) {
+      return p.then(function () {
+        return new Promise(function (resolve, reject) {
+          var sc = document.createElement('script');
+          sc.src = f + q; sc.onload = resolve; sc.onerror = reject;
+          document.head.appendChild(sc);
+        });
+      });
+    }, Promise.resolve()).then(function () {
+      WORLDCUPS = window.getWorldcups ? window.getWorldcups() : [];
+      PHOTO_CREDITS = window.WORLDCUP_PHOTO_CREDITS || {};
+      wcDataReady = true;
+    });
+    return wcDataLoading;
+  }
+  function wcInit() {
+    if (!wcStage) return;
+    var m = /^#worldcup-([a-z0-9-]+)$/.exec(location.hash || '');
+    if (m && wcById(m[1])) wcDetail(m[1]);
+    else wcList({ push: false });
+  }
+  function wcEnsure() {
+    if (!wcStage) return Promise.resolve();
+    if (wcDataReady) { if (!wcStage.innerHTML) wcInit(); return Promise.resolve(); }
+    if (!wcStage.innerHTML) wcStage.innerHTML = '<p class="hint" style="text-align:center;padding:24px">월드컵 불러오는 중이에요…</p>';
+    return wcLoadData().then(wcInit).catch(function () {
+      wcStage.innerHTML = '<p class="hint" style="text-align:center;padding:24px">월드컵을 불러오지 못했어요. 새로고침해 주세요.</p>';
+    });
+  }
   var wcStage = document.getElementById('wcStage'), wc = null;
   var wcQuery = '', wcCat = '전체', wcVisible = 4;
   var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '동물·식물', '문화·여가', '운세·성격', '라이프'];
@@ -1001,9 +1037,16 @@
 
   /* ---------- 초기 진입 / 공유 링크 ---------- */
   if (wcStage) {
-    var m = /^#worldcup-([a-z0-9-]+)$/.exec(location.hash || '');
-    if (m && wcById(m[1])) wcDetail(m[1]);
-    else wcList({ push: false });
+    if (/^#worldcup/.test(location.hash || '')) wcEnsure();
+    else if ('IntersectionObserver' in window) {
+      var wcIo = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { wcIo.disconnect(); wcEnsure(); }
+      }, { rootMargin: '900px 0px' });
+      wcIo.observe(document.getElementById('worldcup') || wcStage);
+    } else wcEnsure();
+    document.querySelectorAll('a[href="#worldcup"]').forEach(function (a) {
+      a.addEventListener('click', function () { wcEnsure(); });
+    });
   }
   if (balStage) {
     var bm = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(location.hash || '');
@@ -1018,10 +1061,13 @@
     if (Date.now() < suppressHashUntil) return;
     var h = location.hash || '';
     var wm = /^#worldcup-([a-z0-9-]+)$/.exec(h);
-    if (wm && wcStage && wcById(wm[1])) {
-      var cur = navCurrent();
-      if (cur && (cur.kind === 'wc-popup' || cur.kind === 'wc-battle' || cur.kind === 'wc-winner') && cur.id === wm[1]) return;
-      wcDetail(wm[1]);
+    if (wm && wcStage) {
+      wcEnsure().then(function () {
+        if (!wcById(wm[1])) return;
+        var cur = navCurrent();
+        if (cur && (cur.kind === 'wc-popup' || cur.kind === 'wc-battle' || cur.kind === 'wc-winner') && cur.id === wm[1]) return;
+        wcDetail(wm[1]);
+      });
       return;
     }
     var bmm = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(h);
