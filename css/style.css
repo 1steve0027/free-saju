@@ -1074,7 +1074,7 @@ section[id]{scroll-margin-top:0}
 }
 /* S-3/G-5/T-6 결과 팝업: 아래 46% 안에, 결론은 위에 또렷하게 */
 @media(max-width:560px){
-  #cpModal .modal-back{background:linear-gradient(180deg,rgba(5,3,20,0) 40%,rgba(5,3,20,.75) 60%);backdrop-filter:none}
+  #cpModal .modal-back{background:linear-gradient(180deg,rgba(5,3,20,0) 52%,rgba(5,3,20,.75) 64%);backdrop-filter:none}
   #cpModal .modal-box{max-height:46dvh;overflow:auto;padding:14px 16px calc(10px + env(safe-area-inset-bottom));gap:8px}
   #cpModal .modal-badge{display:none}
   #cpModal h2{font-size:18px;padding-right:36px;text-align:left}

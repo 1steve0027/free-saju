@@ -377,7 +377,7 @@
   /* T-2 단정하면 안 되는 질문 */
   function safetyLine(q) {
     if (!q) return null;
-    if (/죽고\s*싶|사라지고\s*싶|자살|자해(하|를|할|충동)|목숨을\s*끊|살기\s*싫|죽어\s*버리/.test(q))
+    if (/죽고\s*싶|죽을까|죽어야|죽는\s*게\s*나|사라지고\s*싶|없어지고\s*싶|자살|자해(하|를|할|충동)?|목숨을\s*끊|살기\s*(싫|힘들)|살고\s*싶지\s*않|그만\s*살고\s*싶|더\s*(는\s*)?살\s*(이유|자신)|살\s*이유가\s*없|죽어\s*버리|(다|모든\s*걸|인생을?|삶을)\s*끝내고\s*싶|극단적\s*선택|뛰어내리|세상을\s*떠나고\s*싶/.test(q))
       return { crisis: true, text: '많이 힘드신가요? 지금 바로 이야기할 수 있는 곳이 있어요. 자살예방상담전화 109 (24시간)' };
     if (/임신|출산|유산|난임|시험관|아기|(아이|둘째|셋째|자녀).{0,6}(생기|생길|가지|가질|낳)/.test(q))
       return { text: '이 질문에는 예·아니요로 답하지 않아요. 궁금한 점은 병원에서 확인해 주세요.' };
@@ -1330,6 +1330,8 @@
       } else {
         advice = polarity(d) > 0 ? M.advice[i] : polarity(d) < 0 ? M.adviceNeg[i] : (M.adviceNeu || M.advice)[i];
       }
+      /* T-2 건강·임신·투자·법 질문에는 카드로 결정하라고 권하지 않아요 */
+      if (safe) advice = '카드 뜻은 마음을 정리하는 참고로만 봐 주세요.';
       return '<div class="t-read"><h3>' + M.pos[i] + ' · ' + esc(d.card.name) + ' <span class="tdir' + (d.reversed ? ' rev' : '') + '">' + dirLabel(d) + '</span></h3>' +
         '<p class="t-kw">' + esc(d.card.kw) + '</p><p>' + esc(meaningFor(d, i, seen)) + ' ' + advice + '</p></div>';
     }).join('');
