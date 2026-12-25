@@ -67,7 +67,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 .seg span{display:block;padding:9px 0;font-size:15px;border-radius:9px;transition:background .15s}
 .seg input:checked+span{background:var(--jade);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(13,92,78,.3)}
 .seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:1px}
-.check{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-top:8px;min-height:32px;cursor:pointer}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-top:8px;min-height:44px;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--jade)}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 details.adv{border-top:1px dashed var(--line);padding-top:10px;margin-bottom:16px}
