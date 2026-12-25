@@ -49,7 +49,13 @@
   try { sessionStorage.setItem(KEY, source); } catch (e) {}
   if (source === 'internal') return;
 
-  var img = new Image();
-  img.referrerPolicy = 'no-referrer';
-  img.src = 'https://hits.sh/free-saju.kro.kr/src-' + source + '.svg?view=today-total&label=' + encodeURIComponent(source);
+  function count(name) {
+    var img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = 'https://hits.sh/free-saju.kro.kr/src-' + name + '.svg?view=today-total&label=' + encodeURIComponent(name);
+  }
+  count(source);
+  /* 릴스·공유 캠페인별 도착 측정: 고정된 캠페인 이름(영문·숫자·하이픈)만 세요. */
+  var campaign = (new URLSearchParams(location.search).get('utm_campaign') || '').toLowerCase().trim();
+  if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(campaign)) count('campaign-' + campaign);
 })();

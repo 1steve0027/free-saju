@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261225zzz31'
+CSSV = '20261226zzz63'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -251,6 +251,7 @@ def page(k, d):
     {faq}
     <p>띠 운세는 큰 흐름이에요. 내 생년월일시로 사주팔자·오행·10년 흐름까지 보면 같은 {name}라도 훨씬 정확해요.</p>
     <a class="btn full" href="../#form">가입 없이 내 사주 바로 보기</a>
+    <button class="btn ghost full" type="button" data-share-page data-title="{year}년 {name} 운세" data-text="{year}년 {name} 운세, 너도 봐봐 🔮" data-url="{site}fortune/{year}-{slug}.html?utm_source=share&amp;utm_medium=fortune&amp;utm_campaign={year}-{slug}" style="margin-top:10px">친구에게 {name} 운세 공유하기</button>
     <a class="btn ghost full" href="../#matchForm" style="margin-top:10px">두 사람 궁합 보기</a>
   </section>
 
@@ -267,11 +268,12 @@ def page(k, d):
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/share-page.js?v={cssv}"></script>
 <script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
 </html>
 """.format(title=e(title), desc=e(desc), url=url, ogt=e('%d년 %s 운세' % (YEAR, name)), summary=e(summary),
-           site=SITE, cssv=CSSV, ld=json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), year=YEAR, name=e(name),
+           site=SITE, cssv=CSSV, slug=k, ld=json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'), year=YEAR, name=e(name),
            yearlist='·'.join(d['years']), kw=e(d['kw']), stars=stars(star), animaljosa=e(ANIMAL_KO[k]) + '(' + BRANCH[k] + ')' + ('과' if (ord(ANIMAL_KO[k][-1]) - 0xAC00) % 28 else '와'),
            reltext=e(reltext), lucky=lucky_html, t_money=e(t['재물운']), t_love=e(t['연애운']), t_work=e(t['직업운']),
            t_health=e(t['건강운']), ages=''.join(ages), months=''.join(months),
@@ -316,6 +318,7 @@ def index_page(data):
     <p>{year}년은 붉은 양의 해, 정미년이에요. 정(丁)은 촛불 같은 불, 미(未)는 여름 끝의 마른 흙이라, 따뜻한 열정이 현실의 결실로 이어지는 해로 봐요. 사주에서 새해는 양력 2월 4일 무렵 입춘부터 시작해요.</p>
     <div class="zgrid">{cards}</div>
     <a class="btn full" href="../#form" style="margin-top:16px">가입 없이 내 사주 바로 보기</a>
+    <button class="btn ghost full" type="button" data-share-page data-title="{year}년 띠별 운세" data-text="{year}년 내 띠 운세, 너도 봐봐 🔮" data-url="{site}fortune/?utm_source=share&amp;utm_medium=fortune&amp;utm_campaign={year}-zodiac" style="margin-top:10px">친구에게 띠별 운세 공유하기</button>
   </section>
 </main>
 <section class="wrap" style="padding-bottom:26px">
@@ -326,6 +329,7 @@ def index_page(data):
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/share-page.js?v={cssv}"></script>
 <script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
 </html>

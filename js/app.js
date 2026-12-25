@@ -1112,6 +1112,10 @@
     $('spOrb').className = 'sp-orb e' + stemEl(ds); $('spOrb').textContent = S.STEMS_HJ[ds];
     $('spTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠';
     $('spPillars').textContent = [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ');
+    /* 결과 공유를 초대장으로: 친구가 열면 내 띠가 미리 골라진 띠 궁합으로 바로 들어가요(생일 없음). */
+    var invite = 'tti.html?from=' + P.year.branch + '&utm_source=invite&utm_medium=result';
+    var ib = $('inviteBtn'); if (ib) ib.href = invite;
+    var nx = document.querySelector('[data-next="tti"]'); if (nx) nx.href = invite;
   }
   // 여덟 글자 칸을 지난 뒤에만 떠 있는 공유 버튼 (공유 칸이 보이면 숨김)
   var fabOn = false;

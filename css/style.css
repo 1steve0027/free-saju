@@ -362,7 +362,7 @@ html{scroll-padding-top:72px}
 .sp-body em{display:block;font-style:normal;font-size:14px;color:#6a5fb0;margin-top:2px}
 .btn .ico{font-size:19px}
 .btn.full{width:100%;max-width:420px;margin:0 auto;display:flex}
-.share-grid{display:flex;justify-content:center;margin:14px auto}
+.share-grid{display:flex;justify-content:center;gap:28px;margin:14px auto}
 .sh{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;text-decoration:none;padding:4px 0}
 .si{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:21px;font-weight:800;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 16px rgba(0,0,0,.35);transition:transform .15s}
 .sh:hover .si{transform:translateY(-2px) scale(1.04)}
