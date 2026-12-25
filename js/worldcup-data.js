@@ -6,10 +6,27 @@
 var GRADS=['linear-gradient(160deg,#ff9a9e,#fecfef)','linear-gradient(160deg,#f6d365,#fda085)','linear-gradient(160deg,#667eea,#764ba2)','linear-gradient(160deg,#43e97b,#38f9d7)','linear-gradient(160deg,#fa709a,#fee140)','linear-gradient(160deg,#30cfd0,#330867)','linear-gradient(160deg,#a8edea,#fed6e3)','linear-gradient(160deg,#ff0844,#ffb199)','linear-gradient(160deg,#fddb92,#d1fdff)','linear-gradient(160deg,#4facfe,#00f2fe)','linear-gradient(160deg,#c471f5,#fa71cd)','linear-gradient(160deg,#f9d423,#ff4e50)','linear-gradient(160deg,#a18cd1,#fbc2eb)','linear-gradient(160deg,#84fab0,#8fd3f4)','linear-gradient(160deg,#2b5876,#4e4376)','linear-gradient(160deg,#f83600,#f9d423)'];
 function W(id,cat,title,desc,tags,items){
   return {id:id,cat:cat,title:title,desc:desc,tags:tags,items:items.map(function(s,i){
-    var p=s.split('|');return {e:p[0],t:p[1],d:p[2]||'',g:GRADS[i%GRADS.length],img:''};
+    var p=s.split('|');return {e:p[0],t:p[1],d:p[2]||'',g:GRADS[i%GRADS.length],img:p[3]||''};
   })};
 }
 var DEFAULTS=[
+ W('idol','연애','여자 아이돌 이상형 월드컵','자신의 이상형에 더 가까운 여자 아이돌을 골라 주세요. 인기 여자 아이돌 16명 중 마지막까지 남는 한 명이 내 이상형이에요.','여자아이돌,여돌,아이돌,이상형',[
+  '✨|장원영|IVE|https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Jang_Won-young_of_Ive%2C_April_16%2C_2025.png/960px-Jang_Won-young_of_Ive%2C_April_16%2C_2025.png',
+  '✨|안유진|IVE|https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/An_Yu-jin_of_Ive%2C_April_19%2C_2025.png/500px-An_Yu-jin_of_Ive%2C_April_19%2C_2025.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20250420132347',
+  '✨|카리나|aespa|https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Karina_at_Mise-en-Scene_event_on_19022026_%282%29.png/1280px-Karina_at_Mise-en-Scene_event_on_19022026_%282%29.png',
+  '✨|윈터|aespa|https://upload.wikimedia.org/wikipedia/commons/f/f6/230601_Winter_%28aespa%29.jpg',
+  '✨|김채원|LE SSERAFIM|https://upload.wikimedia.org/wikipedia/commons/0/0d/Kim_Chaewon_LE_SSERAFIM_220923.jpg',
+  '✨|사쿠라|LE SSERAFIM|https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/%EB%AF%B8%EC%95%BC%EC%99%80%ED%82%A4%EC%82%AC%EC%BF%A0%EB%9D%BC.jpg/960px-%EB%AF%B8%EC%95%BC%EC%99%80%ED%82%A4%EC%82%AC%EC%BF%A0%EB%9D%BC.jpg',
+  '✨|민지|NewJeans|https://upload.wikimedia.org/wikipedia/commons/7/70/20230905_Minji_%28NewJeans%29.jpg',
+  '✨|하니|NewJeans|https://upload.wikimedia.org/wikipedia/commons/2/2c/20230905_Hanni_%28NewJeans%29.jpg',
+  '✨|제니|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/d/de/Jennie_Kim_in_November_2023_(Unedited)_(cropped).jpg',
+  '✨|지수|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/9/93/Jisoo_in_2022.jpg',
+  '✨|로제|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/7/76/Blackpink_Ros%C3%A9_Rimowa_3.jpg',
+  '✨|리사|BLACKPINK|https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/BLACKPINK%27s_Lisa_for_BULGARI_June_2023_01.jpg/1280px-BLACKPINK%27s_Lisa_for_BULGARI_June_2023_01.jpg',
+  '✨|나연|TWICE|https://upload.wikimedia.org/wikipedia/commons/2/2d/Nayeon_in_November_2025.png',
+  '✨|사나|TWICE|https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/2025_Sana_Minatozaki_from_TWICE.jpg/960px-2025_Sana_Minatozaki_from_TWICE.jpg',
+  '✨|쯔위|TWICE|https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Tzuyu_at_Gucci_Ancora_on_05032024_(3).png/1280px-Tzuyu_at_Gucci_Ancora_on_05032024_(3).png',
+  '✨|아이유|솔로|https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/IU_%40_K-Expo_PhotoCall%2C_28_August_2025_02.png/960px-IU_%40_K-Expo_PhotoCall%2C_28_August_2025_02.png']),
  W('ideal','연애','이상형 매력 월드컵','16가지 매력 중 더 끌리는 쪽을 골라 보세요. 마지막까지 남는 매력이 내 이상형 핵심이에요.','이상형,연애,매력',[
   '💬|다정한 말투|말 한마디가 따뜻해서 마음이 놓이는 사람','😂|웃음이 많은|별것 아닌 일에도 같이 웃어 주는 사람','🧠|똑똑한 대화|이야기할수록 생각이 떠오르는 사람','💪|든든한 체력|운동도 여행도 함께해 주는 사람',
   '🍳|요리 잘하는|집밥 한 상으로 위로해 주는 사람','🎧|취향이 맞는|음악·영화 취향이 겹치는 사람','🌿|차분한 성격|급한 상황에서도 중심을 잡는 사람','🔥|열정적인|자기 일에 진심인 사람',
