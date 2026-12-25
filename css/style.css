@@ -1148,7 +1148,7 @@ a[href*="instagram.com"]{display:inline-flex;align-items:center;min-height:44px}
 
 /* 96점 잔여 M-3 대비 보강 */
 .pk-result .sub,.pk-sub{color:#5f4f6d}
-.pk-rank-sub{color:#5f4f6d}
+.pk-rank-list small.pk-rank-sub{color:#595959}
 details.adv summary,.faq summary{min-height:44px}
 
 #coupangRate{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:rgba(255,138,61,.18);border:1px solid rgba(255,138,61,.55);color:#ffb27a;font-weight:800;font-size:13px;vertical-align:middle}

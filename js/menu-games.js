@@ -1047,6 +1047,8 @@
     document.querySelectorAll('a[href="#worldcup"]').forEach(function (a) {
       a.addEventListener('click', function () { wcEnsure(); });
     });
+    /* #balance로 새로고침·직접 진입해도 데이터 로드 뒤 밸런스 위치로 이동 */
+    if (location.hash === '#balance') wcEnsure().then(function () { requestAnimationFrame(function () { document.getElementById('balance').scrollIntoView(); }); });
     /* 빠른 메뉴 밸런스: 월드컵 데이터 로드로 길이가 바뀐 뒤 밸런스 위치로 이동 */
     document.querySelectorAll('a[href="#balance"]').forEach(function (a) {
       a.addEventListener('click', function (e) {

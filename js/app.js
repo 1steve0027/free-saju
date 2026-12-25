@@ -917,13 +917,10 @@
   /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
   var lastFocus = null;
   var popupSeen = {};
-  var popupScrollY = null;
-  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   function openCoupangPopup(title, text, item, kind, showId) {
     kind = kind || 'saju';
     if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind]) return false;
     popupSeen[kind] = true;
-    popupScrollY = window.scrollY;
     var keep = showId ? $(showId) : null;
     if (keep) keep.scrollIntoView({ block: 'start' }); /* 결론을 팝업 위쪽에 */
     $('cpModalTitle').textContent = title;
@@ -935,7 +932,7 @@
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
-    try { history.pushState({ view: 'popup', y: popupScrollY }, ''); } catch (e) {}
+    try { history.scrollRestoration = 'manual'; history.pushState({ view: 'popup' }, ''); } catch (e) {}
     $('cpModalClose').focus({ preventScroll: true });
     return true;
   }
@@ -950,7 +947,7 @@
   function hideModal() {
     $('cpModal').hidden = true;
     document.body.classList.remove('locked');
-    if (popupScrollY !== null) { window.scrollTo(0, popupScrollY); popupScrollY = null; }
+    setTimeout(function () { try { history.scrollRestoration = 'auto'; } catch (x) {} }, 300);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   function closeModal() {
