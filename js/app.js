@@ -361,17 +361,17 @@
     $('stars').innerHTML = T.groups.map(function (gr) {
       var gcN = groupCount[gr.key]; return '<div' + (gmax > 0 && gcN === gmax ? ' class="top-star"' : '') + '><small>' + gr.label.replace('의 별','') + '</small><b>' + gcN + '</b><span>' + (gcN >= 3 ? '강함' : gcN === 0 ? '적음' : '보통') + '</span></div>';
     }).join('');
-    renderTabs(o, dsInfo, groupCount, r.solar.year);
+    renderTabs(o, dsInfo, groupCount, r.solar);
 
     // 신년운
-    renderYear(ds, counts, r.solar.year);
+    renderYear(ds, counts, r.solar);
     // 월운
-    renderMonths(ds, counts, r.solar.year);
+    renderMonths(ds, counts, r.solar);
     // 대운
     renderDaeun(r, s, counts);
     // 오늘의 운세
     var personSeed = [P.year, P.month, P.day, P.hour].filter(Boolean).reduce(function (a, x, i) { return a + (x.stem + 1) * (17 + i * 31) + (x.branch + 1) * (43 + i * 13); }, ds * 101 + counts.join('') * 7);
-    renderToday(ds, counts, weakest, personSeed, r.solar.year);
+    renderToday(ds, counts, weakest, personSeed, r.solar);
     // 띠 궁합
     renderMatch(P.year.branch);
     /* 25 접힌 칸 핵심 한 줄 */
@@ -385,8 +385,18 @@
 
   function level(n) { return n >= 3 ? 'many' : n === 0 ? 'none' : 'mid'; }
 
+  /* S-6 미성년 판정은 2027년이 아니라 오늘 날짜 만 나이 기준 */
+  function isMinorToday(birth) {
+    if (!birth) return false;
+    var by = typeof birth === 'object' ? birth.year : birth;
+    var bm = typeof birth === 'object' ? (birth.month || 1) : 1;
+    var bd = typeof birth === 'object' ? (birth.day || 1) : 1;
+    var t = todayKST();
+    var age = t.y - by - ((t.m < bm || (t.m === bm && t.d < bd)) ? 1 : 0);
+    return age < 19;
+  }
   function renderTabs(o, dsInfo, gc, birthYear) {
-    var minor = birthYear && (C.fortuneYear - birthYear) < 19;
+    var minor = isMinorToday(birthYear);
     $('starsTitle').textContent = minor ? '친구·학업, 내 성향으로 보기' : '연애·재물, 내 성향으로 보기';
     $('jumpStars').textContent = minor ? '친구·학업' : '연애·재물';
     var tp = T.topics;
@@ -571,7 +581,7 @@
     $('yearEyebrow').textContent = Y + ' ' + gzKo(yp) + '년(' + gz(yp) + ') 신년운';
     $('yearBadge').innerHTML = S.STEMS_HJ[yp.stem] + '<br>' + S.BRANCHES_HJ[yp.branch];
     $('yearAnimal').innerHTML = ani(yp.branch);
-    var minor = birthYear && (Y - birthYear) < 19;
+    var minor = isMinorToday(birthYear);
     var YD = ((minor ? T.yearDetailMinor : T.yearDetail) || {})[g] || {};
     /* 신년운은 최저 2개까지만 낮추고, 낮은 별점에서는 긍정 제목 대신 조심하는 제목을 써요 */
     var yearSc = Math.max(2, score(ds, counts, yp.stem, yp.branch));
@@ -613,7 +623,7 @@
   }
 
   function renderMonths(ds, counts, birthYear) {
-    var minor = birthYear && (C.fortuneYear - birthYear) < 19;
+    var minor = isMinorToday(birthYear);
     var Y = C.fortuneYear;
     $('monthEyebrow').textContent = Y + ' 월별 운세';
     monthData = [];
@@ -754,6 +764,10 @@
       var loaded = false;
       f.addEventListener('load', function () { loaded = true; });
       box.appendChild(f);
+      /* S-7 빈 광고 칸: 배너 주소가 닿지 않으면 박스 자체를 숨겨요 */
+      if (window.fetch) {
+        fetch(f.src, { mode: 'no-cors' }).catch(function () { box.hidden = true; });
+      }
       setTimeout(function () { if (!loaded || !box.querySelector('iframe')) box.hidden = true; }, 4000);
     });
   }
@@ -903,10 +917,13 @@
   /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
   var lastFocus = null;
   var popupSeen = {};
+  var popupScrollY = null;
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
   function openCoupangPopup(title, text, item, kind, showId) {
     kind = kind || 'saju';
     if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind]) return false;
     popupSeen[kind] = true;
+    popupScrollY = window.scrollY;
     var keep = showId ? $(showId) : null;
     if (keep) keep.scrollIntoView({ block: 'start' }); /* 결론을 팝업 위쪽에 */
     $('cpModalTitle').textContent = title;
@@ -918,7 +935,7 @@
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
-    try { history.pushState({ view: 'popup' }, ''); } catch (e) {}
+    try { history.pushState({ view: 'popup', y: popupScrollY }, ''); } catch (e) {}
     $('cpModalClose').focus({ preventScroll: true });
     return true;
   }
@@ -933,6 +950,7 @@
   function hideModal() {
     $('cpModal').hidden = true;
     document.body.classList.remove('locked');
+    if (popupScrollY !== null) { window.scrollTo(0, popupScrollY); popupScrollY = null; }
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   function closeModal() {
@@ -1188,7 +1206,7 @@
   function renderToday(ds, counts, weakest, personSeed, birthYear) {
     var t = todayKST();
     var tp = S.calc({ calendar: 'solar', year: t.y, month: t.m, day: t.d, hour: 12, minute: 0, lon: null }).pillars.day;
-    var minor = birthYear && (t.y - birthYear) < 19;
+    var minor = isMinorToday(birthYear);
     var g = S.tenGod(ds, tp.stem), D = (minor ? DAILY_MINOR[g] : DAILY[g]) || ['평범한 하루', '무리하지 말고 하던 일을 꾸준히 해 보세요.'];
     var sc = score(ds, counts, tp.stem, tp.branch), W = T.element[weakest];
     // 일진(오늘의 천간·지지) 오행으로 행운 정보를 날마다 다르게 골라요

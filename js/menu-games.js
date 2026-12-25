@@ -1047,6 +1047,18 @@
     document.querySelectorAll('a[href="#worldcup"]').forEach(function (a) {
       a.addEventListener('click', function () { wcEnsure(); });
     });
+    /* 빠른 메뉴 밸런스: 월드컵 데이터 로드로 길이가 바뀐 뒤 밸런스 위치로 이동 */
+    document.querySelectorAll('a[href="#balance"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var bal = document.getElementById('balance');
+        if (!bal) return;
+        e.preventDefault();
+        wcEnsure().then(function () {
+          bal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          try { history.replaceState(history.state, '', '#balance'); } catch (err) {}
+        });
+      });
+    });
   }
   if (balStage) {
     var bm = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(location.hash || '');
