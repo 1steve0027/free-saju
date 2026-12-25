@@ -33,6 +33,7 @@
   }
   var firstVisit = once('saju-rate-visit-v1');
   (firstVisit ? call('/hit/' + NS + '/visit-session') : Promise.resolve()).then(refresh);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href*="link.coupang.com"]') : null;
     if (!a) return;
