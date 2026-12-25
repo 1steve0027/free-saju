@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz42">
-<link rel="stylesheet" href="css/style.css?v=20261225zzz42">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz43">
+<link rel="stylesheet" href="css/style.css?v=20261225zzz43">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시간을 몰라도 사주를 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 생년월일만 넣으면 여섯 글자로 성격과 운세를 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body>
@@ -110,7 +110,7 @@
           <label><input type="radio" name="cal" id="calS" value="solar" checked><span>양력</span></label>
           <label><input type="radio" name="cal" id="calL" value="lunar"><span>음력</span></label>
         </div>
-        <input type="text" id="birth8" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="예) 19900515" aria-label="생년월일 숫자 8자리" style="margin-bottom:8px">
+        <input type="text" id="birth8" aria-describedby="birthErr" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="예) 19900515" aria-label="생년월일 숫자 8자리" style="margin-bottom:8px">
         <p class="birth-preview" id="birthPreview" aria-live="polite"></p>
         <p class="err field-err" id="birthErr" role="alert"></p>
         <div class="row" hidden>
@@ -393,8 +393,8 @@
     <h2>두 사람 궁합</h2>
     <p class="hint">두 사람 생년월일 8자리만 넣으면 바로 나와요. 태어난 시간과 성별은 선택이에요.</p>
     <div class="match-inputs">
-      <div class="match-person"><label>첫 번째 사람<input id="mBirth1" aria-label="첫 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"></label><details class="match-adv" id="mAdv1"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="첫 번째 사람 이름 (선택)"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1" aria-label="첫 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
-      <div class="match-person"><label>두 번째 사람<input id="mBirth2" aria-label="두 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"></label><details class="match-adv" id="mAdv2"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="두 번째 사람 이름 (선택)"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2" aria-label="두 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
+      <div class="match-person"><label>첫 번째 사람<input id="mBirth1" aria-describedby="matchErr" aria-label="첫 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"></label><details class="match-adv" id="mAdv1"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="첫 번째 사람 이름 (선택)"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1" aria-label="첫 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
+      <div class="match-person"><label>두 번째 사람<input id="mBirth2" aria-describedby="matchErr" aria-label="두 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"></label><details class="match-adv" id="mAdv2"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="두 번째 사람 이름 (선택)"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2" aria-label="두 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
     </div>
     <p class="err" id="matchErr" role="alert"></p>
     <button class="btn full" type="button" id="matchBtn" style="margin-top:14px">궁합 보기</button>
@@ -483,21 +483,21 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261225zzz42"></script>
-<script defer src="js/saju.js?v=20261225zzz42"></script>
-<script defer src="js/content.js?v=20261225zzz42"></script>
-<script defer src="js/animals.js?v=20261225zzz42"></script>
-<script defer src="js/items.js?v=20261225zzz42"></script>
-<script defer src="js/config.js?v=20261225zzz42"></script>
-<script defer src="js/coupang-apply.js?v=20261225zzz42"></script>
-<script defer src="js/share-image.js?v=20261225zzz42"></script>
-<script defer src="js/branch-rel.js?v=20261225zzz42"></script>
-<script defer src="js/loading.js?v=20261225zzz42"></script>
-<script defer src="js/app.js?v=20261225zzz42"></script>
-<script defer src="js/tarot.js?v=20261225zzz42"></script>
-<script defer src="js/install.js?v=20261225zzz42"></script>
-<script defer src="js/ref-stats.js?v=20261225zzz42"></script>
-<script defer src="js/menu-games.js?v=20261225zzz42"></script>
-<script defer src="js/coupang-rate.js?v=20261225zzz42"></script>
+<script defer src="js/data.js?v=20261225zzz43"></script>
+<script defer src="js/saju.js?v=20261225zzz43"></script>
+<script defer src="js/content.js?v=20261225zzz43"></script>
+<script defer src="js/animals.js?v=20261225zzz43"></script>
+<script defer src="js/items.js?v=20261225zzz43"></script>
+<script defer src="js/config.js?v=20261225zzz43"></script>
+<script defer src="js/coupang-apply.js?v=20261225zzz43"></script>
+<script defer src="js/share-image.js?v=20261225zzz43"></script>
+<script defer src="js/branch-rel.js?v=20261225zzz43"></script>
+<script defer src="js/loading.js?v=20261225zzz43"></script>
+<script defer src="js/app.js?v=20261225zzz43"></script>
+<script defer src="js/tarot.js?v=20261225zzz43"></script>
+<script defer src="js/install.js?v=20261225zzz43"></script>
+<script defer src="js/ref-stats.js?v=20261225zzz43"></script>
+<script defer src="js/menu-games.js?v=20261225zzz43"></script>
+<script defer src="js/coupang-rate.js?v=20261225zzz43"></script>
 </body>
 </html>
