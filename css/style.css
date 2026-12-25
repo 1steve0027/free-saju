@@ -1156,3 +1156,35 @@ details.adv summary,.faq summary{min-height:44px}
 @media(max-width:860px){body{background-attachment:scroll}}
 .pk-popup{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px)}
 .modal-box{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto}
+
+/* ===== 2026-12-25 모바일 디자인 리뉴얼 ===== */
+.top{background:#0d0a28;backdrop-filter:none}
+.jump{top:60px;z-index:35;margin:0 auto;padding:10px 14px;background:#0d0a28;border-bottom:1px solid rgba(170,150,255,.22);-webkit-mask-image:none;mask-image:none;box-shadow:0 10px 24px rgba(5,2,25,.45)}
+.jump a{background:#211a4d;border-color:rgba(196,182,255,.35);min-height:42px;padding:0 15px}
+.jump a.on{background:#ffcf7d;color:#1d1550;border-color:#ffcf7d}
+html{scroll-padding-top:124px}
+#result .sec{scroll-margin-top:124px}
+@media(max-width:720px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .cards{gap:14px;padding-top:14px}
+  .sec{padding:20px 16px;border-radius:20px}
+  .sec h2{font-size:23px;line-height:1.35}
+  /* 행운템 카드: 사진 왼쪽, 글 오른쪽, 버튼 아래 전체 */
+  .cp-inline a{display:grid;grid-template-columns:96px 1fr;grid-template-areas:"tag tag" "thumb text" "go go";align-items:center;gap:10px 14px;padding:16px}
+  .cp-inline-tag{grid-area:tag;justify-self:start}
+  .cp-inline .cp-thumb-wrap{grid-area:thumb;width:96px}
+  .cp-inline .cp-thumb-wrap .cp-thumb-sm{width:96px;height:96px;border-radius:14px}
+  .cp-inline .img-ref{text-align:left;margin-top:4px}
+  .cp-inline-text{grid-area:text;width:auto}
+  .cp-inline-text b{font-size:18px}
+  .cp-inline-text small{font-size:14.5px;line-height:1.5}
+  .cp-inline-go{grid-area:go;justify-self:stretch;text-align:center;background:#ff6a3d;color:#fff;border-radius:999px;padding:12px 14px;font-size:16px;text-decoration:none}
+  .cp-f-cta .cp-inline-go{background:#fff;color:#c93a1c}
+  .cp-inline a:not(:has(.cp-thumb-wrap)){grid-template-columns:1fr;grid-template-areas:"tag" "text" "go"}
+  .cp-mega a{padding:18px 16px!important}
+  .cp-mega .cp-inline-text b{font-size:19px}
+  .share-preview{max-width:none}
+  .products{gap:10px}
+  .prod{padding:12px}
+  .prod .pimg{height:104px}
+}
