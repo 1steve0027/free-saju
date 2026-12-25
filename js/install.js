@@ -39,7 +39,9 @@
     closeModal();
   });
 
+  var lastFocus=null;
   function openModal() {
+    lastFocus=document.activeElement;
     if (!modal) return;
     var step = document.getElementById('iosInstallStep');
     if (step) {
@@ -52,8 +54,9 @@
           : '브라우저 <b>⋮ 메뉴</b>에서<br><b>“홈 화면에 추가”</b> 또는 <b>“앱 설치”</b>를 선택해 주세요.';
     }
     modal.hidden = false;
+    var c=modal.querySelector('[data-close]'); if(c) c.focus();
   }
-  function closeModal() { if (modal) modal.hidden = true; }
+  function closeModal() { if (modal) modal.hidden = true; if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
 
   function onClick() {
     if (deferred) {
@@ -71,6 +74,7 @@
   if (btn) btn.addEventListener('click', onClick);
   if (footBtn) footBtn.addEventListener('click', onClick);
   if (modal) {
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeModal();});
     modal.addEventListener('click', function (e) {
       if (e.target.hasAttribute('data-close')) closeModal();
     });
