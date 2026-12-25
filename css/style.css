@@ -1148,3 +1148,5 @@ footer a{padding:0 4px}
 .bal-compare ul{margin:8px 0 0;padding-left:18px}
 
 a[href*="instagram.com"]{display:inline-flex;align-items:center;min-height:44px}
+
+.skip-link{position:fixed;left:12px;top:-60px;z-index:999;background:#ffcf7d;color:#1d1550;padding:10px 14px;border-radius:10px;font-weight:800;transition:top .2s}.skip-link:focus{top:12px}

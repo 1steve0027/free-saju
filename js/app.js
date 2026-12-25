@@ -781,7 +781,7 @@
   }
 
   /* ---------- 시작 ---------- */
-  document.title = C.siteName + ' | 무료 사주팔자 풀이';
+  document.title = '2027년 운세 무료 사주 | ' + C.siteName + ' 사주팔자·궁합·타로';
   $('siteName').textContent = C.siteName;
   $('disc2').textContent = C.coupang.disclosure;
   fillSelects();
