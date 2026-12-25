@@ -1,5 +1,5 @@
 /* 잔잔한 타로 배경음악 — 외부 음원 없이 Web Audio로 직접 생성해요.
-   자동재생 정책 때문에 사용자가 버튼을 눌렀을 때만 시작해요. */
+   자동 재생을 시도하고, 브라우저 정책에 막히면 첫 터치·클릭 때 바로 시작해요. */
 (function () {
   var btn = document.getElementById('musicBtn');
   if (!btn) return;
@@ -7,7 +7,7 @@
   var icon = btn.querySelector('.music-icon');
 
   var ctx = null, master = null, verb = null;
-  var playing = false, timers = [], chordIdx = 0, bellStep = 0;
+  var playing = false, wanted = true, timers = [], chordIdx = 0, bellStep = 0;
 
   /* Am9 → Fmaj7 → Cmaj7 → Em7, 신비롭고 잔잔한 진행 */
   var CHORDS = [
@@ -106,10 +106,9 @@
     label.textContent = playing ? '음악 끄기' : '잔잔한 음악 켜기';
   }
 
-  function start() {
-    if (!ctx && !setup()) { label.textContent = '음악을 쓸 수 없어요'; return; }
+  function begin() {
+    if (playing || !wanted) return;
     playing = true;
-    ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(0.9, ctx.currentTime, 1.2);
     scheduleChord();
@@ -117,7 +116,19 @@
     setUi();
   }
 
+  function start() {
+    if (playing) return;
+    if (!ctx && !setup()) { label.textContent = '음악을 쓸 수 없어요'; return; }
+    var p = ctx.resume();
+    if (p && p.then) {
+      p.then(function () { if (ctx.state === 'running') begin(); }).catch(function () {});
+    } else if (ctx.state === 'running') {
+      begin();
+    }
+  }
+
   function stop() {
+    wanted = false;
     playing = false;
     timers.forEach(clearTimeout);
     timers = [];
@@ -129,7 +140,21 @@
     setUi();
   }
 
-  btn.addEventListener('click', function () { playing ? stop() : start(); });
+  btn.addEventListener('click', function () {
+    if (playing) { stop(); } else { wanted = true; start(); }
+  });
+
+  /* 자동 재생: 바로 시도하고, 정책에 막히면 첫 터치·클릭·키 입력 때 시작해요.
+     음악 버튼 자체를 누른 경우는 위 토글이 처리하므로 건너뛰어요. */
+  function firstTouch(e) {
+    if (!wanted || playing) return;
+    if (e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+    start();
+  }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, firstTouch, { passive: true });
+  });
+  start();
 
   /* 다른 탭으로 가면 잠시 멈추고, 돌아오면 이어서 들려줘요 */
   document.addEventListener('visibilitychange', function () {
