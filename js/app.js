@@ -1273,7 +1273,7 @@
     if ((e1 + 2) % 5 === e2) return { t: '상극', s: -6, d: josa(n1, '이', '가') + ' 주도권을 잡기 쉬워 상대 배려가 필요해요' };
     return { t: '상극', s: -6, d: josa(n2, '이', '가') + ' 주도권을 잡기 쉬워 상대 배려가 필요해요' };
   }
-  function matchEsc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function matchEsc(s) { return esc(s); }
   ['mBirth1', 'mBirth2'].forEach(function (id) {
     $(id).addEventListener('input', function () { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 8); markField(id, false); $('matchErr').textContent = ''; });
   });
@@ -1719,7 +1719,7 @@
       var y = new Date(Date.now() + 9 * 3600000 - 86400000);
       var yday = y.getUTCFullYear() + '-' + (y.getUTCMonth() + 1) + '-' + y.getUTCDate();
       if (st.last !== today && st.last !== yday) return;
-      box.innerHTML = '🔥 타로 ' + st.count + '일 연속! <a href="#tarot">오늘 카드 보기 →</a>';
+      box.innerHTML = '🔥 타로 ' + (Number(st.count)||0) + '일 연속! <a href="#tarot">오늘 카드 보기 →</a>';
       box.hidden = false;
     } catch (e) {}
   })();
