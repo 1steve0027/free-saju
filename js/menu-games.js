@@ -222,7 +222,7 @@
     return url;
   }
   function wcImg(item, cls, eager, width) {
-    return '<img class="' + cls + '" src="' + esc(wcThumb(item.img, width || (eager ? 500 : 330))) + '" alt="" data-fallback="' + esc(item.t) + '"' +
+    return '<img class="' + cls + '" src="' + esc(wcThumb(item.img, width || (eager ? 500 : 330))) + '" alt="' + esc(item.t) + ' 사진" data-fallback="' + esc(item.t) + '"' +
       ' loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"' +
       (eager ? ' fetchpriority="high"' : '') + '>';
   }
