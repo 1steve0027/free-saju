@@ -32,7 +32,7 @@
   function enhance() {
     document.querySelectorAll('a[data-product]').forEach(function (a) {
       var p = byTitle(a.getAttribute('data-product'));
-      if (!p) return;
+      if (!p) { var fb = window.SITE_CONFIG && window.SITE_CONFIG.coupang && window.SITE_CONFIG.coupang.popupLink; if (/^https:\/\/link\.coupang\.com\//.test(fb || '')) a.href = fb; return; }
       a.href = /^https:\/\/link\.coupang\.com\//.test(p.url || '') ? p.url
         : ((window.SITE_CONFIG.coupang && window.SITE_CONFIG.coupang.popupLink) || p.url || a.href);
       var isGrid = a.closest && a.closest('.cp-grid-items');
