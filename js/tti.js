@@ -46,11 +46,11 @@
   function ani(i) { return window.ANIMAL_SVG ? window.ANIMAL_SVG(i, S.ANIMALS[i]) : ''; }
   function grid(el, onPick) {
     el.innerHTML = S.ANIMALS.map(function (name, i) {
-      return '<button type="button" class="tti-pick" data-i="' + i + '"><span class="ani">' + ani(i) + '</span><b>' + name + '띠</b></button>';
+      return '<button type="button" class="tti-pick" aria-pressed="false" data-i="' + i + '"><span class="ani">' + ani(i) + '</span><b>' + name + '띠</b></button>';
     }).join('');
     el.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      Array.prototype.forEach.call(el.children, function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(el.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       onPick(+b.dataset.i);
     };
   }
