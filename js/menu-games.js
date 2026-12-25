@@ -10,6 +10,7 @@
 
   function setMenu(open) {
     if (!sideMenu) return;
+    sideMenu.inert = !open;
     sideMenu.classList.toggle('open', open);
     sideMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (menuBack) menuBack.hidden = !open;
@@ -22,6 +23,7 @@
     if (open && menuClose) menuClose.focus();
     if (!open && menuBtn && document.activeElement && sideMenu.contains(document.activeElement)) menuBtn.focus();
   }
+  if (sideMenu) sideMenu.inert = true;
   if (menuBtn) menuBtn.addEventListener('click', function () {
     setMenu(!sideMenu.classList.contains('open'));
   });
@@ -121,6 +123,8 @@
   }
   function navCurrent() { return navPos >= 0 ? navStack[navPos] : null; }
   window.addEventListener('popstate', function (e) {
+    var cpModal = document.getElementById('cpModal');
+    if (cpModal && !cpModal.hidden) return; /* 쿠팡 팝업 뒤로 가기는 app.js가 처리 */
     if (!navStack.length) return;
     var st = e.state;
     if (!st || typeof st.sg !== 'number') {
@@ -128,7 +132,7 @@
          단, 지금 화면과 같은 해시면 공유 링크 첫 진입에서 뒤로 간 것이므로 아래로. */
       var cur0 = navCurrent(), h0 = location.hash || '';
       var wm0 = /^#worldcup-([a-z0-9-]+)$/.exec(h0);
-      var bm0 = /^#balance-([a-z]+)$/.exec(h0);
+      var bm0 = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(h0);
       if (wm0 && !(cur0 && cur0.id === wm0[1])) return;
       if (bm0 && !(cur0 && cur0.snapshot && BAL_SLUGS[cur0.snapshot.cat] === bm0[1])) return;
     }
@@ -172,11 +176,11 @@
         break;
       case 'bal-home': balHome({ push: false }); break;
       case 'bal-play':
-        bal = { cat: entry.snapshot.cat, qs: entry.snapshot.qs.slice(), idx: entry.snapshot.idx, answers: entry.snapshot.answers.slice() };
+        bal = { cat: entry.snapshot.cat, qs: entry.snapshot.qs.slice(), idx: entry.snapshot.idx, answers: entry.snapshot.answers.slice(), compare: entry.snapshot.compare || null };
         balRender();
         break;
       case 'bal-result':
-        bal = { cat: entry.snapshot.cat, qs: entry.snapshot.qs.slice(), idx: entry.snapshot.idx, answers: entry.snapshot.answers.slice() };
+        bal = { cat: entry.snapshot.cat, qs: entry.snapshot.qs.slice(), idx: entry.snapshot.idx, answers: entry.snapshot.answers.slice(), compare: entry.snapshot.compare || null };
         balResultRender();
         break;
     }
@@ -187,7 +191,7 @@
   var PHOTO_CREDITS = window.WORLDCUP_PHOTO_CREDITS || {};
   var wcStage = document.getElementById('wcStage'), wc = null;
   var wcQuery = '', wcCat = '전체', wcVisible = 4;
-  var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '동물·식물', '자연·풍경', '문화·여가', '운세·성격', '라이프'];
+  var WC_CATS = ['전체', '연애', '엔터', '음식', '여행', '동물·식물', '문화·여가', '운세·성격', '라이프'];
   var PERSON_GAMES = ['idol','male-idol','female-actor','male-actor','girl-group','boy-group','female-solo','male-solo','band','hiphop','trot','comedian','variety','drama-male-char','drama-female-char','hollywood-actress','hollywood-actor','soccer-player','baseball-player','basketball-player','golfer','movie-director','classic-singer','idol-gen2'];
   var WC_PAGE = 12; /* 더보기 한 번에 늘리는 개수 (월드컵이 많아져도 단계적) */
 
@@ -332,29 +336,33 @@
     if (shopGames.indexOf(game.id) < 0) return '';
     var cfg = window.SITE_CONFIG && window.SITE_CONFIG.coupang;
     if (!cfg) return '';
+    var isLink = function (u) { return /^https:\/\/link\.coupang\.com\//.test(u || ''); };
     var p = findCoupangProduct(winner.t);
-    if (!p) {
-      var q = game.id === 'car' ? winner.t + ' 자동차용품' : winner.t;
-      return '<div class="cp-inline pk-coupang"><a href="https://www.coupang.com/np/search?q=' + encodeURIComponent(q) + '" target="_blank" rel="sponsored nofollow noopener">' +
-        '<span class="cp-inline-tag">광고</span>' +
-        '<span class="cp-inline-text"><b>우승 후보 · ' + esc(winner.t) + '</b>' +
-        '<small>쿠팡에서 ' + esc(q) + ' 검색 결과 보기</small></span>' +
-        '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
-        '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
+    var gl = (cfg.gameLinks || {})[game.id];
+    if (!p || !isLink(p.url)) {
+      /* R-3 일반 검색 링크 금지: 간편 링크가 있으면 그걸, 없으면 가까운 행운템으로 */
+      if (gl && isLink(gl.url)) {
+        return '<div class="cp-inline pk-coupang"><a href="' + esc(gl.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+          '<span class="cp-inline-tag">광고</span>' +
+          '<span class="cp-inline-text"><b>우승 · ' + esc(winner.t) + '</b>' +
+          '<small>' + esc(gl.title || winner.t) + ' 쿠팡에서 보기</small></span>' +
+          '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
+          '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
+      }
+      p = (gl && gl.fallback && findCoupangProduct(gl.fallback)) || p;
     }
-    var url = p.url;
-    if (!/^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(url || '')) {
-      url = 'https://www.coupang.com/np/search?q=' + encodeURIComponent(p.keyword || p.title);
+    if (!p || !isLink(p.url)) {
+      if (!isLink(cfg.popupLink)) return '';
+      p = { title: winner.t, desc: '행운템 쿠팡에서 보기', url: cfg.popupLink, image: '' };
     }
-    return '<div class="cp-inline pk-coupang"><a href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+    return '<div class="cp-inline pk-coupang"><a href="' + esc(p.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<span class="cp-inline-tag">광고</span>' +
       (p.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '') +
-      '<span class="cp-inline-text"><b>우승 행운템 · ' + esc(p.title) + '</b>' +
-      '<small>' + esc(p.desc || '쿠팡에서 보기') + '</small></span>' +
-      '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>' +
+      '<span class="cp-inline-text"><b>우승 · ' + esc(winner.t) + '</b>' +
+      '<small>' + esc(p.title) + (p.desc ? ' · ' + esc(p.desc) : '') + '</small></span>' +
+      '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
       '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
   }
-
   function wcShareUrl(id) { return SITE_URL + '#worldcup-' + id; }
   function wcShare(id, btn, winnerName) {
     var w = wcById(id);
@@ -381,12 +389,15 @@
     var now = new Date();
     var day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
     /* 오늘의 네 개: 서로 다른 분류에서 하나씩, 날짜마다 교체 (W-5) */
-    var cats = [];
+    var cats = WC_CATS.filter(function (c) {
+      return c !== '전체' && photo.some(function (w) { return w.cat === c; });
+    });
     photo.forEach(function (w) { if (cats.indexOf(w.cat) < 0) cats.push(w.cat); });
     var featured = [];
     for (var i = 0; i < 4 && i < cats.length; i++) {
       var inCat = photo.filter(function (w) { return w.cat === cats[(day + i) % cats.length]; });
-      featured.push(inCat[day % inCat.length]);
+      var pick = inCat[(day + i * 7) % inCat.length];
+      if (featured.indexOf(pick) < 0) featured.push(pick);
     }
     return featured.concat(list.filter(function (w) { return featured.indexOf(w) < 0; }));
   }
@@ -410,7 +421,9 @@
     moveGameAds(false);
     closePopupEl();
     if (opts.push) navPush({ kind: 'wc-list' }, '#worldcup');
-    var cats = WC_CATS.slice();
+    var cats = WC_CATS.filter(function (c) {
+      return c === '전체' || WORLDCUPS.some(function (w) { return w.cat === c; });
+    });
     WORLDCUPS.forEach(function (w) { if (cats.indexOf(w.cat) < 0) cats.push(w.cat); });
     var filtered = WORLDCUPS.filter(function (w) {
       if (wcCat !== '전체' && w.cat !== wcCat) return false;
@@ -422,13 +435,13 @@
     var visible = filtered.slice(0, wcVisible);
     var cards = visible.map(function (w) {
       var a = w.items[0], b = w.items[1], plays = wcLog(w.id).length;
-      return '<article class="pk-card" data-start="' + esc(w.id) + '" tabindex="0" role="button" aria-label="' + esc(w.title) + ' 시작하기">' +
+      return '<article class="pk-card" data-start="' + esc(w.id) + '">' +
         '<div class="pk-thumb"><i style="background:' + a.g + '">' + (a.img ? wcImg(a, '', false) : esc(a.e)) + '</i>' +
         '<i style="background:' + b.g + '">' + (b.img ? wcImg(b, '', false) : esc(b.e)) + '</i></div>' +
         '<div class="pk-names"><span>' + esc(a.t) + '</span><span>' + esc(b.t) + '</span></div>' +
         '<div class="pk-body"><h3>' + esc(w.title) + '</h3><p>' + esc(w.desc) + '</p>' +
         '<p class="pk-meta">후보 ' + w.items.length + wcUnit(w) + (plays ? ' · 플레이 ' + plays + '회' : '') + '</p>' +
-        '<div class="pk-btns"><span class="pk-start pk-start-label">▶ 시작하기</span>' +
+        '<div class="pk-btns"><button type="button" class="pk-start pk-start-label" data-go="1" aria-label="' + esc(w.title) + ' 시작하기">▶ 시작하기</button>' +
         '<button type="button" class="pk-rank-btn" data-rank="' + esc(w.id) + '">☰ 랭킹</button>' +
         '<button type="button" class="pk-share" data-share="' + esc(w.id) + '">↗ 공유</button></div></div></article>';
     }).join('');
@@ -444,8 +457,8 @@
     }
     wcStage.innerHTML = '<div class="pk-board">' +
       '<div class="pk-filters">' +
-      '<div class="pk-tabs pk-cat-tabs" role="tablist" aria-label="월드컵 주제">' + cats.map(function (c) {
-        return '<button type="button" data-cat="' + esc(c) + '" class="' + (c === wcCat ? 'on' : '') + '">' + esc(c) + '</button>';
+      '<div class="pk-tabs pk-cat-tabs" role="group" aria-label="월드컵 주제">' + cats.map(function (c) {
+        return '<button type="button" data-cat="' + esc(c) + '" aria-pressed="' + (c === wcCat) + '" class="' + (c === wcCat ? 'on' : '') + '">' + esc(c) + '</button>';
       }).join('') + '</div>' +
       '<form class="pk-search" id="wcSearchForm"><input type="search" id="wcSearch" placeholder="월드컵 제목 또는 후보 이름으로 검색하세요." value="' + esc(wcQuery) + '" aria-label="월드컵 검색"><button type="submit">검색</button></form></div>' +
       (cards ? '<div class="pk-grid">' + cards + '</div>' + moreBtn
@@ -472,11 +485,8 @@
     wcStage.querySelectorAll('.pk-card').forEach(function (card) {
       function start() { wcRoundPopup(card.dataset.start, { under: { kind: 'wc-list' } }); }
       card.addEventListener('click', function (e) {
-        if (e.target.closest && e.target.closest('button')) return;
+        if (e.target.closest && e.target.closest('button') && !e.target.closest('[data-go]')) return;
         start();
-      });
-      card.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); }
       });
     });
     wcStage.querySelectorAll('[data-rank]').forEach(function (b) {
@@ -620,7 +630,8 @@
       ? '<small class="pk-vs-sub">' + esc(item.d) + '</small>' : '';
     return '<button type="button" class="pk-vs-card" data-side="' + side + '" style="background:' + item.g + '">' +
       wcVisual(item, item.img ? 'pk-vs-img' : 'pk-vs-emoji', true) +
-      '<span class="pk-vs-name">' + esc(item.t) + sub + '</span></button>';
+      '<span class="pk-vs-name">' + esc(item.t) + sub +
+      (item.ref ? '<small class="pk-ref">연상 이미지</small>' : '') + '</span></button>';
   }
   function wcRender() {
     if (!wc) return;
@@ -693,6 +704,7 @@
       '<div class="piku-winner" style="background:' + winner.g + '">' +
       (winner.img ? wcImg(winner, 'pk-winner-img', true) : '<span>' + esc(winner.e) + '</span>') +
       '<b>' + esc(winner.t) + '</b></div>' +
+      (winner.ref ? '<p class="pk-winner-ref">연상 이미지</p>' : '') +
       '<h3>우승은 “' + esc(winner.t) + '”</h3><p>' + esc(winner.d) + '</p>' +
       coupangHtml(game, winner) +
       '<ol class="pk-rank-list">' + rows + '</ol>' +
@@ -861,14 +873,22 @@
     }
   };
   var balStage = document.getElementById('balStage'), bal = null;
-  function balUrl(cat) { return SITE_URL + '#balance-' + BAL_SLUGS[cat]; }
+  function balUrl(cat, code) { return SITE_URL + '#balance-' + BAL_SLUGS[cat] + (code ? '=' + code : ''); }
+  /* W-8 내 선택 10개를 원래 질문 순서대로 0/1로 */
+  function balMyCode() {
+    if (!bal || bal.answers.length !== 10) return '';
+    return BAL[bal.cat].map(function (q) {
+      var a = bal.answers.filter(function (x) { return x.text === q[0] || x.text === q[1]; })[0];
+      return a && a.text === q[1] ? '1' : '0';
+    }).join('');
+  }
   function balType() {
     var aCount = bal.answers.filter(function (a) { return a.side === 0; }).length;
     var t = BAL_TYPES[bal.cat] || BAL_TYPES['일상'];
     return aCount >= 7 ? t.high : aCount <= 3 ? t.low : t.mid;
   }
   function balSnapshot() {
-    return { cat: bal.cat, qs: bal.qs.slice(), idx: bal.idx, answers: bal.answers.slice() };
+    return { cat: bal.cat, qs: bal.qs.slice(), idx: bal.idx, answers: bal.answers.slice(), compare: bal.compare || null };
   }
   function balHome(opts) {
     opts = opts || {};
@@ -881,17 +901,19 @@
       '<h3>밸런스 게임</h3><p>둘 중 하나만 고른다면?<br>주제를 골라 10가지 질문에 답해 보세요.</p>' +
       '<div class="piku-rounds">' + cats + '</div></div>';
     balStage.querySelectorAll('[data-cat]').forEach(function (b) {
-      b.addEventListener('click', function () { balStart(b.dataset.cat); });
+      b.addEventListener('click', function () { balStart(b.dataset.cat, { hold: true }); });
     });
   }
   function balStart(cat, opts) {
     opts = opts || {};
     if (!BAL[cat]) return;
-    bal = { cat: cat, qs: shuffle(BAL[cat]), idx: 0, answers: [] };
+    /* 비교 링크로 들어오면 친구와 같은 순서로 질문해요 */
+    bal = { cat: cat, qs: opts.compare ? BAL[cat].slice() : shuffle(BAL[cat]), idx: 0, answers: [], compare: opts.compare || null };
     if (opts.push !== false) {
-      navPush({ kind: 'bal-play', snapshot: balSnapshot() }, '#balance-' + BAL_SLUGS[cat]);
+      navPush({ kind: 'bal-play', snapshot: balSnapshot() }, '#balance-' + BAL_SLUGS[cat] + (bal.compare ? '=' + bal.compare : ''));
     }
     balRender();
+    if (opts.hold) holdAt('balStage');
   }
   function balCard(text, side) {
     var g = side === 0 ? 'linear-gradient(160deg,#667eea,#764ba2)' : 'linear-gradient(160deg,#ff0844,#ffb199)';
@@ -934,7 +956,7 @@
     });
   }
   function balFinish() {
-    navPush({ kind: 'bal-result', snapshot: balSnapshot() }, '#balance-' + BAL_SLUGS[bal.cat]);
+    navPush({ kind: 'bal-result', snapshot: balSnapshot() }, '#balance-' + BAL_SLUGS[bal.cat] + '=' + balMyCode());
     balResultRender();
   }
   function balResultRender() {
@@ -944,7 +966,18 @@
       return '<li><span>' + (i + 1) + '</span>' + esc(a.text) + '</li>';
     }).join('');
     var descHtml = esc(type[1]).replace(/\n/g, '<br>');
+    var myCode = balMyCode(), compareHtml = '';
+    if (bal.compare && /^[01]{10}$/.test(bal.compare) && myCode) {
+      var same = 0, diffs = [];
+      BAL[bal.cat].forEach(function (q, i) {
+        if (myCode[i] === bal.compare[i]) same++;
+        else diffs.push('<li>' + esc(q[0]) + ' vs ' + esc(q[1]) + ' — 나는 “' + esc(q[+myCode[i]]) + '”, 친구는 “' + esc(q[+bal.compare[i]]) + '”</li>');
+      });
+      compareHtml = '<div class="bal-compare"><b>우리 10개 중 ' + same + '개가 같아요</b>' +
+        (diffs.length ? '<p>서로 다르게 고른 질문이에요.</p><ul>' + diffs.join('') + '</ul>' : '<p>전부 똑같이 골랐어요!</p>') + '</div>';
+    }
     balStage.innerHTML = '<div class="game-result"><h3>' + esc(bal.cat) + ' 밸런스, 나는 “' + esc(type[0]) + '”</h3>' +
+      compareHtml +
       '<p class="bal-type-desc">' + descHtml + '</p>' +
       '<p>친구에게 보내서 같은 질문으로 비교해 보세요.</p><ol class="bal-list">' + list + '</ol>' +
       '<div class="game-actions">' +
@@ -955,13 +988,13 @@
       '<a class="btn ghost" href="#worldcup">이상형 월드컵 하기</a></div></div>';
     var title = '나는 ' + bal.cat + ' 밸런스에서 “' + type[0] + '”! 너는?';
     document.getElementById('balKakao').addEventListener('click', function () {
-      shareKakao(title, bal.cat + ' 밸런스 게임', balUrl(bal.cat), '밸런스 하기', this);
+      shareKakao(title, bal.cat + ' 밸런스 게임', balUrl(bal.cat, myCode), '밸런스 하기', this);
     });
     document.getElementById('balShare').addEventListener('click', function () {
-      shareLink(bal.cat + ' 밸런스 게임', title, balUrl(bal.cat), this);
+      shareLink(bal.cat + ' 밸런스 게임', title, balUrl(bal.cat, myCode), this);
     });
     document.getElementById('balCopy').addEventListener('click', function () {
-      copyText(title + ' 내 선택: ' + bal.answers.map(function (a) { return a.text; }).join(' / ') + ' — 오늘의 사주 ' + balUrl(bal.cat), this);
+      copyText(title + ' 내 선택: ' + bal.answers.map(function (a) { return a.text; }).join(' / ') + ' — 오늘의 사주 ' + balUrl(bal.cat, myCode), this);
     });
     document.getElementById('balAgain').addEventListener('click', function () { balHome({ push: true }); });
   }
@@ -973,10 +1006,9 @@
     else wcList({ push: false });
   }
   if (balStage) {
-    var bm = /^#balance-([a-z]+)$/.exec(location.hash || '');
+    var bm = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(location.hash || '');
     if (bm && BAL_BY_SLUG[bm[1]]) {
-      scrollToId('balance');
-      balStart(BAL_BY_SLUG[bm[1]]);
+      balStart(BAL_BY_SLUG[bm[1]], { compare: bm[2] || null, hold: true });
     } else {
       balHome({ push: false });
     }
@@ -992,11 +1024,10 @@
       wcDetail(wm[1]);
       return;
     }
-    var bmm = /^#balance-([a-z]+)$/.exec(h);
+    var bmm = /^#balance-([a-z]+)(?:=([01]{10}))?$/.exec(h);
     if (bmm && balStage && BAL_BY_SLUG[bmm[1]]) {
-      if (bal && bal.cat === BAL_BY_SLUG[bmm[1]]) return;
-      scrollToId('balance');
-      balStart(BAL_BY_SLUG[bmm[1]]);
+      if (bal && bal.cat === BAL_BY_SLUG[bmm[1]] && (bal.compare || '') === (bmm[2] || '')) return;
+      balStart(BAL_BY_SLUG[bmm[1]], { compare: bmm[2] || null, hold: true });
     }
   });
 })();

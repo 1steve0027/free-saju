@@ -1,27 +1,52 @@
 <!doctype html><meta charset="utf-8"><title>월드컵 사진 검수</title>
+<!-- 월드컵 사진 전수 검수 (Claude 100점 설계 W-6)
+     데이터 파일 3개(기본 13 + 추가 50 + 추가 100 = 163개, 후보 전부)를
+     이름과 함께 보여 주고, 안 열리는 사진은 빨간 칸으로 표시해요.
+     연상 이미지(ref) 후보와 출처 주소가 없는 후보도 함께 표시해요. -->
 <p id="sum">불러오는 중…</p><div id="list"></div>
 <script src="../js/worldcup-data3.js"></script>
 <script src="../js/worldcup-data2.js"></script>
 <script src="../js/worldcup-data.js"></script>
 <script>
-var all = [], bad = [], done = 0;
+var all = [], bad = [], done = 0, total = 0, noSrc = [], refCount = 0, cats = {};
 WORLDCUP_DEFAULTS.forEach(function (w) {
-  var h = document.createElement('h3'); h.textContent = w.title; list.append(h);
+  cats[w.cat] = (cats[w.cat] || 0) + 1;
+  var h = document.createElement('h3');
+  h.textContent = w.title + ' (' + w.id + ' · ' + w.cat + ' · 후보 ' + w.items.length + '개)';
+  list.append(h);
   w.items.forEach(function (it) {
+    total++;
+    if (!it.src) noSrc.push(w.id + ' / ' + it.t);
+    if (it.ref) refCount++;
     var f = document.createElement('figure'), m = new Image();
     f.style = 'display:inline-block;width:150px;margin:4px;vertical-align:top;font-size:13px';
     m.style = 'width:150px;height:150px;object-fit:cover'; m.referrerPolicy = 'no-referrer';
-    f.append(m, document.createElement('br'), it.t); list.append(f); all.push([m, it, w, f]);
+    var cap = document.createElement('figcaption');
+    cap.textContent = it.t + (it.ref ? ' (연상 이미지)' : '') + (it.src ? '' : ' [출처 없음]');
+    if (it.src) {
+      var a = document.createElement('a');
+      a.href = it.src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '원본';
+      cap.append(' ', a);
+    }
+    f.append(m, cap); list.append(f); all.push([m, it, w, f]);
   });
 });
+function summary() {
+  sum.textContent = '월드컵 ' + WORLDCUP_DEFAULTS.length + '개 · 후보 ' + total + '개 · ' +
+    done + '장 확인, 실패 ' + bad.length + '장' + (bad.length ? ' (' + bad.join(', ') + ')' : '') +
+    ' · 연상 이미지 ' + refCount + '개 · 출처 없음 ' + noSrc.length + '개' +
+    (noSrc.length ? ' (' + noSrc.join(', ') + ')' : '') +
+    ' · 분류 ' + Object.keys(cats).map(function (c) { return c + ' ' + cats[c]; }).join(', ');
+}
 function next() {
-  var x = all.shift(); if (!x) return;
+  var x = all.shift(); if (!x) { summary(); return; }
   function end(ok) {
     done++; if (!ok) { bad.push(x[2].id + ' / ' + x[1].t); x[3].style.background = 'red'; }
-    sum.textContent = done + '장 확인, 실패 ' + bad.length + '장 ' + bad.join(', '); next();
+    summary(); next();
   }
   x[0].onload = function () { end(true); }; x[0].onerror = function () { end(false); };
   if (x[1].img) x[0].src = x[1].img.replace(/\/\d+px-/, '/330px-'); else end(true);
 }
+summary();
 for (var i = 0; i < 6; i++) next();
 </script>

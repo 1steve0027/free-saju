@@ -1055,3 +1055,96 @@ section[id]{scroll-margin-top:132px}
 .pk-more-btn{background:#4b2fd6;border-color:#4b2fd6;color:#fff}
 .pk-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .pk-tabs button{flex:none}
+
+/* ===== Claude 100점 설계 반영 (2026-12-25) ===== */
+/* S-1 탭 이동 여백: 이중 여백 제거, 탭이 광고 글자 위로 */
+html{scroll-padding-top:72px}
+section[id]{scroll-margin-top:0}
+#result .sec{scroll-margin-top:60px}
+.jump{z-index:35}
+.jump a.on{background:#ffcf7d;color:#1d1550}
+/* F-1/F-3 첫 화면: 실행 버튼을 첫 화면 안에 */
+.form-benefit{margin:8px 0 0;text-align:center;font-size:14px;font-weight:700;color:#9ff0c9;line-height:1.45}
+@media(max-width:860px){
+  .hero{padding:6px 0 14px}
+  .hero .kicker,.hero .cosmos,.form>h2,.form .sub{display:none}
+  .hero h1{font-size:24px;line-height:1.3;margin:4px 0 8px}
+  .form{padding:14px 16px}
+  .field{margin-bottom:8px}
+  .birth-preview{min-height:20px;margin:4px 0 0;font-size:14px;line-height:20px}
+  .form .btn.full[type=submit]{margin-top:8px}
+}
+/* F-2 빠른 메뉴 다섯 개 모두 보이게 */
+@media(max-width:560px){
+  .quick-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 12px 0;overflow:visible}
+  .quick-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 0;font-size:13px}
+}
+/* S-3/G-5/T-6 결과 팝업: 아래 46% 안에, 결론은 위에 또렷하게 */
+@media(max-width:560px){
+  #cpModal .modal-back{background:linear-gradient(180deg,rgba(5,3,20,0) 40%,rgba(5,3,20,.75) 60%);backdrop-filter:none}
+  #cpModal .modal-box{max-height:46dvh;overflow:auto;padding:14px 16px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  #cpModal .modal-badge{display:none}
+  #cpModal h2{font-size:18px;padding-right:36px;text-align:left}
+  #cpModal p{font-size:15px;text-align:left}
+  #cpModal .btn{min-height:44px;padding:8px 12px;font-size:15.5px;white-space:nowrap}
+  #cpModal .disc{font-size:12.5px}
+}
+/* G-1 궁합 입력 접기 */
+.match-person{display:grid;gap:8px;align-content:start;min-width:0}
+.match-person>label{display:grid;gap:8px;font-weight:700}
+.match-adv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14.5px;font-weight:700;color:#c4b6ff}
+.match-adv-body{display:grid;gap:8px;margin-top:4px}
+.match-adv-body input,.match-adv-body select{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(170,150,255,.35);background:rgba(11,8,32,.55);color:inherit;font-size:16px}
+.match-basis{text-align:center;font-size:14.5px;color:#c2baf0;margin:6px 0 0;line-height:1.55}
+/* T-1 질문 주제 안내 */
+.tarot-topic-hint{margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(255,207,125,.12);border:1px solid rgba(255,207,125,.5);font-size:15px;line-height:1.55}
+.tarot-topic-hint button{margin-left:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#ffcf7d;color:#1d1550;font:inherit;font-weight:800;cursor:pointer}
+.t-safe-note{background:rgba(255,207,125,.12);border:1px solid rgba(255,207,125,.5);border-radius:16px;padding:16px;margin-top:12px;line-height:1.7;font-size:16px}
+.t-safe-note p{margin:0}
+/* M-1 떠 있는 버튼: 아래로 읽을 때 숨김 */
+.fab,.back-result{transition:transform .2s}
+body.float-hide .fab,body.float-hide .back-result{transform:translateY(140px)}
+/* M-2 누르는 영역 44px */
+.logo,footer a,summary,.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+footer a{padding:0 4px}
+.zodiac-links a{min-height:44px}
+#zodiac2027 p a{display:inline-flex;align-items:center;min-height:44px}
+.cp-textlink{display:flex;align-items:center;justify-content:center;min-height:44px}
+.hint a,.privacy a{display:inline-flex;align-items:center;min-height:44px}
+.pk-fan-notice a{display:inline-flex;align-items:center;min-height:44px}
+.pk-credits a{display:inline-flex;align-items:center;min-height:44px}
+/* M-3 글자 색 대비 */
+.pk-tabs button.on,#wcSearchForm button,#wcGo{background:#0b7a55;border-color:#0b7a55;color:#fff}
+.pk-start{color:#c4274a;border-color:#c4274a}
+.pk-rank-btn{color:#8a5200;border-color:#8a5200}
+.pk-share{color:#1f5fb8;border-color:#1f5fb8}
+#wcBack,.pk-back,.pk-rank-list li>span{color:#0b7a55}
+.pk-meta{color:#595959!important}
+.pk-popup>p,#wcRoundInfo,.pk-sub,.pk-rank-list li>small,.pk-rank-sub{color:#595959}
+.pk-credits,.pk-credits summary{color:#4a3a9e}
+.pk-credits a{color:#3b2bb0}
+.pk-credits{background:#fff;border-radius:10px;padding:4px 12px}
+.pk-fan-notice{color:#333;background:#fff3d6;border-color:#e8c268}
+.pk-fan-notice a{color:#8a5200}
+/* W-1 연상 이미지 표시 */
+.pk-ref{display:block;font-size:12.5px;font-weight:700;opacity:.92;margin-top:2px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.pk-winner-ref{text-align:center;font-size:13px;color:#595959;margin:4px 0 0}
+/* R-1 '이미지는 참고용'을 사진·버튼 아래 줄로 */
+.img-ref,.cp-grid-items .img-ref,.cp-mega .img-ref{
+  position:static;display:block;margin-top:6px;padding:0;background:none;
+  color:#cfc6ff;font-size:12px;font-weight:500;text-align:center}
+.cp-mega .img-ref{color:#fff}
+.cp-thumb-wrap{width:72px}
+.cp-thumb-sm{width:72px;height:72px}
+.prod .pimg{width:100%;height:96px}
+.prod .pimg img{width:100%;height:100%}
+.cp-inline .cp-thumb-wrap{display:block}
+.cp-inline .cp-thumb-wrap .cp-thumb-sm{display:block;margin:0 auto}
+/* R-4 우승 화면 고지문 */
+.pk-coupang .disc{color:#4d4d4d}
+/* W-8 밸런스 비교 결과 */
+.bal-compare{background:rgba(255,207,125,.12);border:1px solid rgba(255,207,125,.5);border-radius:16px;padding:14px 16px;margin:12px 0;line-height:1.65}
+.bal-compare b{color:#ffcf7d}
+.bal-compare ul{margin:8px 0 0;padding-left:18px}
+
+a[href*="instagram.com"]{display:inline-flex;align-items:center;min-height:44px}

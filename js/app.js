@@ -186,7 +186,7 @@
       saveBirthIfConsented(o);
       renderShare(o, r); syncFab();
       if (onDone) onDone();
-      if (scroll) $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (scroll) $('result').scrollIntoView({ block: 'start' });
       // 쿠팡 팝업: 결과 버튼을 누른 경우에만 결과 표시 직후 바로 띄워요 (공유 링크 수신자는 제외)
       if (fromClick) openModal();
     }
@@ -210,6 +210,7 @@
       if (!$('mName1').value && o.name) $('mName1').value = o.name;
       if (!$('mGender1').value && o.gender) $('mGender1').value = o.gender;
       if ($('mHour1').value === '' && o.hour !== null && o.hour !== undefined) $('mHour1').value = String(o.hour);
+      syncMatchAdv();
     } catch (e) {}
   }
   /* 96 동의한 경우에만 생일·성별을 이 기기에 저장 */
@@ -548,6 +549,21 @@
     '정인': '배운 것을 바로 써먹어 보세요. 서류와 일정을 미리 확인하세요.'
   };
   var lastYear = null;
+  function splitSentences(t) { return String(t || '').match(/[^.!?]+[.!?]+\s*/g) || (t ? [t] : []); }
+  /* seenText에 이미 있는 문장을 list 각 칸에서 빼고, 비면 대체 문장으로 채워요 (S-4/G-2) */
+  function dedupeAgainst(seenText, list) {
+    var used = {};
+    splitSentences(seenText).forEach(function (x) { used[x.trim()] = 1; });
+    var ALT = ['지금 흐름을 지키며 차근차근 이어 가세요.', '무리하지 말고 하던 일을 꾸준히 이어 가세요.', '작은 약속을 지키는 것이 힘이 되는 시기예요.', '쉬는 시간도 일정에 넣어 두세요.'];
+    return (list || []).map(function (t, i) {
+      if (!t) return t;
+      var kept = splitSentences(t).filter(function (x) {
+        var k = x.trim(); if (used[k]) return false; used[k] = 1; return true;
+      }).join('').trim();
+      if (!kept) { kept = ALT[i % ALT.length]; used[kept] = 1; }
+      return kept;
+    });
+  }
   function renderYear(ds, counts, birthYear) {
     var Y = C.fortuneYear;
     var yp = S.calc({ calendar: 'solar', year: Y, month: 6, day: 15, hour: 12, minute: 0, lon: null }).pillars.year;
@@ -569,7 +585,7 @@
     var yearMain = yearSc <= 2
       ? (minor ? (LOW_YEAR_MINOR[g] || '새로 벌이기보다 하던 공부를 지키고, 몸과 마음을 먼저 챙기세요.') : (lowYear ? lowYear[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'))
       : yearSc === 3
-        ? (midYear ? midYear[3] : '점검할 것은 점검하는 해예요.')
+        ? '점검할 것은 점검하고, 잘되는 일에 힘을 모으는 해예요.'
         : ((minor && YD.body) || G.year || G.text).replace(/^올해는\s*/, '');
     var yearBody = flowText(yearSc, Y + '년') + ' ' + yearMain + extra;
     $('yearText').textContent = yearBody;
@@ -583,8 +599,16 @@
          '새로 벌이기보다 맡은 일을 지키며 실력을 다지는 편이 좋아요.',
          '과로 신호를 무시하지 마세요. 쉬는 날을 달력에 먼저 적어 두세요.'];
     var topicTexts = yearSc <= 2 ? (!minor && lowYear ? lowYear[1] : lowTopics) : yearSc === 3 && midYear ? midYear.slice(1) : [YD.money, YD.love, YD.work, YD.health];
+    /* S-4 본문에 이미 나온 문장은 카드에서 다른 문장으로 교체 */
+    topicTexts = dedupeAgainst(yearBody, topicTexts);
     $('yearTopics').innerHTML = [['💰 ' + (minor ? '용돈' : '재물'), topicTexts[0]], ['💗 ' + (minor ? '친구' : '연애'), topicTexts[1]], [minor ? '📚 학업' : '💼 직업', topicTexts[2]], ['🌿 건강', topicTexts[3]]].filter(function (t) { return t[1]; }).map(function (t) { return '<div><b>' + t[0] + '</b><p>' + t[1] + '</p></div>'; }).join('');
     $('yearRate').textContent = Y + '년 흐름 ' + starStr(yearSc) + ' · ' + flowLabel(yearSc);
+    /* S-6 미성년자에게는 연애타로 대신 오늘의 타로 */
+    var loveBtn = document.querySelector('#r-year [data-love-tarot], #r-year [data-today-tarot]');
+    if (loveBtn) {
+      if (minor) { loveBtn.textContent = '☀️ 오늘의 타로 보기'; loveBtn.setAttribute('data-today-tarot', '1'); loveBtn.removeAttribute('data-love-tarot'); }
+      else { loveBtn.textContent = '💗 그 사람과 이번 주, 연애타로'; loveBtn.setAttribute('data-love-tarot', ''); loveBtn.removeAttribute('data-today-tarot'); }
+    }
     lastYear = { title: $('yearTitle').textContent, sc: yearSc, year: Y };
   }
 
@@ -655,15 +679,16 @@
     var key = EL_KEYS[el];
     var svg = (it.art && window.ITEM_SVG) ? window.ITEM_SVG(it.art, key) : '';
     var img = it.image
-      ? '<div class="pimg has-photo">' + svg + '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></div>'
+      ? '<div class="pimg has-photo">' + svg + '<img src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div><span class="img-ref">이미지는 참고용</span>'
       : (svg ? '<div class="pimg">' + svg + '</div>' : '');
     var price = it.price ? '<span>' + Number(it.price).toLocaleString('ko-KR') + '원' + (it.rocket ? ' · 로켓배송' : '') + '</span>' : (it.desc ? '<span>' + esc(it.desc) + '</span>' : '');
-    // 상품별 파트너스 링크(url)가 있으면 그걸 쓰고, 없으면 그 상품의 쿠팡 검색 결과로 보내요.
-    // (예전에는 네 카드가 모두 같은 쿠팡 홈 링크로 가서 눌러도 상품을 찾을 수 없었어요)
-    var url = it.url || (it.keyword ? 'https://www.coupang.com/np/search?q=' + encodeURIComponent(it.keyword) : '');
+    // R-3 모든 쿠팡 버튼은 파트너스 링크(link.coupang.com)로만 보내요.
+    // 상품 링크가 없으면 팝업용 파트너스 링크로 연결해요.
+    var url = /^https:\/\/link\.coupang\.com\//.test(it.url || '') ? it.url
+      : (/^https:\/\/link\.coupang\.com\//.test(C.coupang.popupLink || '') ? C.coupang.popupLink : '');
     if (!url) return '<div class="prod off">' + img + '<b>' + esc(it.title) + '</b>' + (reason ? '<span class="prod-reason">' + esc(reason) + '</span>' : '') + price + '<em>링크 준비 중</em></div>';
-    var rel = it.url ? 'sponsored nofollow noopener' : 'noopener';
-    var go = it.url ? '쿠팡 가격 보기 →' : '쿠팡에서 검색 →';
+    var rel = 'sponsored nofollow noopener';
+    var go = '쿠팡 가격 보기 →';
     return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="' + rel + '">' + img + '<b>' + esc(it.title) + '</b>' + (reason ? '<span class="prod-reason">' + esc(reason) + '</span>' : '') + price + '<em>' + go + '</em></a>';
   }
 
@@ -680,8 +705,7 @@
       var art = it.image
         ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>'
         : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
-      var sub = i % forms.length === 0 ? ''
-        : '<small>함께 채우면 좋은 ' + EL_NAME[el] + ' 기운 · ' + esc(it.desc || '') + '</small>';
+      var sub = '<small>' + EL_NAME[el] + ' 기운을 채우려고 골랐어요' + (it.desc ? ' · ' + esc(it.desc) : '') + '</small>';
       var go = i % forms.length === 2 ? '→' : '쿠팡 가격 보기 →';
       box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
@@ -700,7 +724,9 @@
       (firstItem ? ', ' + firstItem.title + '부터 골랐어요.' : ' 맞춰 골랐어요.') +
       (weakEls && weakEls.length > 1 ? ' ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요.' : '');
     var items = (C.coupang.products && C.coupang.products[key]) || [];
-    $('products').innerHTML = items.map(function (it, i) { return productCard(it, el, i === 0 ? EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에, ' + it.title : ''); }).join('');
+    $('products').innerHTML = items.map(function (it) {
+      return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요' + (it.desc ? ' · ' + it.desc : ''));
+    }).join('');
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
@@ -725,7 +751,10 @@
       f.src = 'https://ads-partners.coupang.com/widgets.html?id=' + box.dataset.cpId +
         '&template=carousel&trackingCode=AF6912305&subId=&width=' + box.dataset.cpW +
         '&height=' + box.dataset.cpH + '&tsource=';
+      var loaded = false;
+      f.addEventListener('load', function () { loaded = true; });
       box.appendChild(f);
+      setTimeout(function () { if (!loaded || !box.querySelector('iframe')) box.hidden = true; }, 4000);
     });
   }
 
@@ -777,6 +806,7 @@
     var y = +v.slice(0, 4), m = +v.slice(4, 6), d = +v.slice(6, 8);
     var max = $('calL').checked ? 30 : new Date(y, m, 0).getDate();
     if (m < 1 || m > 12 || d < 1 || d > max) { box.textContent = ''; return; }
+    if (y < 1901 || isFutureDate(y, m, d, $('calL').checked ? 'lunar' : 'solar', $('leap').checked)) { box.textContent = ''; return; }
     var now = new Date(), age = now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
     var animal = '';
     try { animal = S.calc({ calendar: $('calL').checked ? 'lunar' : 'solar', leap: $('leap').checked, year: y, month: m, day: d, hour: null, minute: 0, lon: 127.5 }).animal + '띠'; } catch (e) {}
@@ -840,43 +870,75 @@
       set(false);
       sec._openFold = function () { set(true); };
     });
-    document.querySelectorAll('.jump a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        var t = document.querySelector(a.getAttribute('href'));
-        if (t && t._openFold) t._openFold();
-      });
-    });
+    /* S-2 지금 보고 있는 칸의 탭에 색 */
+    if ('IntersectionObserver' in window) {
+      var tabs = [].slice.call(document.querySelectorAll('.jump a'));
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          tabs.forEach(function (a) {
+            var on = a.getAttribute('href') === '#' + e.target.id;
+            a.classList.toggle('on', on);
+            if (on) {
+              a.setAttribute('aria-current', 'true');
+              if (a.parentNode && a.parentNode.scrollTo) a.parentNode.scrollTo({ left: a.offsetLeft - 60, behavior: 'smooth' });
+            } else a.removeAttribute('aria-current');
+          });
+        });
+      }, { rootMargin: '-140px 0px -70% 0px' });
+      document.querySelectorAll('#result .sec[id]').forEach(function (sec) { io.observe(sec); });
+    }
   }
   setupFolds();
+  /* S-1 주소의 #을 바꾸지 않고 스크롤만 해요. 뒤로 가기는 한 번에 결과만 닫혀요. */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null; if (!a) return;
+    var href = a.getAttribute('href'); if (!href || href.length < 2) return;
+    var t = document.getElementById(href.slice(1)); if (!t) return;
+    e.preventDefault();
+    if (t._openFold) t._openFold();
+    t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
   var lastFocus = null;
-  function openCoupangPopup(title, text, item) {
-    if (!C.coupang.popup || !$('cpModal').hidden) return;
+  var popupSeen = {};
+  function openCoupangPopup(title, text, item, kind, showId) {
+    kind = kind || 'saju';
+    if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind]) return false;
+    popupSeen[kind] = true;
+    var keep = showId ? $(showId) : null;
+    if (keep) keep.scrollIntoView({ block: 'start' }); /* 결론을 팝업 위쪽에 */
     $('cpModalTitle').textContent = title;
     $('cpModalText').textContent = text;
     $('cpModalDisc').textContent = C.coupang.disclosure + ' 이미지는 참고용이에요.';
     var link = $('cpModalLink');
-    if (item && item.url) { link.href = item.url; link.textContent = '🍀 ' + item.title + ' 쿠팡 가격·후기 보기 →'; }
-    else if (C.coupang.popupLink) { link.href = C.coupang.popupLink; link.textContent = '🍀 행운템 쿠팡 가격·후기 보기 →'; }
+    if (item && /^https:\/\/link\.coupang\.com\//.test(item.url || '')) { link.href = item.url; link.textContent = item.title + ' 쿠팡 가격 보기 →'; }
+    else if (C.coupang.popupLink) { link.href = C.coupang.popupLink; link.textContent = (item ? item.title + ' ' : '행운템 ') + '쿠팡 가격 보기 →'; }
     lastFocus = document.activeElement;
     $('cpModal').hidden = false;
     document.body.classList.add('locked');
-    $('cpModalClose').focus();
+    try { history.pushState({ view: 'popup' }, ''); } catch (e) {}
+    $('cpModalClose').focus({ preventScroll: true });
+    return true;
   }
   window.showCoupangPopup = openCoupangPopup;
   function openModal() {
     if (!last) return;
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
     var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
-    openCoupangPopup('결과가 나왔어요! 내 행운템도 확인해 보세요',
-      EL_NAME[el] + ' 기운이 ' + counts[el] + '개인 내 사주에는 ' + (item ? item.title : '행운템') + '부터 확인해 보세요. 닫으면 바로 결과를 볼 수 있어요.', item);
+    openCoupangPopup('결과가 나왔어요! 내 행운템은?',
+      EL_NAME[el] + ' 기운이 ' + counts[el] + '개라 ' + (item ? item.title : '행운템') + '을 골랐어요.', item, 'saju', 'sumEyebrow');
   }
-  function closeModal() {
-    if ($('cpModal').hidden) return;
+  function hideModal() {
     $('cpModal').hidden = true;
     document.body.classList.remove('locked');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if ($('cpModal').hidden) return;
+    if (history.state && history.state.view === 'popup') { history.back(); return; }
+    hideModal();
   }
   $('cpModal').addEventListener('click', function (e) { if (e.target.closest('[data-close]')) closeModal(); });
   $('cpModalLink').addEventListener('click', function () { setTimeout(closeModal, 300); });
@@ -1006,11 +1068,14 @@
       /* 카톡 카드는 설명을 두 줄쯤에서 잘라요. 링크 포함 전체 40자 이내로 줄여야 주소가 보여요. */
       var linkText = '👉 https://free-saju.kro.kr';
       var desc = String(description || '').trim();
+      var isWorldcup = /우승|월드컵/.test(title), isBalance = /밸런스/.test(title);
+      if (isWorldcup) desc = '너의 우승은?';
+      else if (isBalance) desc = '우리 얼마나 같을까?';
       var maxDesc = 40 - linkText.length - 1;
       if (desc.length > maxDesc) desc = desc.slice(0, maxDesc).trim();
       window.Kakao.Share.sendDefault({
         objectType: 'feed',
-        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/' + (/타로/.test(title) ? 'og-tarot.jpg' : /궁합/.test(title) ? 'og-match.jpg' : 'og-20261225.jpg'), imageWidth: 1200, imageHeight: 630, link: link },
+        content: { title: title, description: desc + '\n' + linkText, imageUrl: 'https://free-saju.kro.kr/' + (isWorldcup ? 'og-worldcup.jpg' : isBalance ? 'og-balance.jpg' : /타로/.test(title) ? 'og-tarot.jpg' : /궁합/.test(title) ? 'og-match.jpg' : 'og-20261225.jpg'), imageWidth: 1200, imageHeight: 630, link: link },
         buttons: [{ title: buttonTitle || '결과 보기', link: link }]
       });
       return true;
@@ -1055,6 +1120,14 @@
     else $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   window.addEventListener('scroll', syncFab, { passive: true });
+  /* M-1 아래로 읽는 동안 떠 있는 버튼 숨기기 */
+  var lastScrollY = window.scrollY;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    if (Math.abs(y - lastScrollY) < 6) return;
+    document.body.classList.toggle('float-hide', y > lastScrollY);
+    lastScrollY = y;
+  }, { passive: true });
   window.addEventListener('resize', syncFab);
 
   /* ---------- 오늘의 운세 ---------- */
@@ -1210,6 +1283,12 @@
   }
   /* 결과 끝 연애타로 버튼(2027 운세·궁합 공용): 연애 메뉴로 바꿔 타로 칸으로 이동 */
   document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-today-tarot]')) {
+      var todayBtn = document.querySelector('.tarot-menu[data-menu="today"]');
+      if (todayBtn) todayBtn.click();
+      $('tarot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
     if (!e.target.closest('[data-love-tarot]')) return;
     var loveBtn = document.querySelector('.tarot-menu[data-menu="love"]');
     if (loveBtn) loveBtn.click();
@@ -1341,6 +1420,7 @@
     box.innerHTML =
       (matchFromShared ? '<div class="shared-match-banner"><span>친구가 보낸 궁합이에요</span><a href="#matchForm" id="matchMyTurn">나도 궁합 보기</a></div>' : '') +
       '<div class="match-score">' + score + '점</div>' +
+      '<p class="match-basis">띠, 태어난 날의 기운, 서로 채워 주는 오행을 합친 점수예요. 재미로 봐 주세요.</p>' +
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
       (animalNotes.length ? '<p class="hint" style="text-align:center">' + animalNotes.join(' ') + '</p>' : '') +
       '<div class="match-subs">' + bars + '</div>' +
@@ -1366,6 +1446,31 @@
       '<button class="btn ghost" type="button" id="matchSaveBtn">이미지 저장</button></div>' +
       '<p class="toast" id="matchToast" role="status"></p>' +
       '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
+    /* G-2 요약→상세 순서로 같은 문장 제거, 빈 제목 숨기기 */
+    (function () {
+      var used = {};
+      var els = box.querySelectorAll('.match-summary p, .match-detail p');
+      Array.prototype.forEach.call(els, function (el) {
+        var kept = splitSentences(el.textContent).filter(function (x) {
+          var k = x.trim().replace(/^(강점|주의)\s*·\s*/, ''); if (!k || used[k]) return false; used[k] = 1; return true;
+        }).join('').trim();
+        if (!kept) {
+          el.hidden = true;
+        } else if (kept !== el.textContent.trim()) {
+          /* 강점/주의 라벨(b)은 유지 */
+          var b = el.querySelector('b');
+          el.textContent = '';
+          if (b) { el.appendChild(b); el.appendChild(document.createTextNode(' · ' + kept.replace(/^(강점|주의)\s*·\s*/, ''))); }
+          else el.textContent = kept;
+        }
+      });
+      /* 내용이 다 비워진 제목은 함께 숨겨요 */
+      Array.prototype.forEach.call(box.querySelectorAll('.match-detail h3'), function (h) {
+        var n = h.nextElementSibling, has = false;
+        while (n && n.tagName !== 'H3') { if (!n.hidden && n.textContent.trim()) has = true; n = n.nextElementSibling; }
+        if (!has) h.hidden = true;
+      });
+    })();
     var shareUrl = MAIN_URL + '?utm_source=kakao&utm_medium=share#m=' + $('mBirth1').value.replace(/\D/g, '') + '-' + $('mBirth2').value.replace(/\D/g, '') +
       ($('mCal1').value === 'lunar' ? '&c1=l' : '') + ($('mCal2').value === 'lunar' ? '&c2=l' : '') +
       ($('mCal1').value === 'lunar' && $('mLeap1').checked ? '&l1=1' : '') + ($('mCal2').value === 'lunar' && $('mLeap2').checked ? '&l2=1' : '') +
@@ -1422,9 +1527,9 @@
       setTimeout(function () { $('mBirth1').focus(); }, 350);
     });
     try { if (!history.state || history.state.view !== 'match') history.pushState({ view: 'match' }, ''); } catch (e) {}
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (!matchFromShared) openCoupangPopup('궁합 결과가 나왔어요! 행운템도 확인해 보세요',
-      ($('mName1').value.trim() || '나') + '에게 부족한 ' + EL_NAME[weak1] + ' 기운을 채워 줄 ' + (matchCpItem ? matchCpItem.title : '행운템') + '부터 확인해 보세요. 닫으면 바로 궁합 결과를 볼 수 있어요.', matchCpItem);
+    box.scrollIntoView({ block: 'start' });
+    if (!matchFromShared) openCoupangPopup('궁합 점수가 나왔어요! 행운템은?',
+      ($('mName1').value.trim() || '나') + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + (matchCpItem ? matchCpItem.title : '행운템'), matchCpItem, 'match', 'matchResult');
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
       '두 사람의 기운을 맞춰보는 중이에요',
@@ -1438,6 +1543,13 @@
   function syncMatchLeap() {
     $('mLeapWrap1').hidden = $('mCal1').value !== 'lunar';
     $('mLeapWrap2').hidden = $('mCal2').value !== 'lunar';
+  }
+  /* G-1 저장된 값·음력이 있으면 접힌 칸을 펼쳐서 보여 줘요 */
+  function syncMatchAdv() {
+    [1, 2].forEach(function (n) {
+      var adv = $('mAdv' + n); if (!adv) return;
+      if ($('mName' + n).value || $('mCal' + n).value === 'lunar' || $('mHour' + n).value !== '' || $('mGender' + n).value) adv.open = true;
+    });
   }
   $('mCal1').addEventListener('change', syncMatchLeap);
   $('mCal2').addEventListener('change', syncMatchLeap);
@@ -1459,7 +1571,7 @@
           $('mLeap1').checked = !!h.l1; $('mLeap2').checked = !!h.l2;
           $('mGender1').value = ''; $('mGender2').value = '';
           $('mHour1').value = ''; $('mHour2').value = '';
-          syncMatchLeap();
+          syncMatchLeap(); syncMatchAdv();
           $('matchBtn').click();
           return;
         }
@@ -1490,7 +1602,7 @@
       $('mGender2').value = (q.get('g2') === 'M' || q.get('g2') === 'F') ? q.get('g2') : '';
       $('mHour1').value = (q.get('h1') !== null && q.get('h1') !== '') ? q.get('h1') : '';
       $('mHour2').value = (q.get('h2') !== null && q.get('h2') !== '') ? q.get('h2') : '';
-      syncMatchLeap();
+      syncMatchLeap(); syncMatchAdv();
       $('matchBtn').click();
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     }
@@ -1661,7 +1773,7 @@
   })();
   /* 39 결과/궁합에서 뒤로 가면 이전 화면으로 */
   window.addEventListener('popstate', function (e) {
-    if (location.hash) return; // 결과 탭 등 앵커 이동은 결과를 숨기지 않아요
+    if (!$('cpModal').hidden) { hideModal(); return; } /* 뒤로 가기는 팝업만 닫아요 */
     var view = e.state && e.state.view;
     if (!view && !$('result').hidden) {
       $('result').hidden = true; syncFab();

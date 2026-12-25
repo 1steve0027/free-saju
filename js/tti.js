@@ -69,7 +69,7 @@
       var elIdx = window.Saju ? window.Saju.BRANCH_ELEMENT[mine] : 2;
       var item = cfg && cfg.products && (cfg.products[elKeys[elIdx]] || [])[0];
       var shop = $('ttiShop');
-      if (shop && item && item.url) {
+      if (shop && item && /^https:\/\/link\.coupang\.com\//.test(item.url || '')) {
         shop.innerHTML = '<div class="cp-inline cp-f-text"><a href="' + item.url + '" target="_blank" rel="sponsored nofollow noopener">'
           + '<span class="cp-inline-tag">광고 · 행운템</span>'
           + (item.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + item.image + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
@@ -103,11 +103,13 @@
     if (mine === null) { $('ttiToast').textContent = '먼저 내 띠를 골라 주세요.'; return; }
     count('send');
     var url = 'https://free-saju.kro.kr/tti.html?from=' + mine + '&rel=' + encodeURIComponent($('ttiRelKind').value) + '&utm_source=invite&utm_medium=share';
-    var text = '🔮 우리 띠 궁합, 눌러서 봐 봐! ' + url;
+    var text = '🔮 우리 띠 궁합, 눌러서 봐 봐!';
     if (navigator.share) {
+      /* R-8 주소는 url에만 한 번 */
       navigator.share({ title: '띠 궁합 초대', text: text, url: url }).catch(function () {});
       return;
     }
+    text = text + ' ' + url;
     function done() { $('ttiToast').textContent = '초대 링크를 복사했어요. 카톡에 붙여넣어 보내 보세요.'; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { $('ttiToast').textContent = url; });
     else $('ttiToast').textContent = url;

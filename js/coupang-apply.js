@@ -33,7 +33,8 @@
     document.querySelectorAll('a[data-product]').forEach(function (a) {
       var p = byTitle(a.getAttribute('data-product'));
       if (!p) return;
-      if (p.url) a.href = p.url;
+      a.href = /^https:\/\/link\.coupang\.com\//.test(p.url || '') ? p.url
+        : ((window.SITE_CONFIG.coupang && window.SITE_CONFIG.coupang.popupLink) || p.url || a.href);
       var isGrid = a.closest && a.closest('.cp-grid-items');
       var isMega = a.closest && a.closest('.cp-mega');
       if ((isGrid || isMega) && !a.querySelector('img')) {
@@ -48,7 +49,6 @@
         }
       }
       var b = a.querySelector('b');
-      if (b && isMega && b.textContent.indexOf(p.title) < 0) b.textContent += ' · ' + p.title;
       if (b && isGrid && b.textContent.indexOf(p.title) < 0) {
         var emoji = b.textContent.trim().split(/\s+/)[0];
         b.textContent = emoji + ' ' + p.title;
@@ -62,7 +62,7 @@
   try {
     var o = JSON.parse(localStorage.getItem('saju-coupang-override-v1') || 'null');
     if (!o || !o.popupLink) return;
-    if (!/^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(o.popupLink)) return;
+    if (!/^https:\/\/link\.coupang\.com\//.test(o.popupLink)) return;
     var modal = document.getElementById('cpModalLink');
     if (modal) modal.href = o.popupLink;
   } catch (e) {}

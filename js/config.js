@@ -5,8 +5,8 @@
  * 1) 쿠팡 파트너스(partners.coupang.com) > 링크 생성 > 상품 링크 만들기
  * 2) 만들어진 단축 링크(예: https://link.coupang.com/a/xxxx)를 아래 url 자리에 붙여넣기
  * 3) image는 비워 두면 그림 없이 이름만 보여요. 쿠팡 이미지 주소를 넣으면 그림이 보여요.
- * url이 비어 있는 상품은 keyword로 쿠팡 검색 결과에 연결돼요. (이 경우 파트너스 수수료는 붙지 않아요)
- * 수수료를 받으려면 상품마다 파트너스 링크를 만들어 url에 넣으세요.
+ * url이 비어 있는 상품은 팝업용 파트너스 링크로 연결돼요. (일반 검색 링크는 쓰지 않아요)
+ * 상품마다 파트너스 링크를 만들어 url에 넣으면 그 상품으로 바로 가요.
  */
 window.SITE_CONFIG = {
   siteName: '오늘의 사주',
@@ -32,10 +32,20 @@ window.SITE_CONFIG = {
     popup: true, // 사용자 요청(12/25): 쿠팡 극대화 — 결과 팝업 켬
     popupLink: 'https://link.coupang.com/a/jJkIlB9XjM',
 
+    // 월드컵 우승 화면 링크 (R-3): 간편 링크로 변환한 파트너스 링크를 넣으면 그걸 쓰고,
+    // 비어 있으면 아래 가까운 행운템 파트너스 링크로 연결해요. (일반 검색 링크 금지)
+    gameLinks: {
+      'couple-gift': { url: '', title: '연인 선물', fallback: '실버 액세서리' },
+      appliance: { url: '', title: '가전', fallback: '가습기' },
+      plant: { url: '', title: '반려식물', fallback: '공기정화 식물 화분' },
+      car: { url: '', title: '차량용품', fallback: '스테인리스 텀블러' },
+      fashion: { url: '', title: '패션 아이템', fallback: '산책용 운동화' }
+    },
+
     // 직접 고른 상품 링크를 쓸지 (true면 아래 products의 url이 있는 상품을 먼저 보여 줘요)
     showProducts: true,
 
-    // 부족한 오행을 채워 주는 추천 상품. url이 비어 있으면 keyword 쿠팡 검색으로 연결돼요.
+    // 부족한 오행을 채워 주는 추천 상품. url이 비어 있으면 팝업용 파트너스 링크로 연결돼요.
     // 상품마다 다른 쿠팡 파트너스 링크를 만들면 url에 넣으세요. art는 그림 이름, image에 사진 주소를 넣으면 그림 대신 사진이 나와요.
     products: {
       wood: [
@@ -80,7 +90,7 @@ window.SITE_CONFIG = {
     var raw = localStorage.getItem('saju-coupang-override-v1');
     if (!raw) return;
     var o = JSON.parse(raw), c = window.SITE_CONFIG.coupang;
-    var okUrl = function (u) { return !u || /^https:\/\/(link\.coupang\.com|www\.coupang\.com|coupang\.com)\//.test(u); };
+    var okUrl = function (u) { return !u || /^https:\/\/link\.coupang\.com\//.test(u); };
     if (typeof o.popup === 'boolean') c.popup = o.popup;
     if (typeof o.showProducts === 'boolean') c.showProducts = o.showProducts;
     if (o.popupLink && okUrl(o.popupLink)) c.popupLink = o.popupLink;

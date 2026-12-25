@@ -38,8 +38,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz20">
-<link rel="stylesheet" href="css/style.css?v=20261225zzz20">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261225zzz21">
+<link rel="stylesheet" href="css/style.css?v=20261225zzz21">
 </head>
 <body>
 <header class="top">
@@ -71,13 +71,13 @@
 </aside>
 
 <main>
-<nav class="quick-nav" aria-label="바로 가기"><a href="#form"><span>🔮</span>사주</a><a href="#matchForm"><span>💗</span>궁합</a><a href="#tarot"><span>🃏</span>타로</a><a href="#worldcup"><span>🏆</span>월드컵</a><a href="#balance"><span>⚖️</span>밸런스</a></nav>
+<nav class="quick-nav" aria-label="바로 가기"><a href="#form"><span>🔮</span>사주</a><a href="#tarot"><span>🃏</span>타로</a><a href="#matchForm"><span>💗</span>궁합</a><a href="#worldcup"><span>🏆</span>월드컵</a><a href="#balance"><span>⚖️</span>밸런스</a></nav>
 <p class="home-streak" id="homeStreak" hidden></p>
 <section class="hero" id="form">
   <div class="wrap">
     <div>
       <span class="kicker" id="kicker">2027 정미년 운세까지 무료</span>
-      <h1>2027년 운세,<br><em>내 사주로 풀어 봐요</em></h1>
+      <h1>2027년 운세, <em>내 사주로</em></h1>
       <svg class="cosmos" viewBox="0 0 360 360" role="img" aria-label="다섯 기운 나무, 불, 흙, 쇠, 물이 가운데를 도는 그림">
         <defs><radialGradient id="pg0" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#33b877"/><stop offset="1" stop-color="#33b877" stop-opacity=".7"/></radialGradient><radialGradient id="pg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#ff5d47"/><stop offset="1" stop-color="#ff5d47" stop-opacity=".7"/></radialGradient><radialGradient id="pg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#f0b443"/><stop offset="1" stop-color="#f0b443" stop-opacity=".7"/></radialGradient><radialGradient id="pg3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#c3cbd6"/><stop offset="1" stop-color="#c3cbd6" stop-opacity=".7"/></radialGradient><radialGradient id="pg4" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#4a7df0"/><stop offset="1" stop-color="#4a7df0" stop-opacity=".7"/></radialGradient><radialGradient id="core" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e3e7f0"/><stop offset="1" stop-color="#6e7789"/></radialGradient>
         <filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -120,9 +120,11 @@
           <label><input type="radio" name="gender" id="gF" value="F"><span>여자</span></label>
           <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
         </div>
-        <p class="hint">10년 흐름 방향 계산에 써요.</p>
         <p class="err field-err" id="genderErr" role="alert"></p>
       </div>
+
+      <button class="btn full" type="submit">2027년 운세 보기</button>
+      <p class="form-benefit">가입 없이 10초 · 2027 총운, 월별 운세, 연애·재물까지 무료</p>
 
       <details class="adv time-adv" id="timeDetails">
         <summary>태어난 시간 (선택 입력)</summary>
@@ -163,7 +165,6 @@
       </details>
 
       <label class="check save-consent"><input type="checkbox" id="saveBirthConsent"> 이 기기에 생일 기억하기</label>
-      <button class="btn full" type="submit">2027년 운세 보기</button>
       <button class="btn ghost full" type="button" id="prevResultBtn" hidden style="margin-top:10px">내 결과 다시 보기</button>
       <p class="err" id="err" role="alert"></p>
       <p class="privacy">🔒 <b>서버에는 저장하지 않아요.</b> 원하면 위 선택으로 이 기기에만 저장해요.<br>이름과 생년월일은 내 기기 안에서만 계산돼요. 단, 궁합 결과 공유 링크에는 두 사람의 이름과 생년월일시가 포함돼요.</p>
@@ -173,7 +174,7 @@
 
 
 
-<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="공기정화 식물 화분" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🍀 사주 보기 전에 행운템부터!</b><small>부족한 기운 채우는 아이템, 쿠팡에서 가격·후기 확인하세요</small></span><span class="cp-inline-go">쿠팡 가격·후기 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="공기정화 식물 화분" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🍀 공기정화 식물 화분</b><small>책상 위 초록 기운 · 사주 보기 전에 행운템부터</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 <section id="result" hidden aria-live="polite">
   <div class="rhead">
     <div class="me-wrap" id="meOrbit" role="img" aria-label="나의 일간과 오행 분포"><div class="ring r2"></div><div class="ring r1"></div><div class="me" id="meCircle"></div><div class="ani-badge" id="meAnimal"></div></div>
@@ -184,7 +185,7 @@
   </div>
   <div class="shared-banner" id="sharedBanner" hidden><span>친구가 보낸 사주 결과예요</span><a href="#form" id="myTurn">내 사주도 보기</a></div>
   <nav class="jump" aria-label="결과 바로가기">
-    <a href="#r-year">2027 운세</a><a href="#r-personality">내 성격</a><a href="#r-today">오늘 운세</a><a href="#r-stars" id="jumpStars">연애·재물</a><a href="#shop">행운템</a><a href="#r-months">월별 운세</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">사주표</a><a href="#r-elements">오행</a>
+    <a href="#r-year">2027 운세</a><a href="#r-personality">내 성격</a><a href="#r-months">월별 운세</a><a href="#r-stars" id="jumpStars">연애·재물</a><a href="#r-today">오늘 운세</a><a href="#shop">행운템</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">사주표</a><a href="#r-elements">오행</a>
   </nav>
   <div class="wrap cards">
 
@@ -329,7 +330,7 @@
   </div>
 </section>
 
-<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="레드 포인트 지갑" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>💗 궁합 행운템, 쿠팡에서 보기</b><small>두 사람 기운을 채워 줄 아이템을 골라 보세요</small></span><span class="cp-inline-go">쿠팡 가격·후기 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="레드 포인트 지갑" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>💗 레드 포인트 지갑</b><small>붉은색 행운 아이템 · 두 사람 기운을 채워 줄 궁합 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 <section class="wrap" id="tarot" style="padding-top:26px">
   <div class="sec tarot-sec">
     <div class="eyebrow">타로점</div>
@@ -345,7 +346,8 @@
     <p class="tarot-streak" id="tarotStreak" hidden></p>
     <div class="field" style="margin-top:12px">
       <label for="tarotQuestion">질문 (선택)</label>
-      <input type="text" id="tarotQuestion" maxlength="60" placeholder="예) 이번 달 이직해도 될까요?" autocomplete="off">
+      <input type="text" id="tarotQuestion" maxlength="60" placeholder="예) 오늘 면접, 어떤 마음으로 갈까요?" autocomplete="off">
+      <div class="tarot-topic-hint" id="tarotTopicHint" hidden></div>
       <p class="hint">질문은 서버로 보내지 않아요. 공유할 때는 아래 선택에 따라 질문이 포함될 수 있어요.</p>
     </div>
     <button class="btn full" type="button" id="tarotDrawBtn">카드 뽑기</button>
@@ -377,15 +379,15 @@
 </section>
 
 
-<section class="wrap cp-mega-wrap"><div class="cp-grid"><p class="cp-grid-head">🛒 광고 · 오늘의 행운템 쿠팡에서 골라 보기</p><div class="cp-grid-items"><a href="#" data-product="공기정화 식물 화분" target="_blank" rel="sponsored nofollow noopener"><b>🌿 공기정화 식물 화분</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="무드등 · 캔들 워머" target="_blank" rel="sponsored nofollow noopener"><b>💡 무드등</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="레드 포인트 지갑" target="_blank" rel="sponsored nofollow noopener"><b>👛 레드 포인트 지갑</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="도자기 머그컵" target="_blank" rel="sponsored nofollow noopener"><b>☕ 도자기 머그컵</b><span>쿠팡에서 보기 →</span></a></div><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap"><div class="cp-grid"><p class="cp-grid-head">🛒 광고 · 오늘의 행운템 쿠팡에서 골라 보기</p><div class="cp-grid-items"><a href="#" data-product="그린 컬러 텀블러" target="_blank" rel="sponsored nofollow noopener"><b>🥤 그린 컬러 텀블러</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="잡곡 선물 세트" target="_blank" rel="sponsored nofollow noopener"><b>🌾 잡곡 선물 세트</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="편백 디퓨저" target="_blank" rel="sponsored nofollow noopener"><b>🌲 편백 디퓨저</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="도자기 머그컵" target="_blank" rel="sponsored nofollow noopener"><b>☕ 도자기 머그컵</b><span>쿠팡에서 보기 →</span></a></div><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 <section class="wrap" id="matchForm" style="padding-top:26px">
   <div class="sec">
     <div class="eyebrow">궁합 보기</div>
     <h2>두 사람 궁합</h2>
     <p class="hint">두 사람 생년월일 8자리만 넣으면 바로 나와요. 태어난 시간과 성별은 선택이에요.</p>
     <div class="match-inputs">
-      <label>첫 번째 사람<input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth1" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
-      <label>두 번째 사람<input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off"><input id="mBirth2" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></label>
+      <div class="match-person"><label>첫 번째 사람<input id="mBirth1" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"></label><details class="match-adv" id="mAdv1"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="첫 번째 사람 이름 (선택)"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1" aria-label="첫 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
+      <div class="match-person"><label>두 번째 사람<input id="mBirth2" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"></label><details class="match-adv" id="mAdv2"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="두 번째 사람 이름 (선택)"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2" aria-label="두 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
     </div>
     <p class="err" id="matchErr" role="alert"></p>
     <button class="btn full" type="button" id="matchBtn" style="margin-top:14px">궁합 보기</button>
@@ -394,7 +396,7 @@
   </div>
 </section>
 
-<section class="wrap cp-mega-wrap" id="cpBeforeGames"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="무드등 · 캔들 워머" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🔮 타로 행운템 쿠팡 가격 보기</b><small>카드가 알려 준 기운, 아이템으로 채워 보세요</small></span><span class="cp-inline-go">쿠팡 가격·후기 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap" id="cpBeforeGames"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="무드등 · 캔들 워머" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🔮 무드등 · 캔들 워머</b><small>따뜻한 빛으로 채우는 불 기운 · 타로 보고 고른 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 <section class="wrap game-sec" id="worldcup">
   <div class="sec">
     <div class="eyebrow">이상형 월드컵</div>
@@ -424,13 +426,13 @@
     <div class="modal-badge">행운</div>
     <h2 id="cpModalTitle">내 행운템을 찾았어요</h2>
     <p id="cpModalText">결과를 다 보셨네요. 부족한 기운을 채워 줄 행운템도 확인해 보세요.</p>
-    <a class="btn full cp-go" id="cpModalLink" href="#" data-product="레드 포인트 지갑" target="_blank" rel="sponsored nofollow noopener">🍀 행운템 보러 가기 →</a>
+    <a class="btn full cp-go" id="cpModalLink" href="#" data-product="입욕제 세트" target="_blank" rel="sponsored nofollow noopener">🍀 행운템 보러 가기 →</a>
     <button type="button" class="btn ghost full" data-close id="cpModalClose">결과 먼저 보기</button>
     <p class="disc" id="cpModalDisc"></p>
   </div>
 </div>
 
-<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="무드등 · 캔들 워머" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🏆 게임 우승 행운템, 쿠팡에서 바로 보기</b><small>마음에 든 아이템 가격·후기를 확인하세요</small></span><span class="cp-inline-go">쿠팡 가격·후기 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="스테인리스 텀블러" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🏆 스테인리스 텀블러</b><small>단단한 금속 소품 · 게임 우승 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 <section class="wrap" id="zodiac2027" style="padding:26px 18px 6px">
   <div class="sec">
     <div class="eyebrow">2027년 띠별 운세</div>
@@ -453,7 +455,7 @@
     <button type="button" class="btn full" data-close>알겠어요</button>
   </div>
 </div>
-<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="실버 액세서리" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🎉 2027년 행운템 총집합, 쿠팡에서 보기</b><small>신년 운세와 함께 행운템도 챙겨 보세요</small></span><span class="cp-inline-go">쿠팡 가격·후기 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
+<section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><a href="#" data-product="베이지 쿠션" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🎉 베이지 쿠션</b><small>편안한 노란빛 공간 · 2027년 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div></section>
 </main>
 
 <footer>
@@ -463,28 +465,28 @@
     <p>절기 시각은 lunar-javascript(MIT), 음력 변환은 한국천문연구원 기준 korean-lunar-calendar(MIT) 자료를 사용했어요.</p>
     <p><button type="button" class="install-foot" id="installBtnFoot">📱 홈 화면에 바로가기 추가</button></p>
     <p><a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
-    <p>방문자수 <img src="https://hits.sh/free-saju.kro.kr.svg?view=today-total&style=flat-square&label=%EC%98%A4%EB%8A%98%2F%EC%A0%84%EC%B2%B4&color=7B5CFF" alt="오늘/전체 방문자수" style="vertical-align:middle;height:20px"></p>
+    <p>방문자수 <img src="https://hits.sh/free-saju.kro.kr.svg?view=today-total&style=flat-square&label=%EC%98%A4%EB%8A%98%2F%EC%A0%84%EC%B2%B4&color=7B5CFF" alt="오늘/전체 방문자수" width="110" height="20" style="vertical-align:middle;height:20px" onerror="this.closest('p').hidden=true"></p>
   </div>
 </footer>
 
 <script src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script src="js/data.js?v=20261225zzz20"></script>
-<script src="js/saju.js?v=20261225zzz20"></script>
-<script src="js/content.js?v=20261225zzz20"></script>
-<script src="js/animals.js?v=20261225zzz20"></script>
-<script src="js/items.js?v=20261225zzz20"></script>
-<script src="js/config.js?v=20261225zzz20"></script>
-<script src="js/coupang-apply.js?v=20261225zzz20"></script>
-<script src="js/share-image.js?v=20261225zzz20"></script>
-<script src="js/branch-rel.js?v=20261225zzz20"></script>
-<script src="js/loading.js?v=20261225zzz20"></script>
-<script src="js/app.js?v=20261225zzz20"></script>
-<script src="js/tarot.js?v=20261225zzz20"></script>
-<script src="js/install.js?v=20261225zzz20"></script>
-<script src="js/ref-stats.js?v=20261225zzz20"></script>
-<script src="js/worldcup-data3.js?v=20261225zzz20"></script>
-<script src="js/worldcup-data2.js?v=20261225zzz20"></script>
-<script src="js/worldcup-data.js?v=20261225zzz20"></script>
-<script src="js/menu-games.js?v=20261225zzz20"></script>
+<script src="js/data.js?v=20261225zzz21"></script>
+<script src="js/saju.js?v=20261225zzz21"></script>
+<script src="js/content.js?v=20261225zzz21"></script>
+<script src="js/animals.js?v=20261225zzz21"></script>
+<script src="js/items.js?v=20261225zzz21"></script>
+<script src="js/config.js?v=20261225zzz21"></script>
+<script src="js/coupang-apply.js?v=20261225zzz21"></script>
+<script src="js/share-image.js?v=20261225zzz21"></script>
+<script src="js/branch-rel.js?v=20261225zzz21"></script>
+<script src="js/loading.js?v=20261225zzz21"></script>
+<script src="js/app.js?v=20261225zzz21"></script>
+<script src="js/tarot.js?v=20261225zzz21"></script>
+<script src="js/install.js?v=20261225zzz21"></script>
+<script src="js/ref-stats.js?v=20261225zzz21"></script>
+<script src="js/worldcup-data3.js?v=20261225zzz21"></script>
+<script src="js/worldcup-data2.js?v=20261225zzz21"></script>
+<script src="js/worldcup-data.js?v=20261225zzz21"></script>
+<script src="js/menu-games.js?v=20261225zzz21"></script>
 </body>
 </html>
