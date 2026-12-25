@@ -1152,3 +1152,7 @@ a[href*="instagram.com"]{display:inline-flex;align-items:center;min-height:44px}
 details.adv summary,.faq summary{min-height:44px}
 
 #coupangRate{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:999px;background:rgba(255,138,61,.18);border:1px solid rgba(255,138,61,.55);color:#ffb27a;font-weight:800;font-size:13px;vertical-align:middle}
+
+@media(max-width:860px){body{background-attachment:scroll}}
+.pk-popup{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px)}
+.modal-box{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto}
