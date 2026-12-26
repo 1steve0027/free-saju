@@ -111,4 +111,10 @@
       consultBtn.textContent = '✓ 고마워요. 수요가 모이면 상담 연결을 준비할게요';
     });
   }
+  var strip = $('todayStrip');
+  if (strip) {
+    var now = new Date(Date.now() + 9 * 3600000);
+    var days = ['일','월','화','수','목','금','토'];
+    strip.textContent = now.getUTCFullYear() + '년 ' + (now.getUTCMonth()+1) + '월 ' + now.getUTCDate() + '일 ' + days[now.getUTCDay()] + '요일 · 오늘의 만세력';
+  }
 })();
