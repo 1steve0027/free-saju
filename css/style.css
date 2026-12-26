@@ -2329,3 +2329,39 @@ p{margin-top:0}
 .intro-leap input{width:20px;height:20px;accent-color:#5b3df0}
 .intro-video-popup:not(.voice-pending) .intro-video-mediawrap{max-height:40dvh}
 @media(max-height:700px){.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{max-height:32dvh}.intro-video-panel h2{font-size:24px;margin-bottom:8px}.intro-cal>button,.intro-leap{min-height:44px}.intro-video-form input{height:52px}.intro-gender button{min-height:50px}.intro-go{min-height:54px}}
+
+/* ===================== 좌우 빈공간·가로스크롤 제거 (zzz91) =====================
+   표 최소너비(500px) 때문에 오른쪽이 잘리고 가로 스크롤이 생기던 문제 제거.
+   번호 열만큼 왼쪽이 비던 핵심 5가지도 표·설명이 카드 폭을 다 쓰게 함. */
+html,body{overflow-x:clip!important;max-width:100%}
+img,iframe,video,table{max-width:100%}
+.wrap{padding:0 8px!important}
+.sec{padding:16px 12px!important}
+#zodiac2027{padding-left:8px!important;padding-right:8px!important}
+.jump,.tabs,.pk-tabs{flex-wrap:wrap!important;overflow-x:visible!important}
+.jump{padding-left:8px!important;padding-right:8px!important;justify-content:flex-start}
+.five-item{display:block!important;position:relative;padding:14px 0!important}
+.five-item:first-child{padding-top:6px!important}
+.five-num{position:absolute;left:0;top:12px;width:30px!important;height:30px!important}
+.five-item:first-child .five-num{top:4px}
+.five-content h3{padding-left:38px;min-height:30px;display:flex;align-items:center;margin:0 0 10px!important}
+.five-table-wrap{overflow-x:hidden!important;margin:0 0 10px!important;border-radius:12px!important}
+.five-table{width:100%!important;min-width:0!important;table-layout:fixed}
+.five-table caption{padding:10px 10px 4px!important;font-size:14.5px;line-height:1.45;word-break:keep-all}
+.five-table th,.five-table td{padding:9px 2px!important}
+.five-table thead th{font-size:14.5px}
+.five-table tbody th{font-size:14px;white-space:normal!important}
+.five-table td b{font-size:clamp(22px,6vw,30px)!important}
+.five-table th small,.five-table td span,.five-table td small{font-size:11.5px!important;line-height:1.4;word-break:keep-all}
+.five-note{padding:11px 12px!important}
+.five-strengths{gap:8px!important}
+.five-summary{padding:13px 12px!important}
+@media(max-width:640px){
+  .wrap{padding:0 6px!important}
+  .sec{padding:14px 10px!important;border-radius:16px!important}
+  .form{padding:16px 12px 12px!important}
+  #zodiac2027{padding-left:6px!important;padding-right:6px!important}
+  #zodiac2027 .sec{padding:14px 10px!important}
+  .jump{padding-left:6px!important;padding-right:6px!important}
+  .quick-nav{left:6px!important;right:6px!important}
+}
