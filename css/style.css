@@ -2458,3 +2458,12 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .intro-video-popup.voice-pending .intro-video-mediawrap{width:100%!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important}
 .intro-video-media{display:block!important;width:100%!important;min-width:100%!important;height:100%!important;object-fit:cover!important}
 @media(max-height:700px){.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{height:min(78vw,32dvh)!important;max-height:none!important}}
+
+/* ===================== 소리 버튼 얼굴 안 가리는 위치 (zzz98) =====================
+   기존: 소리 버튼이 영상 우상단 알약 모양이라 크롭된 화면에서 여자 이마·눈을 가렸음.
+   변경: 소리 버튼은 영상 왼쪽 아래 모서리(한복·머리 아래쪽), 닫기 ×만 오른쪽 위 모서리.
+   얼굴은 화면 중앙 상단에 있어 두 버튼 모두 얼굴을 가리지 않음. */
+.intro-video-actions{position:absolute!important;inset:0!important;top:0!important;right:0!important;display:block!important;pointer-events:none!important;z-index:2}
+.intro-video-actions button{pointer-events:auto!important}
+#introSound{position:absolute!important;left:10px!important;bottom:10px!important;top:auto!important;right:auto!important;min-height:38px!important;padding:0 13px!important;font-size:13px!important;background:rgba(0,0,0,.42)!important}
+.intro-video-actions .intro-x{position:absolute!important;top:10px!important;right:10px!important;left:auto!important;bottom:auto!important;width:38px!important;min-height:38px!important;height:38px!important;background:rgba(0,0,0,.42)!important}
