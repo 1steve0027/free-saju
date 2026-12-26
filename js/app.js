@@ -87,7 +87,7 @@
     for (i = 1; i <= 12; i++) m += opt(i, i + '월');
     $('month').innerHTML = m;
     fillDays();
-    var h = opt('', '모름', true);
+    var h = opt('', '태어난 시 고르기 (필수)', true);
     for (i = 0; i < 24; i++) h += opt(i, (i < 10 ? '0' : '') + i + '시');
     $('hour').innerHTML = h;
     $('place').innerHTML = opt(PLACE_DEFAULT, REGIONS[PLACE_DEFAULT][0], true) +
@@ -110,10 +110,10 @@
   }
   function syncTime() {
     var unknown = $('hour').value === '';
-    $('minute').disabled = unknown;
     $('hourHint').textContent = unknown
-      ? '시간을 몰라도 괜찮아요. 여섯 글자로도 충분히 풀어 드려요. 시간을 알면 골라 주세요.'
-      : '태어난 시간을 넣으면 여덟 글자로 더 자세히 풀어요.';
+      ? '태어난 시는 필수예요. 시를 골라야 여덟 글자로 정확히 풀어요.'
+      : '태어난 시까지 넣었어요. 여덟 글자로 정확히 풀어요.';
+    if (!unknown && $('hourErr')) $('hourErr').textContent = '';
     $('hourHint').classList.remove('warn');
   }
   function syncCal() { $('leapWrap').hidden = !$('calL').checked; fillDays(); }
@@ -153,9 +153,9 @@
     function fail(msg, focusId) {
       $('result').hidden = true; last = null;
       clearFieldErrors('#sajuForm');
-      ['birthErr','genderErr','minuteErr'].forEach(function(id){ if($(id)) $(id).textContent=''; });
+      ['birthErr','genderErr','minuteErr','hourErr'].forEach(function(id){ if($(id)) $(id).textContent=''; });
       if (focusId) markField(focusId, true);
-      var slot = focusId === 'birth8' ? $('birthErr') : focusId === 'gF' ? $('genderErr') : focusId === 'minute' ? $('minuteErr') : null;
+      var slot = focusId === 'birth8' ? $('birthErr') : focusId === 'gF' ? $('genderErr') : focusId === 'minute' ? $('minuteErr') : focusId === 'hour' ? $('hourErr') : null;
       if (slot) slot.textContent = msg;
       $('err').textContent = slot ? '' : msg;
       if (focusId) { $(focusId).focus({preventScroll:true}); $(focusId).scrollIntoView({block:'center'}); }
@@ -173,6 +173,7 @@
     if (d < 1 || d > maxDay) { fail(m + '월 ' + d + '일은 없는 날짜예요. 생년월일 8자리 중 날 부분을 다시 확인해 주세요.', 'birth8'); return; }
     if (isFutureDate(y, m, d, o.calendar, o.leap)) { fail('아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.', 'birth8'); return; }
     if (!o.gender) { fail('성별을 골라 주세요. 10년 흐름 방향 계산에 필요해요.', 'gF'); return; }
+    if (o.hour === null || o.hour === undefined || o.hour === '') { fail('태어난 시를 골라 주세요. 필수 입력이에요.', 'hour'); return; }
     o.year = y; o.month = m; o.day = d;
     if (!(o.minute >= 0 && o.minute <= 59)) { fail('태어난 분은 0~59 사이로 넣어 주세요.', 'minute'); return; }
     var r;

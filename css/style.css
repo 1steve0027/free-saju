@@ -2400,3 +2400,7 @@ img,iframe,video,table{max-width:100%}
   #wcStage .pk-board{padding:6px 2px!important}
   #wcStage .pk-grid{gap:5px!important}
 }
+
+/* 태어난 시 필수 입력 (zzz94) */
+.intro-video-form select{width:100%;height:58px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.28);border-radius:14px;background:#1b1b21;color:#fff;font-size:17px;font-weight:800;padding:0 16px;margin:0 0 10px}
+.intro-video-form select:disabled{opacity:.55}

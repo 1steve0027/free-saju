@@ -16,6 +16,8 @@
   var calBtns = pop.querySelectorAll('[data-intro-cal]');
   var leapWrap = document.getElementById('introLeapWrap');
   var leap = document.getElementById('introLeap');
+  var hourSel = document.getElementById('introHour');
+  if (hourSel) { for (var hi = 0; hi < 24; hi++) { var ho = document.createElement('option'); ho.value = String(hi); ho.textContent = '③ ' + (hi < 10 ? '0' : '') + hi + '시'; hourSel.appendChild(ho); } }
   var cal = 'solar';
   var closeBtns = pop.querySelectorAll('[data-intro-close]');
   var gender = '';
@@ -39,6 +41,7 @@
     genderBtns.forEach(function (b) { b.disabled = !enabled; });
     calBtns.forEach(function (b) { b.disabled = !enabled; });
     if (leap) leap.disabled = !enabled;
+    if (hourSel) hourSel.disabled = !enabled;
     if (go) go.disabled = !enabled;
     closeBtns.forEach(function (b) { b.hidden = !enabled; });
     if (panel) panel.setAttribute('aria-disabled', enabled ? 'false' : 'true');
@@ -108,10 +111,7 @@
   function setGender(g) {
     if (!voiceChosen) return;
     gender = g;
-    calBtns.forEach(function (b) {
-    b.addEventListener('click', function () { setCal(b.getAttribute('data-intro-cal')); });
-  });
-  pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
+    genderBtns.forEach(function (b) {
       var on = b.getAttribute('data-intro-gender') === g;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -131,6 +131,11 @@
       if (err) err.textContent = '남자인지 여자인지 골라 주세요.';
       return;
     }
+    if (!hourSel || hourSel.value === '') {
+      if (err) err.textContent = '태어난 시를 골라 주세요. 필수 입력이에요.';
+      if (hourSel) hourSel.focus();
+      return;
+    }
     var mainBirth = document.getElementById('birth8');
     if (mainBirth) {
       mainBirth.value = d;
@@ -143,6 +148,8 @@
     if (mainLeapWrap) mainLeapWrap.hidden = cal !== 'lunar';
     var mainLeap = document.getElementById('leap');
     if (mainLeap) { mainLeap.checked = cal === 'lunar' && !!(leap && leap.checked); mainLeap.dispatchEvent(new Event('change', { bubbles: true })); }
+    var mainHour = document.getElementById('hour');
+    if (mainHour) { mainHour.value = hourSel.value; mainHour.dispatchEvent(new Event('change', { bubbles: true })); }
     var radio = document.getElementById(gender === 'F' ? 'gF' : 'gM');
     if (radio) {
       radio.checked = true;
@@ -176,11 +183,12 @@
     if (err) err.textContent = '';
   });
   if (go) go.addEventListener('click', submit);
+  if (hourSel) hourSel.addEventListener('change', function () { if (err) err.textContent = ''; });
   pop.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target === birth) { e.preventDefault(); submit(); }
     if (e.key === 'Tab') {
       var focusable = Array.prototype.filter.call(
-        pop.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled])'),
+        pop.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled]), select:not([disabled])'),
         function (el) { return el.offsetParent !== null; }
       );
       if (!focusable.length) return;
