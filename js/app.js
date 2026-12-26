@@ -793,7 +793,7 @@
     var forms = ['cp-f-slim', 'cp-f-mini', 'cp-f-cta', 'cp-f-text'];
     slots.forEach(function (box, i) {
       var it = items && items.length ? items[i % items.length] : null;
-      if (!it || !it.url) { box.hidden = true; box.innerHTML = ''; return; }
+      if (i >= 2 || !it || !it.url) { box.hidden = true; box.innerHTML = ''; return; } /* 쿠팡 광고 절반: 결과 중간 링크 4곳→2곳 */
       box.className = 'cp-inline ' + forms[i % forms.length];
       var art = it.image
         ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(it.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>'
@@ -816,7 +816,7 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에' +
       (firstItem ? ', ' + firstItem.title + '부터 골랐어요.' : ' 맞춰 골랐어요.') +
       (weakEls && weakEls.length > 1 ? ' ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요.' : '');
-    var items = (C.coupang.products && C.coupang.products[key]) || [];
+    var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     $('products').innerHTML = items.map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요' + (it.desc ? ' · ' + it.desc : ''));
     }).join('');
@@ -1011,7 +1011,7 @@
   var popupReturnY = null;
   function openCoupangPopup(title, text, item, kind, showId) {
     kind = kind || 'saju';
-    if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind] || popupPending) return false;
+    if (!C.coupang.popup || !$('cpModal').hidden || Object.keys(popupSeen).length || popupPending) return false; /* 쿠팡 광고 절반: 팝업은 한 번만 */
     /* 결과를 먼저 읽을 시간을 줘요: 스크롤하거나 6초가 지나면 행운템 팝업을 띄워요 */
     popupPending = { title: title, text: text, item: item, kind: kind, showId: showId, y: null };
     var fire = function () {
@@ -1031,7 +1031,7 @@
     return true;
   }
   function showCoupangPopupNow(title, text, item, kind, showId) {
-    if (!$('cpModal').hidden || popupSeen[kind]) return false;
+    if (!$('cpModal').hidden || Object.keys(popupSeen).length) return false;
     popupSeen[kind] = true;
     popupReturnY = window.scrollY; /* 읽던 위치 저장, 강제 이동 없음 */
     $('cpModalTitle').textContent = title;

@@ -1361,7 +1361,7 @@
 
   function renderShop() {
     var focus = drawn[drawn.length - 1].card;
-    var items = (C.coupang && C.coupang.products && C.coupang.products[focus.el]) || [];
+    var items = ((C.coupang && C.coupang.products && C.coupang.products[focus.el]) || []).slice(0, 2); /* 쿠팡 광고 절반: 타로 행운템 4개→2개 */
     $('tarotDisc').textContent = (C.coupang && C.coupang.disclosure) || '';
     $('tarotShopTitle').textContent = '🍀 ' + focus.name + ' 카드의 ' + EL_NAME[focus.el] + ' 기운 행운템';
     $('tarotProducts').innerHTML = items.map(function (it) {
@@ -1372,9 +1372,7 @@
       var url = /^https:\/\/link\.coupang\.com\//.test(it.url || '') ? it.url : (C.coupang && C.coupang.popupLink) || '';
       return '<a class="prod" href="' + esc(url) + '" target="_blank" rel="sponsored nofollow noopener">' + img +
         '<b>' + esc(it.title) + '</b><span>' + esc(EL_NAME[focus.el] + ' 기운이라 골랐어요' + (it.desc ? ' · ' + it.desc : '')) + '</span><em>쿠팡 가격 보기 →</em></a>';
-    }).join('') + (C.coupang && /^https:\/\/link\.coupang\.com\//.test(C.coupang.popupLink || '')
-      ? '<a class="cp-textlink" href="' + esc(C.coupang.popupLink) + '" target="_blank" rel="sponsored nofollow noopener">광고 · 다른 행운템도 쿠팡에서 보기 →</a>'
-      : '');
+    }).join('');
     $('tarotShop').hidden = !items.length;
   }
 
