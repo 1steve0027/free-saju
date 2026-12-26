@@ -675,7 +675,7 @@ body.result-loading-open{overflow:hidden}
 .cp-inline-text b{display:block;font-size:16px;line-height:1.35}
 .cp-inline-text small{display:block;font-size:13.5px;color:var(--mute);margin-top:2px;line-height:1.4}
 .cp-inline-go{flex:none;font-weight:800;color:#c93a1c;font-size:14.5px;white-space:nowrap}
-.cp-inline-disc{margin:8px 2px 0;font-size:12.5px}
+.cp-inline-disc{margin:0 2px 8px;font-size:12.5px}
 @media(max-width:480px){.cp-inline a{flex-wrap:wrap}.cp-inline-go{margin-left:auto}}
 
 

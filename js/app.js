@@ -717,11 +717,11 @@
         : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
       var sub = '<small>' + EL_NAME[el] + ' 기운을 채우려고 골랐어요' + (it.desc ? ' · ' + esc(it.desc) : '') + '</small>';
       var go = '쿠팡 가격 보기 →';
-      box.innerHTML = '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
+      box.innerHTML = (i === 0 ? '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>' : '')
+        + '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
         + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
-        + '<span class="cp-inline-go">' + go + '</span></a>'
-        + (i === 0 ? '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>' : '');
+        + '<span class="cp-inline-go">' + go + '</span></a>';
       box.hidden = false;
     });
   }
@@ -1437,12 +1437,11 @@
     var box = $('matchResult');
     var matchCpItem = ((C.coupang.products || {})[EL_KEYS[weak1]] || [])[0];
     var matchCp = matchCpItem && matchCpItem.url
-      ? '<div class="cp-inline cp-f-text match-cp"><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
+      ? '<div class="cp-inline cp-f-text match-cp"><p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p><a href="' + esc(matchCpItem.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>'
         + (matchCpItem.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(matchCpItem.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '')
         + '<span class="cp-inline-text"><b>' + n1 + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + josa(esc(matchCpItem.title), '으로', '로') + ' 채워 보세요</b></span>'
-        + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a>'
-        + '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p></div>'
+        + '<span class="cp-inline-go">쿠팡에서 보기 →</span></a></div>'
       : '';
     function showMatchResult() {
     box.hidden = false;

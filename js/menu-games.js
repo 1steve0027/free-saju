@@ -378,12 +378,11 @@
     if (!p || !isLink(p.url)) {
       /* R-3 일반 검색 링크 금지: 간편 링크가 있으면 그걸, 없으면 가까운 행운템으로 */
       if (gl && isLink(gl.url)) {
-        return '<div class="cp-inline pk-coupang"><a href="' + esc(gl.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+        return '<div class="cp-inline pk-coupang"><p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p><a href="' + esc(gl.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
           '<span class="cp-inline-tag">광고</span>' +
           '<span class="cp-inline-text"><b>우승 · ' + esc(winner.t) + '</b>' +
           '<small>' + esc(gl.title || winner.t) + ' 쿠팡에서 보기</small></span>' +
-          '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
-          '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
+          '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a></div>';
       }
       p = (gl && gl.fallback && findCoupangProduct(gl.fallback)) || p;
     }
@@ -391,13 +390,12 @@
       if (!isLink(cfg.popupLink)) return '';
       p = { title: winner.t, desc: '행운템 쿠팡에서 보기', url: cfg.popupLink, image: '' };
     }
-    return '<div class="cp-inline pk-coupang"><a href="' + esc(p.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
+    return '<div class="cp-inline pk-coupang"><p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p><a href="' + esc(p.url) + '" target="_blank" rel="sponsored nofollow noopener">' +
       '<span class="cp-inline-tag">광고</span>' +
       (p.image ? '<span class="cp-thumb-wrap"><img class="cp-thumb-sm" src="' + esc(p.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"><span class="img-ref">이미지는 참고용</span></span>' : '') +
       '<span class="cp-inline-text"><b>우승 · ' + esc(winner.t) + '</b>' +
       '<small>' + esc(p.title) + (p.desc ? ' · ' + esc(p.desc) : '') + '</small></span>' +
-      '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a>' +
-      '<p class="disc cp-inline-disc">' + esc(cfg.disclosure || '') + '</p></div>';
+      '<span class="cp-inline-go">쿠팡 가격 보기 →</span></a></div>';
   }
   function wcShareUrl(id) { return SITE_URL + '#worldcup-' + id; }
   function wcShare(id, btn, winnerName) {

@@ -261,7 +261,7 @@ def page(k, d):
   </section>
 </main>
 <section class="wrap" style="padding-bottom:26px">
-  <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
+  <div class="cp-inline cp-f-slim"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a></div>
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
 <script defer src="../js/config.js?v={cssv}"></script>
@@ -323,7 +323,7 @@ def index_page(data):
   </section>
 </main>
 <section class="wrap" style="padding-bottom:26px">
-  <div class="cp-inline cp-f-slim"><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p></div>
+  <div class="cp-inline cp-f-slim"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="https://link.coupang.com/a/jJkIlB9XjM" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 행운템</span><span class="cp-inline-text"><b>2027년 행운템, 쿠팡에서 보기</b></span><span class="cp-inline-go">쿠팡에서 보기 →</span></a></div>
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
 <script defer src="../js/config.js?v={cssv}"></script>
