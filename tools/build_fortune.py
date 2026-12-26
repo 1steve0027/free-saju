@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261226zzz63'
+CSSV = '20261226zzz66'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -268,6 +268,7 @@ def page(k, d):
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/visitor-counter.js?v={cssv}"></script>
 <script defer src="../js/share-page.js?v={cssv}"></script>
 <script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
@@ -329,6 +330,7 @@ def index_page(data):
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
+<script defer src="../js/visitor-counter.js?v={cssv}"></script>
 <script defer src="../js/share-page.js?v={cssv}"></script>
 <script defer src="../js/coupang-rate.js?v={cssv}"></script>
 </body>
