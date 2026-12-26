@@ -2419,3 +2419,32 @@ img,iframe,video,table{max-width:100%}
 .saflex-crumb{font-family:"Arial Black",Arial,sans-serif;font-weight:900;letter-spacing:.07em;color:#fff}
 @media(max-width:480px){.saflex-wordmark{font-size:19px;letter-spacing:.045em}.saflex-side{font-size:23px}.logo{gap:7px!important}}
 @media(max-width:380px){.saflex-wordmark{font-size:17px;letter-spacing:.03em}.logo b{width:30px!important;height:30px!important;font-size:17px!important}}
+
+/* ===================== 왼쪽 빈공간 모두 제거 · SAFLEX 유지 (zzz96) =====================
+   모든 페이지의 바깥 여백·가운데 정렬 폭 제한을 없애 화면 양끝까지 꽉 채움.
+   글자가 화면 끝에 붙지 않도록 카드 안쪽 여백만 최소로 유지. */
+html,body{margin:0!important;width:100%!important;max-width:100%!important;overflow-x:clip!important}
+main,main>section,.hero,footer{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+.wrap,section.wrap,#zodiac2027,.jump,.cards,.fpage,.article-page{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+.top .wrap,.date-strip .wrap{padding-left:6px!important;padding-right:6px!important}
+.sec,.form,.hub,.cp-mega-wrap,.cp-grid-wrap{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;border-left:0!important;border-right:0!important;border-radius:0!important}
+.sec{padding-left:10px!important;padding-right:10px!important}
+.form{padding-left:12px!important;padding-right:12px!important}
+.hero{padding-left:0!important;padding-right:0!important}
+.hero h1,.hero-sub{margin-left:0!important;margin-right:0!important;max-width:100%!important;padding-left:10px;padding-right:10px;box-sizing:border-box}
+.hub{padding-left:4px!important;padding-right:4px!important}
+.hub-grid{gap:6px!important;width:100%!important;box-sizing:border-box!important}
+.jump{padding-left:6px!important;padding-right:6px!important;justify-content:flex-start!important}
+#zodiac2027{padding-left:0!important;padding-right:0!important}
+#zodiac2027 .sec{padding-left:10px!important;padding-right:10px!important}
+footer .wrap{padding-left:8px!important;padding-right:8px!important}
+.quick-nav{left:0!important;right:0!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;box-sizing:border-box!important}
+.sec ul,.sec ol{margin-left:0!important;padding-left:20px!important}
+#result,#worldcup,#tarot,#match,#balance{padding-left:0!important;padding-right:0!important}
+#wcStage .pk-board{padding-left:2px!important;padding-right:2px!important}
+@media(max-width:640px){
+  .sec{padding-left:8px!important;padding-right:8px!important}
+  .form{padding-left:10px!important;padding-right:10px!important}
+  .hub{padding-left:3px!important;padding-right:3px!important}
+  .hub-grid{gap:5px!important}
+}
