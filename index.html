@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"사플릭스","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%235b3df0%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27900%27%3E%EC%82%AC%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz79">
-<link rel="stylesheet" href="css/style.css?v=20261227zzz79">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz80">
+<link rel="stylesheet" href="css/style.css?v=20261227zzz80">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시간을 몰라도 사주를 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 생년월일만 넣으면 여섯 글자로 성격과 운세를 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body class="almanac">
@@ -90,7 +90,7 @@
   <div class="wrap">
     <div>
       <span class="kicker" id="kicker">2027 신년운세 · 무료</span>
-      <h1>2027년 내 운세,<br><em>생년월일만 넣으세요</em></h1>
+      <h1>2027년 내 운세, <em>10초면 봐요</em></h1><p class="hero-sub">생년월일만 넣으면 바로 나와요 · 무료 · 가입 없음</p>
       <p class="hero-lead">가입 없이 10초. 2027년 총운·월별 운세·연애·재물까지 한 번에 봐요.</p>
       <p class="hero-example">예시 결과 · 2027 흐름 ★★★★☆ · 가장 좋은 달 9월 · 부족한 기운은 물<br><span>내 결과는 생년월일을 넣으면 바로 나와요.</span></p>
       <a class="hero-ipchun" id="heroIpchun" href="fortune/ipchun-2027.html">🌱 띠가 바뀌는 입춘(2월 4일) 보기</a>
@@ -109,7 +109,7 @@
     </div>
 
     <form class="form" id="sajuForm" novalidate autocomplete="off">
-      <h2>내 사주 보기</h2>
+      <h2>① 생년월일 넣기</h2>
       <p class="sub">생년월일 8자리 · 가족과 친구 사주도 볼 수 있어요.</p>
       <div class="saved-birth" id="savedBirthBox" hidden><p id="savedBirthText"></p><div><button class="btn" type="button" id="savedBirthGo">오늘 운세 바로 보기</button><button class="btn ghost" type="button" id="savedBirthDel">저장 삭제</button></div></div>
 
@@ -131,7 +131,7 @@
       </div>
 
       <div class="field">
-        <span class="lab" id="genderLab">성별 <b class="req">필수</b></span>
+        <span class="lab" id="genderLab">② 성별 고르기</span>
         <div class="seg" role="radiogroup" aria-labelledby="genderLab">
           <label><input type="radio" name="gender" id="gF" value="F"><span>여자</span></label>
           <label><input type="radio" name="gender" id="gM" value="M"><span>남자</span></label>
@@ -139,7 +139,7 @@
         <p class="err field-err" id="genderErr" role="alert"></p>
       </div>
 
-      <button class="btn full" type="submit">2027년 운세 보기</button>
+      <button class="btn full" type="submit">③ 내 운세 보기</button>
       <div class="trust-badges"><span>✓ 완전 무료</span><span>✓ 가입 없음</span><span>✓ 서버 저장 없음</span><span>✓ 절기 시각 계산</span></div>
       <p class="form-benefit">가입 없이 10초 · 2027 총운, 월별 운세, 연애·재물까지 무료</p>
 
@@ -543,22 +543,22 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261227zzz79"></script>
-<script defer src="js/saju.js?v=20261227zzz79"></script>
-<script defer src="js/content.js?v=20261227zzz79"></script>
-<script defer src="js/animals.js?v=20261227zzz79"></script>
-<script defer src="js/items.js?v=20261227zzz79"></script>
-<script defer src="js/config.js?v=20261227zzz79"></script>
-<script defer src="js/coupang-apply.js?v=20261227zzz79"></script>
-<script defer src="js/share-image.js?v=20261227zzz79"></script>
-<script defer src="js/branch-rel.js?v=20261227zzz79"></script>
-<script defer src="js/loading.js?v=20261227zzz79"></script>
-<script defer src="js/app.js?v=20261227zzz79"></script>
-<script defer src="js/tarot.js?v=20261227zzz79"></script>
-<script defer src="js/install.js?v=20261227zzz79"></script>
-<script defer src="js/ref-stats.js?v=20261227zzz79"></script>
-<script defer src="js/menu-games.js?v=20261227zzz79"></script>
-<script defer src="js/visitor-counter.js?v=20261227zzz79"></script>
-<script defer src="js/renewal.js?v=20261227zzz79"></script>
+<script defer src="js/data.js?v=20261227zzz80"></script>
+<script defer src="js/saju.js?v=20261227zzz80"></script>
+<script defer src="js/content.js?v=20261227zzz80"></script>
+<script defer src="js/animals.js?v=20261227zzz80"></script>
+<script defer src="js/items.js?v=20261227zzz80"></script>
+<script defer src="js/config.js?v=20261227zzz80"></script>
+<script defer src="js/coupang-apply.js?v=20261227zzz80"></script>
+<script defer src="js/share-image.js?v=20261227zzz80"></script>
+<script defer src="js/branch-rel.js?v=20261227zzz80"></script>
+<script defer src="js/loading.js?v=20261227zzz80"></script>
+<script defer src="js/app.js?v=20261227zzz80"></script>
+<script defer src="js/tarot.js?v=20261227zzz80"></script>
+<script defer src="js/install.js?v=20261227zzz80"></script>
+<script defer src="js/ref-stats.js?v=20261227zzz80"></script>
+<script defer src="js/menu-games.js?v=20261227zzz80"></script>
+<script defer src="js/visitor-counter.js?v=20261227zzz80"></script>
+<script defer src="js/renewal.js?v=20261227zzz80"></script>
 </body>
 </html>

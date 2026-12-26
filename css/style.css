@@ -1845,3 +1845,102 @@ footer p{margin:6px 0}
   .five-strengths li{padding:10px 12px}
   .five-summary{font-size:16.5px}
 }
+
+/* ===================== 심플 직관 UX (zzz80) =====================
+   원칙: 메뉴는 하단 탭 하나, 한 화면 한 가지 일, 흰 배경+보라 한 색,
+   큰 글자·큰 버튼, 장식/그라데이션/중복 섹션 제거 */
+:root{--bg:#f7f7f8;--paper:#fff;--ink:#191919;--mute:#5f5f66;--line:#e6e6ea;--soft:#f2f2f5}
+body{background:#f7f7f8!important;color:#191919!important;padding-bottom:96px}
+.wrap{max-width:640px!important;padding:0 16px!important}
+h1,h2,h3{font-family:inherit!important;letter-spacing:-.03em;color:#111!important}
+p{color:#333}
+a{color:#5b3df0}
+/* 헤더: 로고+방문자만 */
+.top{background:#fff!important;color:#111!important;border-bottom:1px solid #ececf0;position:sticky;top:0;z-index:50}
+.top .wrap{height:56px}
+.top nav,.date-strip,.nf-chips{display:none!important}
+.logo{color:#111!important;font-size:20px}
+.logo span{color:#111!important}
+.logo b{background:#5b3df0!important;box-shadow:none!important;border-radius:8px!important}
+.menu-btn span{background:#111!important}
+.head-visitor{opacity:.75}
+/* 히어로: 제목 한 줄 + 폼 바로 */
+.hero{background:#f7f7f8!important;color:#111!important;padding:28px 0 8px!important}
+.hero::after{display:none!important}
+.hero .wrap{display:block!important}
+.kicker,.hero-lead,.hero-example,.hero-ipchun,.cosmos{display:none!important}
+.hero h1{font-size:30px!important;line-height:1.25!important;text-align:center;margin:0 0 6px!important}
+.hero h1 em{color:#5b3df0!important}
+.hero-sub{text-align:center;color:#5f5f66;font-size:15px;margin:0 0 18px}
+.form{background:#fff!important;border:1px solid #e6e6ea!important;border-radius:20px!important;box-shadow:none!important;padding:22px 18px!important}
+.form::before{display:none!important}
+.form h2{font-size:20px!important}
+.form .sub{color:#5f5f66!important}
+.lab,.field>label{font-size:15px!important;color:#111!important}
+input[type=text],input[type=number],select{height:56px!important;border:1.5px solid #d9d9e0!important;border-radius:14px!important;background:#fff!important;color:#111!important;font-size:17px!important}
+input:focus,select:focus{border-color:#5b3df0!important;outline:3px solid rgba(91,61,240,.15)}
+.seg label span{min-height:52px;display:grid;place-items:center;border:1.5px solid #d9d9e0!important;border-radius:14px!important;background:#fff!important;color:#333!important;font-weight:700}
+.seg label input:checked+span{background:#5b3df0!important;border-color:#5b3df0!important;color:#fff!important}
+.btn{background:#5b3df0!important;color:#fff!important;border-radius:16px!important;min-height:58px!important;font-size:18px!important;font-weight:800;box-shadow:none!important;width:100%}
+.btn.ghost{background:#f2f2f5!important;color:#222!important}
+.btn.kakao{background:#fee500!important;color:#191919!important}
+.trust-badges{justify-content:center!important}
+.trust-badges span{background:#f2f2f5!important;border:0!important;color:#555!important}
+.form-benefit{display:none!important}
+.privacy,.hint{color:#777!important;font-size:13px!important}
+details.adv{border-top:1px solid #eee!important}
+details.adv summary{padding:14px 2px;font-weight:700;color:#444;cursor:pointer}
+/* 메뉴: 타일 4개만, 중복 섹션 숨김 */
+.chapter{display:none!important}
+#discover{display:none!important}
+.hub{padding-top:18px}
+.hub-grid{display:grid!important;grid-template-columns:repeat(4,1fr);gap:10px!important;overflow:visible!important;padding:0!important}
+.hub-card{flex:none!important;min-height:92px!important;background:#fff!important;border:1px solid #e6e6ea!important;border-radius:18px!important;box-shadow:none!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:14px 4px!important;color:#111!important}
+.hub-card:nth-child(n+5){display:none!important}
+.hub-card i{font-size:28px!important}
+.hub-card b{color:#111!important;font-size:15px!important}
+.hub-card span{color:#888!important;font-size:12px!important}
+/* 띠별: 칩 한 줄 */
+#zodiac2027{padding:18px 16px 0!important}
+#zodiac2027 .sec{padding:18px!important}
+#zodiac2027 h2{font-size:18px!important}
+.zodiac-links{display:flex!important;flex-wrap:wrap;gap:8px!important;overflow:visible!important;padding:0!important}
+.zodiac-links a{background:#f2f2f5!important;color:#222!important;border:0!important;border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none}
+/* 본문 카드: 흰색 평면 */
+.sec{background:#fff!important;border:1px solid #e6e6ea!important;border-radius:20px!important;box-shadow:none!important;color:#222!important;padding:22px 18px!important;margin-bottom:14px}
+.sec h2{font-size:21px!important}
+.sec p,.sec li{color:#333!important}
+.eyebrow{color:#5b3df0!important;font-weight:800;font-size:13px!important}
+section.wrap{padding-top:14px!important}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:0 0 auto;background:#fff;border:1px solid #e6e6ea;color:#222!important;border-radius:999px;padding:9px 14px;font-weight:700;text-decoration:none;font-size:14px}
+.jump a:nth-child(n+7){display:none}
+/* 핵심 5가지 라이트 */
+.five-core{background:#fff!important;border-color:#e6e6ea!important}
+.five-item{border-top-color:#eee!important}
+.five-num{background:#5b3df0!important;box-shadow:none!important}
+.five-content h3{color:#111!important}
+.five-note{background:#f7f5ff!important;border-color:#e3ddff!important;color:#333!important}
+.five-table-wrap{background:#fff!important;border-color:#e6e6ea!important}
+.five-table caption{color:#111!important}
+.five-table th,.five-table td{border-top-color:#eee!important;color:#222!important}
+.five-table thead th{background:#f2f2f5!important;color:#111!important}
+.five-table tbody th{background:#fafafa!important;color:#5b3df0!important}
+.five-table th small,.five-table td span,.five-table td small{color:#888!important}
+.five-table td.five-me{background:#f1edff!important;box-shadow:inset 0 0 0 1px #5b3df0}
+.five-strengths li{background:#f7f7f8!important;border-color:#e6e6ea!important}
+.five-strengths span{color:#111!important}
+.five-summary{background:#f1edff!important;border-color:#ddd3ff!important;color:#222!important}
+.five-summary span{color:#5b3df0!important}
+/* 하단 탭: 유일한 메뉴, 또렷하게 */
+.quick-nav{background:#fff!important;border:1px solid #e6e6ea!important;border-radius:20px!important;box-shadow:0 8px 30px rgba(0,0,0,.10)!important;max-width:608px}
+.quick-nav a{color:#666!important;font-size:13px!important;min-height:54px}
+.quick-nav a:first-child{background:#f1edff!important;color:#5b3df0!important}
+.quick-nav a:active{background:#5b3df0!important;color:#fff!important}
+/* 광고는 광고답게, 본문과 분리 */
+.cp-inline,.cp-grid{background:#fff!important;border:1px solid #f0e2d8!important;border-radius:16px!important;box-shadow:none!important}
+.disc{color:#999!important;font-size:12px!important}
+footer{color:#888!important}
+footer a{color:#666!important}
+@media(max-width:640px){.hero h1{font-size:27px!important}.hub-card span{display:none!important}.hub-card{min-height:84px!important}}
