@@ -7,6 +7,9 @@
   var birth = document.getElementById('introBirth8');
   var err = document.getElementById('introErr');
   var soundBtn = document.getElementById('introSound');
+  var voiceAsk = document.getElementById('introVoiceAsk');
+  var voiceOn = document.getElementById('introVoiceOn');
+  var voiceOff = document.getElementById('introVoiceOff');
   var gender = '';
   var lastFocus = null;
 
@@ -27,12 +30,10 @@
     pop.hidden = false;
     window.__introPopupOpen = true;
     document.body.classList.add('locked');
-    if (video) {
-      video.muted = true;
-      var p = video.play();
-      if (p && p.catch) p.catch(function () {});
-    }
-    if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 350);
+    if (video) { video.muted = true; video.volume = 0.55; video.pause(); }
+    if (voiceAsk) voiceAsk.hidden = false;
+    if (soundBtn) soundBtn.hidden = true;
+    if (voiceOn) setTimeout(function () { voiceOn.focus({ preventScroll: true }); }, 80);
   }
   function close(focusMain) {
     if (pop.hidden) return;
@@ -46,6 +47,22 @@
     } else if (lastFocus && lastFocus.focus) {
       lastFocus.focus({ preventScroll: true });
     }
+  }
+  function chooseVoice(on) {
+    if (voiceAsk) voiceAsk.hidden = true;
+    if (soundBtn) {
+      soundBtn.hidden = false;
+      soundBtn.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기';
+      soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (video) {
+      video.muted = !on;
+      video.volume = 0.55;
+      video.currentTime = 0;
+      var p = video.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
   }
   function setGender(g) {
     gender = g;
@@ -90,6 +107,8 @@
     }
   }
 
+  if (voiceOn) voiceOn.addEventListener('click', function () { chooseVoice(true); });
+  if (voiceOff) voiceOff.addEventListener('click', function () { chooseVoice(false); });
   pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
     b.addEventListener('click', function () { setGender(b.getAttribute('data-intro-gender')); });
   });
@@ -107,6 +126,7 @@
   });
   if (soundBtn && video) soundBtn.addEventListener('click', function () {
     video.muted = !video.muted;
+    video.volume = 0.55;
     soundBtn.textContent = video.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
     soundBtn.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
     if (!video.muted) {
