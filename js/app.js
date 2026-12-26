@@ -942,6 +942,9 @@
     popupPending = { title: title, text: text, item: item, kind: kind, showId: showId, y: null };
     var fire = function () {
       if (!popupPending) return;
+      /* 앱 설치 팝업이 열려 있으면 겹쳐 띄우지 않고 닫힌 뒤로 미뤄요 */
+      var ip = document.getElementById('installPopup');
+      if (ip && !ip.hidden) { setTimeout(fire, 2500); return; }
       var p = popupPending; popupPending = null;
       window.removeEventListener('scroll', onScroll);
       showCoupangPopupNow(p.title, p.text, p.item, p.kind, p.showId);

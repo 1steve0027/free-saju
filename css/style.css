@@ -1788,3 +1788,18 @@ footer p{margin:6px 0}
   .chapter b{font-size:21px}
   .cp-mega-wrap{margin-top:18px}
 }
+
+/* ===================== 앱 설치 유도 첫 화면 팝업 (zzz75) ===================== */
+.install-popup{z-index:60}
+.install-popup-box{gap:12px;padding:28px 22px 16px}
+.install-popup-icon{justify-self:center;width:72px;height:72px;border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+.install-popup-box h2{font-size:25px;line-height:1.3;margin:0}
+.install-popup-box p{color:#e8e8e8;line-height:1.6}
+.install-popup-step{background:#242424;border:1px solid #3d3d3d;border-radius:12px;padding:13px 14px;font-size:15px}
+.install-popup-go{background:#fff!important;color:#000!important;font-weight:900;min-height:52px;font-size:17px}
+.install-popup-never{justify-self:center;background:none;border:0;color:#bdbdbd;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer;min-height:40px}
+@media(max-width:640px){
+  .install-popup{align-items:flex-end;padding:0}
+  .install-popup-box{border-radius:24px 24px 0 0;padding:24px 18px calc(14px + env(safe-area-inset-bottom))}
+  .install-popup-box h2{font-size:23px}
+}
