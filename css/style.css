@@ -2301,3 +2301,9 @@ p{margin-top:0}
   .intro-voice-btns{grid-template-columns:1fr}
   .intro-voice-btns button{min-height:52px}
 }
+
+/* 음성 YES/NO 선택 전에는 생년월일 입력 영역 비활성 */
+.intro-video-popup.voice-pending .intro-video-panel{opacity:.42;filter:saturate(.55)}
+.intro-video-form input:disabled,.intro-gender button:disabled,.intro-go:disabled{cursor:not-allowed}
+.intro-voice-btns button{font-size:20px;letter-spacing:.08em}
+@media(max-width:640px){.intro-voice-btns{grid-template-columns:1fr 1fr}}

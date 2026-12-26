@@ -10,7 +10,12 @@
   var voiceAsk = document.getElementById('introVoiceAsk');
   var voiceOn = document.getElementById('introVoiceOn');
   var voiceOff = document.getElementById('introVoiceOff');
+  var panel = document.getElementById('introVideoPanel');
+  var go = document.getElementById('introGo');
+  var genderBtns = pop.querySelectorAll('[data-intro-gender]');
+  var closeBtns = pop.querySelectorAll('[data-intro-close]');
   var gender = '';
+  var voiceChosen = false;
   var lastFocus = null;
 
   function plainHome() {
@@ -23,10 +28,20 @@
   function markSeen() {
     try { sessionStorage.setItem('sapflixIntroSeen', '1'); } catch (e) {}
   }
+  function setInputEnabled(enabled) {
+    if (birth) birth.disabled = !enabled;
+    genderBtns.forEach(function (b) { b.disabled = !enabled; });
+    if (go) go.disabled = !enabled;
+    closeBtns.forEach(function (b) { b.hidden = !enabled; });
+    if (panel) panel.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+    pop.classList.toggle('voice-pending', !enabled);
+  }
   function open() {
     if (!plainHome() || seen()) return;
     markSeen();
     lastFocus = document.activeElement;
+    voiceChosen = false;
+    setInputEnabled(false);
     pop.hidden = false;
     window.__introPopupOpen = true;
     document.body.classList.add('locked');
@@ -49,6 +64,8 @@
     }
   }
   function chooseVoice(on) {
+    voiceChosen = true;
+    setInputEnabled(true);
     if (voiceAsk) voiceAsk.hidden = true;
     if (soundBtn) {
       soundBtn.hidden = false;
@@ -65,6 +82,7 @@
     if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
   }
   function setGender(g) {
+    if (!voiceChosen) return;
     gender = g;
     pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
       var on = b.getAttribute('data-intro-gender') === g;
@@ -75,6 +93,7 @@
   }
   function digits(v) { return String(v || '').replace(/\D/g, '').slice(0, 8); }
   function submit() {
+    if (!voiceChosen) { if (voiceOn) voiceOn.focus(); return; }
     var d = digits(birth && birth.value);
     if (d.length !== 8) {
       if (err) err.textContent = '생년월일 8자리를 입력해 주세요. 예) 19900515';
@@ -116,10 +135,20 @@
     birth.value = digits(birth.value);
     if (err) err.textContent = '';
   });
-  var go = document.getElementById('introGo');
   if (go) go.addEventListener('click', submit);
   pop.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target === birth) { e.preventDefault(); submit(); }
+    if (e.key === 'Tab') {
+      var focusable = Array.prototype.filter.call(
+        pop.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled])'),
+        function (el) { return el.offsetParent !== null; }
+      );
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
   pop.querySelectorAll('[data-intro-close]').forEach(function (b) {
     b.addEventListener('click', function () { close(true); });
@@ -136,7 +165,7 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (!pop.hidden && e.key === 'Escape') close(true);
+    if (!pop.hidden && voiceChosen && e.key === 'Escape') close(true);
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
