@@ -1,4 +1,4 @@
-/* 첫 화면 전체화면 영상 팝업: AI 가상 여성이 생년월일·성별을 묻고, 입력값을 본 폼에 연결 */
+/* 첫 화면 전체화면 영상 팝업: AI 가상 여성이 위로 인사를 하고, 입력값을 본 폼에 연결 */
 (function () {
   'use strict';
   var pop = document.getElementById('introVideoPopup');
