@@ -2226,3 +2226,23 @@ body.locked{overflow:hidden}
   .intro-video-actions button{padding:0 12px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.intro-video-media{animation:none!important}}
+
+/* ===================== 달밤 이쁜한복 상단 영상카드 (zzz85) ===================== */
+.intro-video-popup{position:fixed;inset:0;z-index:300;background:rgba(5,5,9,.86);color:#fff;overflow:auto;display:grid;place-items:center;padding:14px 10px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box;backdrop-filter:blur(6px)}
+.intro-video-card{width:min(560px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#0d0d10;border:1px solid rgba(255,255,255,.16);border-radius:26px;box-shadow:0 28px 80px rgba(0,0,0,.65);box-sizing:border-box}
+.intro-video-mediawrap{position:relative;aspect-ratio:4/3.35;max-height:52dvh;overflow:hidden;background:#0a1024;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#2dd4bf,#818cf8,#e879f9,#fbbf24) 1}
+.intro-video-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.intro-video-actions{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:2}
+.intro-video-panel{position:static;transform:none;width:auto;padding:20px 18px 16px;text-align:center}
+.intro-video-panel h2{font-size:clamp(25px,6.4vw,34px);margin:0 0 16px;text-shadow:none;letter-spacing:-.02em}
+.intro-video-form{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;text-align:left}
+.intro-video-form .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.intro-video-form input{height:58px;border-radius:14px;background:#1b1b21;color:#fff;border:1.5px solid rgba(255,255,255,.28);font-size:17px;text-align:left;padding:0 16px}
+.intro-video-form input::placeholder{color:#c3c3cc;font-size:16px}
+.intro-gender{margin:10px 0}
+.intro-gender button{min-height:56px;border-radius:14px;background:#1b1b21}
+.intro-go{min-height:60px;border-radius:14px}
+.intro-err{min-height:0;margin:0}
+.intro-err:not(:empty){margin-top:8px}
+.intro-brand{margin:14px 0 0;text-align:center;color:#c4b5fd!important;font-size:15px;font-weight:800}
+@media(max-width:640px){.intro-video-popup{padding:10px 8px}.intro-video-card{border-radius:22px}.intro-video-mediawrap{aspect-ratio:4/3.15}.intro-video-panel{padding:16px 14px 12px}}
