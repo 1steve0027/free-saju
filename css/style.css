@@ -2365,3 +2365,20 @@ img,iframe,video,table{max-width:100%}
   .jump{padding-left:6px!important;padding-right:6px!important}
   .quick-nav{left:6px!important;right:6px!important}
 }
+
+/* ===================== 노랑 왼쪽 빈공간 완전 제거 (zzz92) =====================
+   핵심 5가지 표·설명이 번호 열만큼 오른쪽으로 밀려 왼쪽이 비던 문제 최종 제거.
+   결과 카드와 표·설명 박스를 화면 좌우 끝까지 붙이고 왼쪽 여백을 0으로 고정. */
+#result .wrap.cards{padding-left:0!important;padding-right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#result .sec{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+.five-core{padding-left:8px!important;padding-right:8px!important}
+#fiveBody,.five-item,.five-content{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+.five-item{display:block!important;grid-template-columns:none!important}
+.five-content>*{margin-left:0!important;margin-right:0!important;max-width:100%!important;box-sizing:border-box!important}
+.five-table-wrap,.five-note,.five-summary,.five-strengths{width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+.five-table{width:100%!important;min-width:0!important;margin:0!important}
+@media(max-width:640px){
+  .wrap{padding-left:0!important;padding-right:0!important}
+  #result .sec{border-left:0!important;border-right:0!important;border-radius:0!important;padding-left:8px!important;padding-right:8px!important}
+  .five-core{padding-left:6px!important;padding-right:6px!important}
+}
