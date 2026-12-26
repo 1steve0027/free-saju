@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"사플릭스","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%235b3df0%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27900%27%3E%EC%82%AC%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz99">
-<link rel="stylesheet" href="css/style.css?v=20261227zzz99">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz100">
+<link rel="stylesheet" href="css/style.css?v=20261227zzz100">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시를 꼭 넣어야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 태어난 시까지 넣어야 여덟 글자로 정확히 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body class="almanac">
@@ -85,7 +85,7 @@
 <div class="intro-video-popup voice-pending" id="introVideoPopup" hidden role="dialog" aria-modal="true" aria-labelledby="introVoiceTitle" aria-describedby="introVideoTitle">
   <div class="intro-video-card">
     <div class="intro-video-mediawrap">
-      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz99" poster="media/intro-hanbok.jpg?v=20261227zzz99" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
+      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz100" poster="media/intro-hanbok.jpg?v=20261227zzz100" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
       <div class="intro-voice-ask" id="introVoiceAsk" role="group" aria-labelledby="introVoiceTitle">
         <p id="introVoiceTitle">음성 켜도 되나요?</p>
         <div class="intro-voice-btns">
@@ -235,6 +235,7 @@
 <a class="hub-card" href="fortune/"><i>🐑</i><b>2027 띠별 운세</b><span>열두 띠 신년운</span></a>
 <a class="hub-card" href="#worldcup"><i>🏆</i><b>월드컵</b><span>163개 골라 하기</span></a>
 <a class="hub-card" href="#balance"><i>⚖️</i><b>밸런스</b><span>둘 중 하나 선택</span></a>
+<a class="hub-card" href="#form"><i>💍</i><b>미래 배우자 얼굴</b><span>남편·부인 16스타일</span></a>
 </div></section>
 <section class="wrap" id="zodiac2027" style="padding:26px 18px 6px">
   <div class="sec">
@@ -266,7 +267,7 @@
   </div>
   <div class="shared-banner" id="sharedBanner" hidden><span>친구가 보낸 사주 결과예요</span><a href="#form" id="myTurn">내 사주도 보기</a></div>
   <nav class="jump" aria-label="결과 바로가기">
-    <a href="#r-five">핵심 5가지</a><a href="#r-year">2027 운세</a><a href="#r-personality">내 성격</a><a href="#r-months">월별 운세</a><a href="#r-stars" id="jumpStars">연애·재물</a><a href="#r-today">오늘 운세</a><a href="#shop">행운템</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">사주표</a><a href="#r-elements">오행</a>
+    <a href="#r-five">핵심 5가지</a><a href="#r-spouse">미래 배우자 얼굴</a><a href="#r-year">2027 운세</a><a href="#r-personality">내 성격</a><a href="#r-months">월별 운세</a><a href="#r-stars" id="jumpStars">연애·재물</a><a href="#r-today">오늘 운세</a><a href="#shop">행운템</a><a href="#r-daeun">10년 흐름</a><a href="#r-match">띠 궁합</a><a href="#r-pillars">사주표</a><a href="#r-elements">오행</a>
   </nav>
   <div class="wrap cards">
 
@@ -275,6 +276,13 @@
       <h2 id="fiveTitle">내 사주, 다섯 가지로 먼저 보기</h2>
       <p class="hint">표부터 성격·연애·돈과 일·2027년 흐름까지, 결과의 핵심만 순서대로 정리했어요. 자세한 풀이는 아래에서 이어져요.</p>
       <div id="fiveBody"></div>
+    </section>
+
+    <section class="sec spouse-face" id="r-spouse" aria-labelledby="spouseTitle">
+      <div class="eyebrow">사주로 보는 미래 배우자</div>
+      <h2 id="spouseTitle">미래 남편·부인 얼굴 스타일</h2>
+      <p class="hint">배우자궁인 일지, 배우자성, 부족한 오행을 함께 봐서 얼굴 인상과 분위기를 추천해요. 실제 얼굴을 예언하는 것이 아니라 잘 맞는 인상 스타일이에요.</p>
+      <div id="spouseBody"></div>
     </section>
 
     <section class="sec" id="r-year">
@@ -576,23 +584,23 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261227zzz99"></script>
-<script defer src="js/saju.js?v=20261227zzz99"></script>
-<script defer src="js/content.js?v=20261227zzz99"></script>
-<script defer src="js/animals.js?v=20261227zzz99"></script>
-<script defer src="js/items.js?v=20261227zzz99"></script>
-<script defer src="js/config.js?v=20261227zzz99"></script>
-<script defer src="js/coupang-apply.js?v=20261227zzz99"></script>
-<script defer src="js/share-image.js?v=20261227zzz99"></script>
-<script defer src="js/branch-rel.js?v=20261227zzz99"></script>
-<script defer src="js/loading.js?v=20261227zzz99"></script>
-<script defer src="js/app.js?v=20261227zzz99"></script>
-<script defer src="js/tarot.js?v=20261227zzz99"></script>
-<script defer src="js/install.js?v=20261227zzz99"></script>
-<script defer src="js/ref-stats.js?v=20261227zzz99"></script>
-<script defer src="js/menu-games.js?v=20261227zzz99"></script>
-<script defer src="js/visitor-counter.js?v=20261227zzz99"></script>
-<script defer src="js/renewal.js?v=20261227zzz99"></script>
-<script defer src="js/intro-video.js?v=20261227zzz99"></script>
+<script defer src="js/data.js?v=20261227zzz100"></script>
+<script defer src="js/saju.js?v=20261227zzz100"></script>
+<script defer src="js/content.js?v=20261227zzz100"></script>
+<script defer src="js/animals.js?v=20261227zzz100"></script>
+<script defer src="js/items.js?v=20261227zzz100"></script>
+<script defer src="js/config.js?v=20261227zzz100"></script>
+<script defer src="js/coupang-apply.js?v=20261227zzz100"></script>
+<script defer src="js/share-image.js?v=20261227zzz100"></script>
+<script defer src="js/branch-rel.js?v=20261227zzz100"></script>
+<script defer src="js/loading.js?v=20261227zzz100"></script>
+<script defer src="js/app.js?v=20261227zzz100"></script>
+<script defer src="js/tarot.js?v=20261227zzz100"></script>
+<script defer src="js/install.js?v=20261227zzz100"></script>
+<script defer src="js/ref-stats.js?v=20261227zzz100"></script>
+<script defer src="js/menu-games.js?v=20261227zzz100"></script>
+<script defer src="js/visitor-counter.js?v=20261227zzz100"></script>
+<script defer src="js/renewal.js?v=20261227zzz100"></script>
+<script defer src="js/intro-video.js?v=20261227zzz100"></script>
 </body>
 </html>

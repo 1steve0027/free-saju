@@ -376,6 +376,7 @@
     // 띠 궁합
     renderMatch(P.year.branch);
     renderFive(o, r, groupCount, strongEls, weakEls);
+    renderSpouseFace(o, r, groupCount, counts, strongEls, weakEls);
     /* 25 접힌 칸 핵심 한 줄 */
     var topGroups = T.groups.filter(function (gr) { return groupCount[gr.key] === gmax; });
     setFoldCore('r-stars', '가장 강한 성향: ' + topGroups.map(function (gr) { return gr.label.replace('의 별', ''); }).join('·') + ' ' + gmax + '개');
@@ -469,6 +470,95 @@
       return '<article class="five-item"><div class="five-num" aria-hidden="true">' + (i + 1) + '</div><div class="five-content"><h3>' + it[0] + '</h3>' + it[1] + '</div></article>';
     }).join('');
   }
+
+  /* 미래 남편·부인 얼굴 스타일: 각 16종, 배우자궁(일지)·배우자성·부족 오행으로 추천 */
+  var SPOUSE_STYLES = {
+    husband: [
+      ['댄디 정장형','각진 턱선 · 또렷한 눈썹 · 단정한 이마','신뢰감 있고 반듯한 첫인상','단정·책임감·깔끔한 미소',3,'gwan'],
+      ['부드러운 곰돌이형','둥근 얼굴형 · 처진 듯한 눈매 · 편안한 볼','포근하고 다정해 보이는 인상','다정·안정감·편안한 웃음',2,'in'],
+      ['차가운 도시형','날렵한 코 · 얇은 입술 · 깊은 눈매','시크하지만 알고 보면 섬세한 인상','냉미남·집중력·깊은 눈빛',4,'gwan'],
+      ['햇살 미소형','밝은 눈웃음 · 가지런한 치아 · 환한 이마','보는 사람까지 기분 좋아지는 인상','밝음·친근함·긍정 에너지',1,'sik'],
+      ['지적인 안경형','얇은 안경이 잘 어울리는 얼굴 · 차분한 눈','공부·전문직 분위기가 나는 인상','지성·차분함·대화가 잘 통함',4,'in'],
+      ['운동선수형','탄탄한 목선 · 건강한 피부 · 시원한 이목구비','활기차고 에너지가 넘치는 인상','건강미·추진력·솔직함',0,'bi'],
+      ['예술가 감성형','부드러운 웨이브 머리 · 몽환적인 눈매','감수성이 풍부해 보이는 인상','감성·창의력·분위기',0,'sik'],
+      ['CEO 카리스마형','넓은 이마 · 강한 눈빛 · 곧은 자세','리더십이 느껴지는 인상','결단력·포스·목표 지향',1,'gwan'],
+      ['소년미 청량형','맑은 피부 · 동그란 눈 · 가벼운 미소','나이보다 어려 보이는 청량한 인상','청량·순수함·장난기',4,'sik'],
+      ['중후한 신사형','깊은 눈매 · 정돈된 수염이 어울리는 턱선','무게감 있고 믿음직한 인상','중후함·배려·여유',2,'gwan'],
+      ['연하남 귀염형','동그란 얼굴 · 반달 눈웃음 · 귀여운 볼','애교 있고 사랑스러운 인상','귀여움·애교·밝은 텐션',1,'sik'],
+      ['모델 비율형','작은 얼굴 · 긴 목 · 선명한 윤곽','사진발이 잘 받는 세련된 인상','세련됨·비율·스타일',3,'jae'],
+      ['동네 오빠형','편안한 눈매 · 자연스러운 피부 · 친근한 미소','오래 알던 사람 같은 편안한 인상','친근함·현실감·든든함',2,'bi'],
+      ['카리스마 눈빛형','짙은 눈썹 · 강한 눈빛 · 선명한 콧대','한 번 보면 기억에 남는 인상','강렬함·집중력·매력',1,'gwan'],
+      ['청순 서생형','맑은 눈 · 단정한 머리 · 부드러운 입매','깨끗하고 예의 바른 인상','청순·예의·섬세함',0,'in'],
+      ['재물복 둥근형','복스러운 볼 · 둥근 코끝 · 여유 있는 미소','돈복과 인복이 있어 보이는 인상','복스러움·여유·인복',2,'jae']
+    ],
+    wife: [
+      ['청순 첫사랑형','맑은 눈 · 자연스러운 피부 · 부드러운 입술','깨끗하고 순수해 보이는 인상','청순·맑음·첫사랑 분위기',4,'in'],
+      ['우아한 여신형','긴 목선 · 또렷한 윤곽 · 고운 눈매','고급스럽고 우아한 인상','우아함·품격·차분한 미소',3,'gwan'],
+      ['귀여운 볼살형','동그란 얼굴 · 볼살 · 반달 눈웃음','사랑스럽고 애교 있는 인상','귀여움·애교·밝은 에너지',2,'sik'],
+      ['시크 도시녀형','날렵한 턱선 · 깊은 눈매 · 세련된 입매','도시적이고 쿨한 인상','시크·세련됨·자기관리',3,'gwan'],
+      ['햇살 미소형','환한 눈웃음 · 밝은 피부 · 가지런한 치아','주변을 밝게 만드는 인상','밝음·친근함·긍정',1,'sik'],
+      ['지적인 커리어형','얇은 안경이 어울리는 얼굴 · 또렷한 눈','전문적이고 똑똑해 보이는 인상','지성·능력·차분함',4,'in'],
+      ['고전 한복미형','단아한 이마 · 부드러운 눈매 · 고운 입술','전통미와 단아함이 느껴지는 인상','단아함·고전미·예의',0,'in'],
+      ['글래머러스형','풍성한 머리 · 선명한 이목구비 · 매력적인 미소','화려하고 매혹적인 인상','화려함·매력·자신감',1,'jae'],
+      ['소녀 청량형','맑은 피부 · 동그란 눈 · 가벼운 미소','상큼하고 어려 보이는 인상','청량·상큼함·순수함',4,'sik'],
+      ['엄마 같은 포근형','부드러운 얼굴형 · 따뜻한 눈매 · 편안한 볼','포근하고 챙겨줄 것 같은 인상','포근함·배려·안정감',2,'in'],
+      ['모델 시크형','작은 얼굴 · 긴 목 · 선명한 윤곽','사진발 잘 받는 세련된 인상','비율·세련됨·스타일',3,'jae'],
+      ['예술가 몽환형','부드러운 웨이브 · 몽환적인 눈매 · 옅은 미소','감성적이고 신비로운 인상','감성·신비로움·창의력',0,'sik'],
+      ['건강미 활력형','탄력 있는 피부 · 시원한 눈매 · 밝은 표정','활기차고 건강한 인상','건강미·활력·솔직함',0,'bi'],
+      ['카리스마 리더형','또렷한 눈빛 · 곧은 자세 · 선명한 눈썹','당당하고 리더십 있는 인상','당당함·결단력·포스',1,'gwan'],
+      ['동네 언니형','편안한 눈매 · 자연스러운 미소 · 친근한 얼굴','오래 알던 사람 같은 편안한 인상','친근함·현실감·든든함',2,'bi'],
+      ['재물복 복덩이형','복스러운 볼 · 둥근 코끝 · 여유 있는 미소','복과 인복이 있어 보이는 인상','복스러움·여유·인복',2,'jae']
+    ]
+  };
+  function spouseCard(st, rank, score, label, genderKey, styleIndex) {
+    return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz100" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+      '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + (score ? ' · 스타일 적합도 ' + score + '%' : '') + '</div>' +
+      '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
+      '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
+  }
+  function renderSpouseFace(o, r, gc, counts, strongEls, weakEls) {
+    var box = $('spouseBody'); if (!box) return;
+    if (isMinorToday(r.solar)) {
+      box.innerHTML = '<p class="five-note">미래 배우자 얼굴 스타일은 성인 사주 결과에서 추천해요. 지금은 친구·인연 스타일과 내 장점을 먼저 봐주세요.</p>';
+      return;
+    }
+    var isWife = o.gender === 'M';
+    var label = isWife ? '부인' : '남편';
+    var list = isWife ? SPOUSE_STYLES.wife : SPOUSE_STYLES.husband;
+    var otherLabel = isWife ? '남편' : '부인';
+    var otherList = isWife ? SPOUSE_STYLES.husband : SPOUSE_STYLES.wife;
+    var spouseStarKey = isWife ? 'jae' : 'gwan';
+    var spouseStarName = isWife ? '재물·배우자성' : '직장·배우자성';
+    var dayBranch = r.pillars.day.branch;
+    var dayBranchEl = S.BRANCH_ELEMENT[dayBranch];
+    var scored = list.map(function (st, i) {
+      var score = 52 + ((dayBranch * 7 + r.pillars.day.stem * 11 + i * 13) % 17);
+      if (st[4] === weakEls[0]) score += 18;
+      if (st[4] === dayBranchEl) score += 10;
+      if (st[5] === spouseStarKey) score += 8 + Math.min(gc[spouseStarKey] || 0, 3) * 2;
+      if ((gc[st[5]] || 0) >= 2) score += 6;
+      if (counts && counts[st[4]] === 0) score += 5;
+      return { st: st, i: i, score: Math.min(score, 97) };
+    }).sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    var top = scored[0];
+    var basis = '배우자궁인 일지 <b>' + S.BRANCHES_HJ[dayBranch] + '(' + S.BRANCHES_KO[dayBranch] + '·' + EL_NAME[dayBranchEl] + ')</b>, ' +
+      spouseStarName + ' <b>' + (gc[spouseStarKey] || 0) + '개</b>, 부족한 <b>' + EL_NAME[weakEls[0]] + '</b> 기운을 함께 봤어요.';
+    function catalog(items, lab, genderKey) {
+      return '<div class="spouse-grid">' + items.map(function (st, i) {
+        return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz100" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+      }).join('') + '</div>';
+    }
+    box.innerHTML =
+      '<p class="spouse-basis">' + basis + '</p>' +
+      spouseCard(top.st, 1, top.score, label, isWife ? 'wife' : 'husband', top.i) +
+      '<div class="spouse-alts">' + spouseCard(scored[1].st, 2, scored[1].score, label, isWife ? 'wife' : 'husband', scored[1].i) + spouseCard(scored[2].st, 3, scored[2].score, label, isWife ? 'wife' : 'husband', scored[2].i) + '</div>' +
+      '<p class="five-note">만날 때의 힌트 · ' + esc(top.st[3]) + ' 같은 인상이 먼저 눈에 들어오면, 외모만 보지 말고 약속을 지키는지와 대화가 편한지를 함께 확인하세요.</p>' +
+      '<details class="spouse-all"><summary>미래 ' + label + ' 얼굴 스타일 16개 모두 보기</summary>' + catalog(list, label, isWife ? 'wife' : 'husband') + '</details>' +
+      '<details class="spouse-all"><summary>미래 ' + otherLabel + ' 얼굴 스타일 16개 모두 보기</summary>' + catalog(otherList, otherLabel, isWife ? 'husband' : 'wife') + '</details>' +
+      '<p class="hint">얼굴 스타일은 사주 기운으로 본 인상 추천이며, 실제 배우자의 얼굴을 단정하지 않아요.</p>';
+  }
+
 
   function renderTabs(o, dsInfo, gc, birthYear) {
     var minor = isMinorToday(birthYear);
