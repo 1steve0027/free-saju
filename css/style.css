@@ -2382,3 +2382,21 @@ img,iframe,video,table{max-width:100%}
   #result .sec{border-left:0!important;border-right:0!important;border-radius:0!important;padding-left:8px!important;padding-right:8px!important}
   .five-core{padding-left:6px!important;padding-right:6px!important}
 }
+
+/* ===================== 월드컵 노랑 좌우 공간 제거 (zzz93) =====================
+   월드컵 섹션·보드·카드 그리드를 화면 좌우 끝까지 붙이고 안쪽 여백 최소화. */
+#worldcup{padding-left:0!important;padding-right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#worldcup>.sec{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding-left:6px!important;padding-right:6px!important;border-left:0!important;border-right:0!important;border-radius:0!important}
+#wcStage{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+#wcStage .pk-board{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;padding:8px 4px!important;box-sizing:border-box!important;border-left:0!important;border-right:0!important;border-radius:0!important}
+#wcStage .pk-grid{gap:6px!important;width:100%!important;box-sizing:border-box!important}
+#wcStage .pk-card{margin:0!important;min-width:0!important;box-sizing:border-box!important}
+#wcStage .pk-body{padding:10px 8px 11px!important}
+#wcStage .pk-filters,#wcStage .pk-search,#wcStage .pk-battle,#wcStage .pk-vs,#wcStage .pk-rank-list{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+#wcStage .pk-popup-back{padding:0!important}
+#wcStage .pk-popup{width:100%!important;max-width:100%!important;border-radius:0!important;box-sizing:border-box!important}
+@media(max-width:640px){
+  #worldcup>.sec{padding-left:4px!important;padding-right:4px!important}
+  #wcStage .pk-board{padding:6px 2px!important}
+  #wcStage .pk-grid{gap:5px!important}
+}
