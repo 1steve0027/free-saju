@@ -2160,3 +2160,36 @@ footer a{color:var(--mute)!important}
   .five-summary{font-size:16.5px!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ===================== 화면 꽉 차게 · 폭 확장 (zzz83) =====================
+   바깥 여백 최소화, 본문 폭 확장. 자개 블랙·글씨 대비·균등 그리드는 유지. */
+.wrap{max-width:920px!important;padding:0 16px!important}
+.hero{padding:28px 0 12px!important}
+.hero h1{max-width:720px}
+.hero-sub{max-width:640px}
+.form{padding:26px 28px 22px!important}
+.sec{padding:26px 28px!important;margin-bottom:14px!important}
+#zodiac2027{padding:14px 16px 0!important;max-width:920px;margin:0 auto}
+#zodiac2027 .sec{padding:22px 24px!important}
+section.wrap{padding-top:14px!important}
+.jump{max-width:920px;padding:8px 16px 12px!important}
+.hub{padding-top:20px!important}
+.hub-grid{gap:12px!important}
+.hub-card{min-height:118px!important}
+.zodiac-links{gap:10px!important}
+.quick-nav{left:12px!important;right:12px!important;max-width:896px!important}
+footer{margin-top:40px!important}
+@media(max-width:640px){
+  .wrap{padding:0 10px!important}
+  .hero{padding:22px 0 8px!important}
+  .form{padding:22px 16px 18px!important;border-radius:20px!important}
+  .sec{padding:22px 16px!important;border-radius:20px!important;margin-bottom:12px!important}
+  #zodiac2027{padding:12px 10px 0!important}
+  #zodiac2027 .sec{padding:18px 14px!important}
+  .jump{padding:6px 10px 10px!important}
+  .hub-grid{gap:8px!important}
+  .hub-card{min-height:96px!important;border-radius:16px!important}
+  .zodiac-links{gap:8px!important}
+  .quick-nav{left:8px!important;right:8px!important;border-radius:20px!important}
+  body{padding-bottom:98px}
+}
