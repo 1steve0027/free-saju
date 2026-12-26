@@ -1547,3 +1547,27 @@ footer a,footer{color:#efeaff}
   .hub-grid{grid-template-columns:repeat(4,1fr)}
   .hub-card b{font-size:13.5px;white-space:nowrap}
 }
+
+/* ===================== 2026-12-26 Claude 감독 수정 2/3 ===================== */
+/* 쿠팡 큰 버튼: 흰 알약 배경에 진한 주황 글자 (흰 배경+흰 글자 1.0:1 해결) */
+.cp-f-cta .cp-inline-go{background:#fff!important;color:#a52a12!important;border:2px solid #fff}
+.cp-inline .cp-inline-go{color:#a52a12}
+.cp-f-cta .cp-inline-tag{background:#fff;color:#a52a12}
+/* 대비 잔여: 밝은 배경 위 연한 보라/노랑 글자를 진하게 */
+.eyebrow,.rhead .eyebrow,.chapter span,.stars b,.again,.tpos,.t-question,.t-read .t-kw,.t-summary h3,.tarot-streak,.game-progress,.piku-head b,.piku-rank span,.wc-info em,.wc-tags,.wc-back,.pk-quit button,.t-question-note,.lucky-link span,.pk-fan-notice a,.pk-credits a,.prod-reason,.match-adv summary,.match-basis,.bal-compare b,.fact-grid small,.group-chip small,.fold-core,.home-streak{color:#4a2fd6!important}
+.pk-meta,.pk-empty,.pk-sub,.pk-rank-list small,.pk-popup-x,.pk-popup>p,.pk-round-box p{color:#4f4a68!important}
+.hint,.disc,.modal-box .disc{color:#4f4a68}
+.cp-mega-wrap .disc,.cp-grid .disc,.modal-box .disc{color:#5c3a1e!important}
+.sec p,.sec li,.sec small,.form p,.form small,.pk-body p,.article p,.article li{color:#37324f}
+.sec h2,.sec h3,.sec b,.form h2{color:#1c1930}
+a{color:#3d26b8}
+footer a{color:#efeaff}
+.quick-nav a{color:#4f4a68}
+.zodiac-links a,.discover-grid a,.hub-card{color:#1c1930}
+.hub-card b{color:#1c1930}
+/* 월드컵 공유 버튼 보라 통일 (pk-share) */
+.pk-share,.pk-rank-btn,.pk-start{background:#5b3df0!important;border-color:#5b3df0!important;color:#fff!important}
+/* 아이콘 이름 넘침: 줄바꿈 허용 + 작은 글자 */
+.hub-card{min-width:0;padding:13px 4px}
+.hub-card b{white-space:normal!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25;font-size:13px}
+@media(max-width:400px){.hub-card b{font-size:12.5px}.hub-grid{gap:6px}}

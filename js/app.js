@@ -934,6 +934,7 @@
   var lastFocus = null;
   var popupSeen = {};
   var popupPending = null;
+  var popupReturnY = null;
   function openCoupangPopup(title, text, item, kind, showId) {
     kind = kind || 'saju';
     if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind] || popupPending) return false;
@@ -955,8 +956,7 @@
   function showCoupangPopupNow(title, text, item, kind, showId) {
     if (!$('cpModal').hidden || popupSeen[kind]) return false;
     popupSeen[kind] = true;
-    var keep = showId ? $(showId) : null;
-    if (keep) keep.scrollIntoView({ block: 'start' }); /* 결론을 팝업 위쪽에 */
+    popupReturnY = window.scrollY; /* 읽던 위치 저장, 강제 이동 없음 */
     $('cpModalTitle').textContent = title;
     $('cpModalText').textContent = text;
     $('cpModalDisc').textContent = C.coupang.disclosure + ' 이미지는 참고용이에요.';
@@ -981,6 +981,7 @@
   function hideModal() {
     $('cpModal').hidden = true;
     document.body.classList.remove('locked');
+    if (popupReturnY !== null) { window.scrollTo(0, popupReturnY); popupReturnY = null; }
     setTimeout(function () { try { history.scrollRestoration = 'auto'; } catch (x) {} }, 300);
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
