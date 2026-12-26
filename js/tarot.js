@@ -1602,7 +1602,7 @@
       x.strokeStyle = 'rgba(196,182,255,.55)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
       x.textAlign = 'center';
       x.fillStyle = '#c4b6ff'; x.font = '700 34px ' + SERIF;
-      x.fillText('— 오늘의 사주 · 타로 —', W / 2, 130);
+      x.fillText('— 사플릭스 · 타로 —', W / 2, 130);
       x.fillStyle = '#ffffff'; x.font = '700 68px ' + SANS;
       x.fillText(M.icon + ' ' + M.title, W / 2, 230);
       var y = 300;

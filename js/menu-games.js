@@ -403,7 +403,7 @@
     if (!w) return;
     var text = winnerName
       ? '내 우승은 ' + winnerName + '! 너는? (' + w.title + ')'
-      : w.title + ' — 오늘의 사주';
+      : w.title + ' — 사플릭스';
     shareLink(w.title, text, wcShareUrl(id), btn);
   }
   function wcShareKakao(id, btn, winnerName) {
@@ -788,7 +788,7 @@
     x.strokeStyle = 'rgba(196,182,255,.55)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
     x.textAlign = 'center';
     x.fillStyle = '#c4b6ff'; x.font = '700 34px ' + SERIF;
-    x.fillText('— 오늘의 사주 —', W / 2, 118);
+    x.fillText('— 사플릭스 —', W / 2, 118);
     x.fillStyle = '#ffcf7d'; x.font = '700 44px ' + SANS;
     x.fillText('🏆 ' + game.title, W / 2, 196, W - 160);
     /* 우승자 사진(있으면) 또는 이모지 */
@@ -1028,7 +1028,7 @@
       shareLink(bal.cat + ' 밸런스 게임', title, balUrl(bal.cat, myCode), this);
     });
     document.getElementById('balCopy').addEventListener('click', function () {
-      copyText(title + ' 내 선택: ' + bal.answers.map(function (a) { return a.text; }).join(' / ') + ' — 오늘의 사주 ' + balUrl(bal.cat, myCode), this);
+      copyText(title + ' 내 선택: ' + bal.answers.map(function (a) { return a.text; }).join(' / ') + ' — 사플릭스 ' + balUrl(bal.cat, myCode), this);
     });
     document.getElementById('balAgain').addEventListener('click', function () { balHome({ push: true }); });
   }

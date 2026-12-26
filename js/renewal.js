@@ -81,7 +81,7 @@
         lines.push('BEGIN:VEVENT', 'UID:monthly-' + yy + ('0' + mm).slice(-2) + '@free-saju.kro.kr',
           'DTSTAMP:' + stamp, 'DTSTART;TZID=Asia/Seoul:' + stamp,
           'SUMMARY:이번 달 내 운세 확인하기',
-          'DESCRIPTION:오늘의 사주에서 이번 달 흐름과 오늘 운세를 확인해 보세요. https://free-saju.kro.kr/',
+          'DESCRIPTION:사플릭스에서 이번 달 흐름과 오늘 운세를 확인해 보세요. https://free-saju.kro.kr/',
           'END:VEVENT');
       }
       lines.push('END:VCALENDAR');

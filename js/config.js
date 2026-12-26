@@ -9,7 +9,7 @@
  * 상품마다 파트너스 링크를 만들어 url에 넣으면 그 상품으로 바로 가요.
  */
 window.SITE_CONFIG = {
-  siteName: '오늘의 사주',
+  siteName: '사플릭스',
   siteDescription: '생년월일과 태어난 시간으로 사주팔자, 오행, 대운, 2027년 운세를 무료로 풀어 드려요.',
   // 신년운 연도: 11~12월에는 다음 해, 그 외에는 올해를 자동으로 보여 줘요. (한국 시간 기준)
   fortuneYear: (function () { var d = new Date(Date.now() + 9 * 3600000); return d.getUTCFullYear() + (d.getUTCMonth() >= 10 ? 1 : 0); })(),

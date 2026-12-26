@@ -1803,3 +1803,9 @@ footer p{margin:6px 0}
   .install-popup-box{border-radius:24px 24px 0 0;padding:24px 18px calc(14px + env(safe-area-inset-bottom))}
   .install-popup-box h2{font-size:23px}
 }
+
+/* ===================== 사플릭스 브랜드 (zzz76) ===================== */
+.logo{color:#fff!important;font-weight:900;letter-spacing:-.03em}
+.logo b{background:linear-gradient(135deg,#7c5cff,#5b3df0 55%,#2b1c66)!important;color:#fff!important;border-radius:9px!important;box-shadow:0 6px 18px rgba(91,61,240,.45)!important;transform:none!important}
+.logo span{color:#fff!important}
+.install-popup-icon{background:#141414}

@@ -804,7 +804,7 @@
   }
 
   /* ---------- 시작 ---------- */
-  document.title = '2027년 운세 무료 사주 | ' + C.siteName + ' 사주팔자·궁합·타로';
+  document.title = C.siteName + ' | 2027년 운세 무료 사주·궁합·타로';
   $('siteName').textContent = C.siteName;
   $('disc2').textContent = C.coupang.disclosure;
   fillSelects();
@@ -1562,7 +1562,7 @@
       grd.addColorStop(0, '#3a2566'); grd.addColorStop(1, '#0d0828');
       x.fillStyle = grd; x.fillRect(0, 0, 1080, 1080);
       x.textAlign = 'center'; x.fillStyle = '#c4b6ff'; x.font = '700 40px sans-serif';
-      x.fillText('오늘의 사주 · 궁합', 540, 150);
+      x.fillText('사플릭스 · 궁합', 540, 150);
       x.fillStyle = '#fff'; x.font = '700 56px sans-serif';
       x.fillText(n1.replace(/&amp;/g,'&').replace(/&lt;/g,'<') + ' × ' + n2.replace(/&amp;/g,'&').replace(/&lt;/g,'<'), 540, 300);
       x.fillStyle = '#ffcf7d'; x.font = '900 220px sans-serif';
@@ -1767,7 +1767,7 @@
       'DTSTAMP:' + Y + '0101T000000Z',
       'DTSTART;VALUE=DATE:' + Y + mm + '01',
       'SUMMARY:' + Y + '년 ' + best.m + '월, 내 흐름이 가장 좋은 달',
-      'DESCRIPTION:오늘의 사주에서 다시 확인해 보세요. https://free-saju.kro.kr/',
+      'DESCRIPTION:사플릭스에서 다시 확인해 보세요. https://free-saju.kro.kr/',
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));

@@ -80,7 +80,7 @@
     var go = document.getElementById('installPopupGo');
     var step = document.getElementById('installPopupStep');
     if (step) { step.hidden = true; step.innerHTML = stepHtml(); }
-    if (go) go.textContent = deferred ? '▶ 앱 설치하기' : '설치 방법 보기';
+    if (go) go.textContent = deferred ? '▶ 사플릭스 앱 설치하기' : '설치 방법 보기';
     popupLastFocus = document.activeElement;
     popup.hidden = false;
     window.__installPopupOpen = true;
@@ -165,7 +165,7 @@
     refresh();
     if (popup && !popup.hidden && deferred && !popupStepShown) {
       var g = document.getElementById('installPopupGo');
-      if (g) g.textContent = '▶ 앱 설치하기';
+      if (g) g.textContent = '▶ 사플릭스 앱 설치하기';
     }
     /* 첫 시도 때 프롬프트가 늦게 도착한 경우에만, 진입 6초 안에 한 번 더 */
     if (popup && !popupDone && performance.now() < 6000) setTimeout(tryPopup, 600);

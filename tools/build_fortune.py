@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261226zzz71'
+CSSV = '20261226zzz76'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))
@@ -142,7 +142,7 @@ def page(k, d):
     years = [int(y) for y in d['years']]
     good, bad = partners(k)
     url = SITE + 'fortune/%d-%s.html' % (YEAR, k)
-    title = '%d년 %s 운세 | 나이별·월별 흐름 총정리 - 오늘의 사주' % (YEAR, name)
+    title = '%d년 %s 운세 | 나이별·월별 흐름 총정리 - 사플릭스' % (YEAR, name)
     desc = '%d년 정미년 %s 운세. %s년생 나이별 운세, 열두 달 흐름, 재물·연애·직업·건강운과 잘 맞는 띠를 무료로 확인하세요.' % (
         YEAR, name, '·'.join(str(y) for y in years[-6:]))
 
@@ -178,12 +178,12 @@ def page(k, d):
         {'@context': 'https://schema.org', '@type': 'Article', 'headline': '%d년 %s 운세' % (YEAR, name),
          'description': desc, 'inLanguage': 'ko', 'mainEntityOfPage': url, 'image': SITE + 'og-20261225.jpg',
          'datePublished': '2026-12-24', 'dateModified': '2026-12-25',
-         'author': {'@type': 'Organization', 'name': '오늘의 사주'},
-         'publisher': {'@type': 'Organization', 'name': '오늘의 사주'}},
+         'author': {'@type': 'Organization', 'name': '사플릭스'},
+         'publisher': {'@type': 'Organization', 'name': '사플릭스'}},
         {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]},
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': '오늘의 사주', 'item': SITE},
+            {'@type': 'ListItem', 'position': 1, 'name': '사플릭스', 'item': SITE},
             {'@type': 'ListItem', 'position': 2, 'name': '%d 띠별 운세' % YEAR, 'item': SITE + 'fortune/'},
             {'@type': 'ListItem', 'position': 3, 'name': '%d년 %s 운세' % (YEAR, name), 'item': url}]},
     ]
@@ -213,7 +213,7 @@ def page(k, d):
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="../"><b>命</b><span>오늘의 사주</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="../"><b aria-hidden="true">사</b><span>사플릭스</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
 <main class="wrap fpage" style="padding-top:26px;padding-bottom:30px">
   <nav class="crumbs" aria-label="현재 위치"><a href="../">홈</a> › <a href="./">{year} 띠별 운세</a> › <span>{name}</span></nav>
   <section class="sec">
@@ -291,7 +291,7 @@ def index_page(data):
         tone, star, _ = YEAR_REL[k]
         cards.append('<a class="zcard" href="%d-%s.html"><b>%s</b><span class="rate">%s</span><span>%s</span></a>' % (
             YEAR, k, e(d['name']), stars(star), e(SUMMARY_FIX.get(k, d['summary']).split('. ')[0].rstrip('.') + '.')))
-    title = '%d년 띠별 운세 총정리 | 열두 띠 무료 운세 - 오늘의 사주' % YEAR
+    title = '%d년 띠별 운세 총정리 | 열두 띠 무료 운세 - 사플릭스' % YEAR
     desc = '%d년 정미년 열두 띠 운세를 한곳에서 확인하세요. 띠별 나이별 운세, 월별 흐름, 잘 맞는 띠까지 무료예요.' % YEAR
     return """<!DOCTYPE html>
 <html lang="ko">
@@ -311,7 +311,7 @@ def index_page(data):
 <link rel="stylesheet" href="../css/style.css?v={cssv}">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="../"><b>命</b><span>오늘의 사주</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="../"><b aria-hidden="true">사</b><span>사플릭스</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
 <main class="wrap fpage" style="padding-top:26px;padding-bottom:30px">
   <section class="sec">
     <div class="eyebrow">{year}년 정미년(丁未年)</div>
