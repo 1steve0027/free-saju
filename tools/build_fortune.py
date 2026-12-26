@@ -10,7 +10,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = 'https://free-saju.kro.kr/'
 YEAR = 2027
-CSSV = '20261226zzz69'
+CSSV = '20261226zzz70'
 
 ORDER = ['rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'goat', 'monkey', 'rooster', 'dog', 'pig']
 BRANCH = dict(zip(ORDER, '子丑寅卯辰巳午未申酉戌亥'))

@@ -27,7 +27,7 @@
 <meta name="twitter:title" content="2027년 운세 무료 사주 | 오늘의 사주 사주팔자·궁합·타로">
 <meta name="twitter:description" content="생년월일시로 보는 내 사주팔자와 2027년 운세">
 <meta name="twitter:image" content="https://free-saju.kro.kr/og-20261225.jpg">
-<meta name="theme-color" content="#f7f1e3">
+<meta name="theme-color" content="#5b3df0">
 <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
 <link rel="preconnect" href="https://hits.sh" crossorigin>
 <link rel="dns-prefetch" href="https://ads-partners.coupang.com">
@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"오늘의 사주","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%23d8462b%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27serif%27%3E%E5%91%BD%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261226zzz69">
-<link rel="stylesheet" href="css/style.css?v=20261226zzz69">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261226zzz70">
+<link rel="stylesheet" href="css/style.css?v=20261226zzz70">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시간을 몰라도 사주를 볼 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 생년월일만 넣으면 여섯 글자로 성격과 운세를 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body class="almanac">
@@ -88,9 +88,9 @@
 <section class="hero" id="form">
   <div class="wrap">
     <div>
-      <span class="kicker" id="kicker">丙午年을 지나 丁未年으로 · 2027 신년운세</span>
-      <h1>내 운의 달력,<br><em>오늘부터 펼쳐요</em></h1>
-      <p class="hero-lead">생년월일 여덟 자리로 여는 나만의 만세력. 2027년 흐름부터 오늘의 운세까지, 가입 없이 바로 풀어 드려요.</p>
+      <span class="kicker" id="kicker">2027 신년운세 · 무료</span>
+      <h1>2027년 내 운세,<br><em>생년월일만 넣으세요</em></h1>
+      <p class="hero-lead">가입 없이 10초. 2027년 총운·월별 운세·연애·재물까지 한 번에 봐요.</p>
       <div class="trust-badges"><span>✓ 완전 무료</span><span>✓ 가입 없음</span><span>✓ 서버 저장 없음</span><span>✓ 절기 시각 계산</span></div>
       <p class="hero-example">예시 결과 · 2027 흐름 ★★★★☆ · 가장 좋은 달 9월 · 부족한 기운은 물<br><span>내 결과는 생년월일을 넣으면 바로 나와요.</span></p>
       <a class="hero-ipchun" id="heroIpchun" href="fortune/ipchun-2027.html">🌱 띠가 바뀌는 입춘(2월 4일) 보기</a>
@@ -109,7 +109,7 @@
     </div>
 
     <form class="form" id="sajuForm" novalidate autocomplete="off">
-      <h2>내 만세력 펼치기</h2>
+      <h2>내 사주 보기</h2>
       <p class="sub">생년월일 8자리 · 가족과 친구 사주도 볼 수 있어요.</p>
       <div class="saved-birth" id="savedBirthBox" hidden><p id="savedBirthText"></p><div><button class="btn" type="button" id="savedBirthGo">오늘 운세 바로 보기</button><button class="btn ghost" type="button" id="savedBirthDel">저장 삭제</button></div></div>
 
@@ -190,7 +190,7 @@
 
 
 
-<section class="wrap hub" aria-label="운세 메뉴"><div class="chapter"><span>오늘 무엇을 볼까요?</span><b>네 개의 문</b></div><div class="hub-grid">
+<section class="wrap hub" aria-label="운세 메뉴"><div class="chapter"><span>운세 메뉴</span><b>오늘 무엇을 볼까요?</b></div><div class="hub-grid">
 <a class="hub-card h-saju" href="#form"><i>命</i><b>내 사주</b><span>2027년 운세와 내 성격</span><em>펼치기 →</em></a>
 <a class="hub-card h-tarot" href="#tarot"><i>🃏</i><b>타로</b><span>오늘·연애·재물·YES/NO</span><em>뽑기 →</em></a>
 <a class="hub-card h-match" href="#matchForm"><i>合</i><b>궁합</b><span>두 사람의 기운 맞추기</span><em>맞추기 →</em></a>
@@ -379,7 +379,7 @@
 </section>
 
 <section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="#" data-product="레드 포인트 지갑" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>💗 레드 포인트 지갑</b><small>붉은색 행운 아이템 · 두 사람 기운을 채워 줄 궁합 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a></div></section>
-<div class="wrap chapter-wrap"><div class="chapter"><span>둘째 장 · 카드가 건네는 답</span></div></div>
+<div class="wrap chapter-wrap"><div class="chapter"><span>타로</span></div></div>
 <section class="wrap" id="tarot" style="padding-top:26px">
   <div class="sec tarot-sec">
     <div class="eyebrow">타로점</div>
@@ -429,7 +429,7 @@
 
 
 <section class="wrap cp-mega-wrap"><div class="cp-grid"><p class="cp-grid-head">🛒 광고 · 오늘의 행운템 쿠팡에서 골라 보기</p><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div class="cp-grid-items"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="#" data-product="그린 컬러 텀블러" target="_blank" rel="sponsored nofollow noopener"><b>🥤 그린 컬러 텀블러</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="잡곡 선물 세트" target="_blank" rel="sponsored nofollow noopener"><b>🌾 잡곡 선물 세트</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="편백 디퓨저" target="_blank" rel="sponsored nofollow noopener"><b>🌲 편백 디퓨저</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="도자기 머그컵" target="_blank" rel="sponsored nofollow noopener"><b>☕ 도자기 머그컵</b><span>쿠팡에서 보기 →</span></a></div></div></section>
-<div class="wrap chapter-wrap"><div class="chapter"><span>셋째 장 · 두 사람의 기운</span></div></div>
+<div class="wrap chapter-wrap"><div class="chapter"><span>궁합</span></div></div>
 <section class="wrap" id="matchForm" style="padding-top:26px">
   <div class="sec">
     <div class="eyebrow">궁합 보기</div>
@@ -447,7 +447,7 @@
 </section>
 
 <section class="wrap cp-mega-wrap" id="cpBeforeGames"><div class="cp-inline cp-f-cta cp-mega"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="#" data-product="무드등 · 캔들 워머" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🔮 무드등 · 캔들 워머</b><small>따뜻한 빛으로 채우는 불 기운 · 타로 보고 고른 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a></div></section>
-<div class="wrap chapter-wrap"><div class="chapter"><span>넷째 장 · 골라 보는 재미</span></div></div>
+<div class="wrap chapter-wrap"><div class="chapter"><span>월드컵</span></div></div>
 <section class="wrap game-sec" id="worldcup">
   <div class="sec">
     <div class="eyebrow">이상형 월드컵</div>
@@ -458,7 +458,7 @@
 </section>
 
 <section class="wrap cp-mega-wrap" id="cpAfterGames"><div class="cp-grid"><p class="cp-grid-head">🛒 광고 · 오늘의 행운템 쿠팡에서 골라 보기</p><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><div class="cp-grid-items"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="#" data-product="실버 액세서리" target="_blank" rel="sponsored nofollow noopener"><b>💍 실버 액세서리</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="가습기" target="_blank" rel="sponsored nofollow noopener"><b>💧 가습기</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="향초 세트" target="_blank" rel="sponsored nofollow noopener"><b>🕯️ 향초 세트</b><span>쿠팡에서 보기 →</span></a><a href="#" data-product="다이어리 · 플래너" target="_blank" rel="sponsored nofollow noopener"><b>📔 다이어리</b><span>쿠팡에서 보기 →</span></a></div></div></section>
-<div class="wrap chapter-wrap"><div class="chapter"><span>다섯째 장 · 둘 중 하나</span></div></div>
+<div class="wrap chapter-wrap"><div class="chapter"><span>밸런스 게임</span></div></div>
 <section class="wrap game-sec" id="balance">
   <div class="sec">
     <div class="eyebrow">밸런스 게임</div>
@@ -499,7 +499,7 @@
   </div>
 </div>
 <section class="wrap cp-mega-wrap"><div class="cp-inline cp-f-cta cp-mega"><p class="disc cp-inline-disc">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p><a href="#" data-product="베이지 쿠션" target="_blank" rel="sponsored nofollow noopener"><span class="cp-inline-tag">광고 · 쿠팡</span><span class="cp-inline-text"><b>🎉 베이지 쿠션</b><small>편안한 노란빛 공간 · 2027년 행운템</small></span><span class="cp-inline-go">쿠팡 가격 보기 →</span></a></div></section>
-<div class="wrap chapter-wrap"><div class="chapter"><span>부록 · 자주 묻는 질문</span></div></div>
+<div class="wrap chapter-wrap"><div class="chapter"><span>자주 묻는 질문</span></div></div>
 <section class="wrap" id="faq" style="padding:20px 18px 6px"><div class="sec"><div class="eyebrow">자주 묻는 질문</div><h2>무료 사주, 이렇게 보세요</h2>
 <details class="faq-item"><summary>태어난 시간을 몰라도 사주를 볼 수 있나요?</summary><p>네. 생년월일만 넣으면 여섯 글자로 성격과 운세를 풀어 드려요. 시간을 넣으면 여덟 글자로 더 자세히 볼 수 있어요.</p></details>
 <details class="faq-item"><summary>음력 생일도 되나요?</summary><p>네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요. 절기 시각까지 계산해 해가 바뀌는 경계도 맞춰요.</p></details>
@@ -521,22 +521,22 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261226zzz69"></script>
-<script defer src="js/saju.js?v=20261226zzz69"></script>
-<script defer src="js/content.js?v=20261226zzz69"></script>
-<script defer src="js/animals.js?v=20261226zzz69"></script>
-<script defer src="js/items.js?v=20261226zzz69"></script>
-<script defer src="js/config.js?v=20261226zzz69"></script>
-<script defer src="js/coupang-apply.js?v=20261226zzz69"></script>
-<script defer src="js/share-image.js?v=20261226zzz69"></script>
-<script defer src="js/branch-rel.js?v=20261226zzz69"></script>
-<script defer src="js/loading.js?v=20261226zzz69"></script>
-<script defer src="js/app.js?v=20261226zzz69"></script>
-<script defer src="js/tarot.js?v=20261226zzz69"></script>
-<script defer src="js/install.js?v=20261226zzz69"></script>
-<script defer src="js/ref-stats.js?v=20261226zzz69"></script>
-<script defer src="js/menu-games.js?v=20261226zzz69"></script>
-<script defer src="js/visitor-counter.js?v=20261226zzz69"></script>
-<script defer src="js/renewal.js?v=20261226zzz69"></script>
+<script defer src="js/data.js?v=20261226zzz70"></script>
+<script defer src="js/saju.js?v=20261226zzz70"></script>
+<script defer src="js/content.js?v=20261226zzz70"></script>
+<script defer src="js/animals.js?v=20261226zzz70"></script>
+<script defer src="js/items.js?v=20261226zzz70"></script>
+<script defer src="js/config.js?v=20261226zzz70"></script>
+<script defer src="js/coupang-apply.js?v=20261226zzz70"></script>
+<script defer src="js/share-image.js?v=20261226zzz70"></script>
+<script defer src="js/branch-rel.js?v=20261226zzz70"></script>
+<script defer src="js/loading.js?v=20261226zzz70"></script>
+<script defer src="js/app.js?v=20261226zzz70"></script>
+<script defer src="js/tarot.js?v=20261226zzz70"></script>
+<script defer src="js/install.js?v=20261226zzz70"></script>
+<script defer src="js/ref-stats.js?v=20261226zzz70"></script>
+<script defer src="js/menu-games.js?v=20261226zzz70"></script>
+<script defer src="js/visitor-counter.js?v=20261226zzz70"></script>
+<script defer src="js/renewal.js?v=20261226zzz70"></script>
 </body>
 </html>

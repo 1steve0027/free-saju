@@ -1366,3 +1366,148 @@ footer{background:#2b2118;color:#efe6d4;margin-top:48px}footer .disc-f{backgroun
 .fact-grid small{color:var(--mute)}
 @media(max-width:860px){.hero{padding:26px 0 30px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px}.hero h1{font-size:42px}.cosmos{display:none}.hub-grid{grid-template-columns:repeat(2,1fr)}.discover-grid{grid-template-columns:repeat(2,1fr)}.top nav{display:none}}
 @media(max-width:640px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}.quick-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,253,247,.97);border-top:3px double #c9b48c;box-shadow:0 -10px 28px rgba(90,64,32,.18);max-width:none;margin:0}.quick-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:4px 0;font-size:13px;border:0;background:transparent;box-shadow:none;border-radius:12px}.fab,.back-result{bottom:calc(84px + env(safe-area-inset-bottom))}.date-strip span:last-child{display:none}.hero h1{font-size:38px}.hero-lead{font-size:16.5px}.form{padding:24px 18px 20px;box-shadow:6px 8px 0 rgba(201,180,140,.45)}.hub-card{min-height:158px;padding:16px}.hub-card i{font-size:30px}.discover-grid{grid-template-columns:1fr}.sec{padding:22px 17px;border-radius:20px}.chapter{margin-top:26px}}
+
+/* ===================== 2026-12-26 경쟁사 벤치마킹 리뉴얼 =====================
+   포스텔러·점신·헬로우봇·신한라이프·네이버/다음 운세 등 공통 패턴:
+   ① 첫 화면 = 카테고리 + 입력 카드 즉시 ② 단일 브랜드색 + 흰 카드
+   ③ 메뉴는 아이콘 그리드/칩 ④ 결과는 점수·요약 먼저 ⑤ 하단 탭바
+   한지 질감·장별 구분·이중 테두리 등 문학 장치를 걷어내고 앱형으로 통일. */
+:root{color-scheme:light;--bg:#f4f4f8;--paper:#fff;--soft:#f2f0fb;--line:#e6e3f2;--ink:#1c1930;--mute:#6b6785;--jade:#5b3df0;--jade-ink:#5b3df0;--jade2:#241a5e;--red:#ff4d6d;--red-ink:#d92b4f;--shadow:0 1px 2px rgba(28,25,48,.05),0 10px 30px rgba(28,25,48,.07);--glow:var(--shadow);--grad:linear-gradient(100deg,#5b3df0,#8b5cf6)}
+body{background:var(--bg);color:var(--ink)}
+.wrap{max-width:760px}
+.top{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.top .wrap{height:58px}
+.logo{font-size:20px;font-weight:800}.logo b{border-radius:10px;background:var(--grad);box-shadow:none;transform:none}
+.top nav a{border:0;background:transparent;color:var(--ink);font-weight:700;padding:8px 6px}
+.menu-btn{border:1px solid var(--line);background:#fff;border-radius:10px}
+.head-visitor{background:var(--soft);border:1px solid var(--line)}
+.date-strip{background:#241a5e;color:#e9e4ff}
+.side-menu{background:#fff;border-right:1px solid var(--line)}
+.side-menu-list a{background:#fff;border:1px solid var(--line);border-radius:14px}
+.side-menu-list a:hover{background:var(--soft)}
+/* 첫 화면: 제목 한 줄 + 입력 카드 즉시 (경쟁사 공통) */
+.hero{padding:22px 0 18px;background:linear-gradient(180deg,#efeaff,#f4f4f8 78%)}
+.hero::after{display:none}
+.hero .wrap{display:block}
+.hero .cosmos{display:none}
+.kicker{background:#fff;border:1px solid #d9d0ff;color:#5b3df0;font-size:13px;padding:4px 11px;margin-bottom:10px}
+.hero h1{font-size:32px;line-height:1.28;letter-spacing:-.02em;margin:0 0 8px}
+.hero h1 em{color:#5b3df0;background:none;-webkit-text-fill-color:currentColor}
+.hero-lead{font-size:15.5px;line-height:1.55;color:var(--mute);margin:0 0 14px}
+.trust-badges{margin:0 0 14px;gap:6px}
+.trust-badges span{background:#fff;border:1px solid var(--line);padding:5px 10px;font-size:13px}
+.hero-example,.hero-ipchun{display:none}
+.form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 18px 16px;box-shadow:var(--shadow)}
+.form::before{display:none}
+.form h2{font-size:20px;margin:0 0 2px}
+.form .sub{font-size:14px;margin:0 0 14px}
+#birth8{height:56px;font-size:22px;letter-spacing:.12em;border:1.5px solid #cfc6f5;border-radius:14px;background:#fbfaff}
+input[type=text],input[type=number],select{background:#fbfaff;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);height:50px}
+input::placeholder{color:#a49fc0}
+.seg{background:var(--soft);border:1px solid var(--line);border-radius:12px}
+.seg input:checked+span{background:#5b3df0;box-shadow:none}
+.btn{background:var(--grad);border-radius:14px;box-shadow:0 8px 20px rgba(91,61,240,.28);min-height:56px;font-size:17px}
+.btn.ghost{background:#fff;border:1.5px solid var(--line);box-shadow:none;color:var(--ink)}
+.form-benefit{color:#5b3df0}
+.privacy{background:var(--soft);border-radius:12px}
+.field>label,.field>.lab{color:var(--ink)}
+/* 카테고리: 점신식 아이콘 그리드 */
+.chapter{margin:22px 0 10px;color:var(--mute);font-size:13px;letter-spacing:.02em}
+.chapter::before,.chapter::after{background:var(--line)}
+.chapter b{font-family:inherit;font-size:19px;color:var(--ink)}
+.hub-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+.hub-card{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:16px;padding:16px 12px;min-height:0;align-items:center;text-align:center;gap:4px;box-shadow:none}
+.hub-card:hover{transform:none;border-color:#cfc6f5}
+.hub-card i{font-size:28px;width:52px;height:52px;display:grid;place-items:center;background:var(--soft);border-radius:16px}
+.hub-card b{font-size:15.5px}
+.hub-card span{font-size:12.5px;line-height:1.4}
+.hub-card em{display:none}
+.h-tarot i{background:#ffeef3}.h-match i{background:#fff0f4}.h-game i{background:#fff6e0}
+/* 섹션 카드 통일 */
+.sec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:var(--shadow)}
+.eyebrow{color:#5b3df0;font-size:13px;letter-spacing:.02em}
+.sec h2{font-size:22px}
+.zodiac-links{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.zodiac-links a{background:#fbfaff;border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 2px;font-weight:700;color:var(--ink);text-decoration:none}
+.zodiac-links a:hover{background:var(--soft)}
+.discover-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.discover-grid a{background:#fbfaff;border:1px solid var(--line);border-radius:16px;padding:15px}
+.discover-grid b{color:var(--ink)}
+/* 결과: 요약 먼저, 카드 위계 */
+.rhead{background:linear-gradient(180deg,#efeaff,#f4f4f8);border-bottom:1px solid var(--line);color:var(--ink)}
+.rhead .eyebrow{color:#5b3df0}.rhead h2 em{color:#5b3df0}
+.jump{background:rgba(244,244,248,.97);border-bottom:1px solid var(--line);box-shadow:none}
+.jump a{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.jump a.on{background:#5b3df0;color:#fff;border-color:#5b3df0}
+.panel,.info,.lucky div,.stars div,.mt{background:var(--soft)}
+.tabs button{background:#fff;border-color:var(--line);color:var(--ink)}
+.tabs button[aria-selected=true]{background:#5b3df0;border-color:#5b3df0;color:#fff}
+.months button,.dgrid button{background:#fff;border-color:var(--line);color:var(--ink)}
+.months button[aria-pressed=true],.dgrid button[aria-pressed=true]{border-color:#5b3df0;background:var(--soft)}
+.rate{color:#f5a623}
+.tip .bubble{background:#fff;border:1px solid var(--line)}
+.share-preview{background:var(--soft);border:1px solid var(--line)}
+.tarot-menu{background:#fbfaff;border:1.5px solid var(--line);color:var(--ink);border-radius:16px}
+.tarot-menu.on,.tarot-menu[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+.tarot-menu.on small,.tarot-menu[aria-pressed=true] small{color:#e9e4ff}
+.tback{background:linear-gradient(160deg,#5b3df0,#241a5e)}
+.match-person{background:#fbfaff;border:1px solid var(--line);border-radius:16px}
+.match-adv summary{color:#5b3df0}
+.match-adv-body input,.match-adv-body select{background:#fff;border-color:var(--line);color:var(--ink)}
+/* 월드컵/밸런스: 흰 배경 마켓형 */
+.pk-board{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.pk-card{background:#fff;border:1px solid var(--line)}
+.pk-names{background:#fff}.pk-names span{color:var(--ink)}
+.pk-body h3{color:var(--ink)}.pk-body p{color:var(--mute)}.pk-meta{color:var(--mute)!important}
+.pk-tabs button{background:#fff;border-color:var(--line);color:var(--ink)}
+.pk-tabs button.on,.pk-search button,.pk-go,.pk-more-btn{background:#5b3df0;border-color:#5b3df0;color:#fff}
+.pk-search input{background:#fbfaff;border-color:var(--line);color:var(--ink)}
+.pk-search input::placeholder{color:#a49fc0}
+.pk-empty{color:var(--mute)}
+.bal-list li{background:#fbfaff;border-color:var(--line)}.bal-list li span{background:var(--soft)}
+/* 쿠팡: 노골 유지, 단 흰 카드+주황 테두리로 본문과 구분, 고지는 버튼 위 */
+.cp-mega-wrap>.cp-inline,.cp-mega-wrap>.cp-grid{border:2px solid #ff8a3d;border-radius:18px;background:#fff7ef;box-shadow:none;padding:14px}
+#result .cp-inline,#result .cp-banner{border:2px solid #ffb27a;border-radius:18px;background:#fff7ef}
+.cp-inline a,.prod{background:#fff;border-color:#ffd9bd}
+.cp-f-cta a{background:linear-gradient(135deg,#ff7a3d,#f04e23);color:#fff}
+.cp-grid{background:#fff7ef;border:1px solid #ffd9bd}
+.disc{color:#8a6a4d}
+.modal-box{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px}
+.fab,.back-result{background:#241a5e;color:#fff}
+footer{background:#241a5e;color:#d9d2ff}
+.home-streak{background:#fff6e0;border:1px solid #f0d9a0;color:#6b4e12}
+.zcard,.tti-pick{background:#fbfaff;border-color:var(--line);color:var(--ink)}
+.tti-pick.on{border-color:#5b3df0;background:var(--soft)}
+.faq-item{border-top:1px solid var(--line)}
+.faq-item p{color:var(--mute)}
+details.adv>summary::after,.faq-item>summary::after,.match-adv>summary::after{color:#5b3df0}
+.article-h1{color:var(--ink)}
+.fact-grid div{background:var(--soft);border-color:var(--line)}
+.fact-grid b{color:var(--ink)}.fact-grid small{color:var(--mute)}
+.group-chip,.group-board{background:#fbfaff;border-color:var(--line);color:var(--ink)}
+.group-score{background:var(--grad);border:0}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:2px}
+@media(max-width:860px){
+  .top nav{display:none}
+  .hero{padding:16px 0 14px}
+  .hero h1{font-size:27px}
+  .hero-lead{font-size:14.5px;margin-bottom:10px}
+  .trust-badges{margin-bottom:12px}
+  .hub-grid{grid-template-columns:repeat(4,1fr);gap:8px}
+  .hub-card{padding:13px 6px}
+  .hub-card i{width:46px;height:46px;font-size:24px}
+  .hub-card span{display:none}
+  .discover-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .quick-nav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.98);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(28,25,48,.08);max-width:none;margin:0}
+  .quick-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:4px 0;font-size:12.5px;border:0;background:transparent;box-shadow:none;border-radius:12px;color:var(--mute);font-weight:700}
+  .quick-nav a:active{background:var(--soft);color:#5b3df0}
+  .fab,.back-result{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .date-strip span:last-child{display:none}
+  .form{padding:18px 16px 14px}
+  .sec{padding:20px 16px;border-radius:18px}
+  .zodiac-links{grid-template-columns:repeat(3,1fr)}
+  .discover-grid{grid-template-columns:1fr}
+}
