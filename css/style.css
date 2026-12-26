@@ -2492,7 +2492,12 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .spouse-mini p{margin:4px 0;font-size:14px;line-height:1.55;word-break:keep-all}
 .spouse-mini small{color:#c4b5fd;font-weight:800;line-height:1.5}
 @media(max-width:640px){.spouse-card{padding:12px}.spouse-avatar{flex-basis:64px;width:64px;height:84px;font-size:38px}.spouse-grid{grid-template-columns:1fr 1fr}.spouse-alts{grid-template-columns:1fr}}
-.spouse-photo{flex:0 0 112px;width:112px;height:168px;object-fit:cover;object-position:center top;border-radius:16px;display:block;background:#1b1b21}
-.spouse-alts .spouse-photo{width:100%;height:210px;flex:none;margin-bottom:10px}
-.spouse-mini-photo{width:100%;aspect-ratio:2/3;object-fit:cover;object-position:center top;border-radius:12px;display:block;margin-bottom:8px;background:#1b1b21}
-@media(max-width:640px){.spouse-photo{flex-basis:96px;width:96px;height:144px}.spouse-alts .spouse-photo{width:100%;height:240px}}
+/* 얼굴 잘림 방지(zzz102): 원본 360x540(2:3) 비율 그대로, contain으로 전체 얼굴 표시 */
+.spouse-photo{width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center center;border-radius:16px;display:block;background:#1b1b21}
+.spouse-top{display:block}
+.spouse-top .spouse-photo{width:min(100%,420px);margin:0 auto 12px}
+.spouse-alts{grid-template-columns:1fr 1fr}
+.spouse-alts .spouse-card{min-width:0}
+.spouse-alts .spouse-photo{width:100%;height:auto;aspect-ratio:2/3;flex:none;margin-bottom:10px}
+.spouse-mini-photo{width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center center;border-radius:12px;display:block;margin-bottom:8px;background:#1b1b21}
+@media(max-width:640px){.spouse-alts{grid-template-columns:1fr 1fr;gap:8px}.spouse-alts .spouse-card{padding:9px}.spouse-alts .spouse-card h3{font-size:17px}.spouse-alts .spouse-card p{font-size:14px;line-height:1.55}.spouse-top .spouse-photo{width:100%}}
