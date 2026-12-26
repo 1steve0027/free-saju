@@ -16,6 +16,8 @@
   var closeBtns = pop.querySelectorAll('[data-intro-close]');
   var gender = '';
   var voiceChosen = false;
+  var voicePlayed = false;
+  if (video) { video.loop = false; video.removeAttribute('loop'); }
   var lastFocus = null;
 
   function plainHome() {
@@ -41,11 +43,12 @@
     markSeen();
     lastFocus = document.activeElement;
     voiceChosen = false;
+    voicePlayed = false;
     setInputEnabled(false);
     pop.hidden = false;
     window.__introPopupOpen = true;
     document.body.classList.add('locked');
-    if (video) { video.muted = true; video.volume = 0.55; video.pause(); }
+    if (video) { video.loop = false; video.muted = true; video.volume = 0.55; video.pause(); try { video.currentTime = 0; } catch (e) {} }
     if (voiceAsk) voiceAsk.hidden = false;
     if (soundBtn) soundBtn.hidden = true;
     if (voiceOn) setTimeout(function () { voiceOn.focus({ preventScroll: true }); }, 80);
@@ -64,6 +67,7 @@
     }
   }
   function chooseVoice(on) {
+    if (voiceChosen) return;
     voiceChosen = true;
     setInputEnabled(true);
     if (voiceAsk) voiceAsk.hidden = true;
@@ -72,10 +76,12 @@
       soundBtn.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기';
       soundBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    if (video) {
+    if (video && !voicePlayed) {
+      voicePlayed = true;
+      video.loop = false;
       video.muted = !on;
       video.volume = 0.55;
-      video.currentTime = 0;
+      try { video.currentTime = 0; } catch (e) {}
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
@@ -126,6 +132,10 @@
     }
   }
 
+  if (video) video.addEventListener('ended', function () {
+    video.pause();
+    if (soundBtn) { soundBtn.textContent = '🔇 소리 켜기'; soundBtn.setAttribute('aria-pressed', 'false'); }
+  });
   if (voiceOn) voiceOn.addEventListener('click', function () { chooseVoice(true); });
   if (voiceOff) voiceOff.addEventListener('click', function () { chooseVoice(false); });
   pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
@@ -158,8 +168,7 @@
     video.volume = 0.55;
     soundBtn.textContent = video.muted ? '🔇 소리 켜기' : '🔊 소리 끄기';
     soundBtn.setAttribute('aria-pressed', video.muted ? 'false' : 'true');
-    if (!video.muted) {
-      video.currentTime = 0;
+    if (!video.muted && !video.ended && video.paused && voicePlayed) {
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
