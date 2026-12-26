@@ -13,6 +13,10 @@
   var panel = document.getElementById('introVideoPanel');
   var go = document.getElementById('introGo');
   var genderBtns = pop.querySelectorAll('[data-intro-gender]');
+  var calBtns = pop.querySelectorAll('[data-intro-cal]');
+  var leapWrap = document.getElementById('introLeapWrap');
+  var leap = document.getElementById('introLeap');
+  var cal = 'solar';
   var closeBtns = pop.querySelectorAll('[data-intro-close]');
   var gender = '';
   var voiceChosen = false;
@@ -33,6 +37,8 @@
   function setInputEnabled(enabled) {
     if (birth) birth.disabled = !enabled;
     genderBtns.forEach(function (b) { b.disabled = !enabled; });
+    calBtns.forEach(function (b) { b.disabled = !enabled; });
+    if (leap) leap.disabled = !enabled;
     if (go) go.disabled = !enabled;
     closeBtns.forEach(function (b) { b.hidden = !enabled; });
     if (panel) panel.setAttribute('aria-disabled', enabled ? 'false' : 'true');
@@ -87,10 +93,25 @@
     }
     if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
   }
+  function setCal(c) {
+    if (!voiceChosen) return;
+    cal = c;
+    calBtns.forEach(function (b) {
+      var on = b.getAttribute('data-intro-cal') === c;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (leapWrap) leapWrap.hidden = c !== 'lunar';
+    if (c !== 'lunar' && leap) leap.checked = false;
+    if (err) err.textContent = '';
+  }
   function setGender(g) {
     if (!voiceChosen) return;
     gender = g;
-    pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
+    calBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setCal(b.getAttribute('data-intro-cal')); });
+  });
+  pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
       var on = b.getAttribute('data-intro-gender') === g;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -116,6 +137,12 @@
       mainBirth.dispatchEvent(new Event('input', { bubbles: true }));
       mainBirth.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    var calRadio = document.getElementById(cal === 'lunar' ? 'calL' : 'calS');
+    if (calRadio) { calRadio.checked = true; calRadio.dispatchEvent(new Event('change', { bubbles: true })); }
+    var mainLeapWrap = document.getElementById('leapWrap');
+    if (mainLeapWrap) mainLeapWrap.hidden = cal !== 'lunar';
+    var mainLeap = document.getElementById('leap');
+    if (mainLeap) { mainLeap.checked = cal === 'lunar' && !!(leap && leap.checked); mainLeap.dispatchEvent(new Event('change', { bubbles: true })); }
     var radio = document.getElementById(gender === 'F' ? 'gF' : 'gM');
     if (radio) {
       radio.checked = true;
@@ -138,6 +165,9 @@
   });
   if (voiceOn) voiceOn.addEventListener('click', function () { chooseVoice(true); });
   if (voiceOff) voiceOff.addEventListener('click', function () { chooseVoice(false); });
+  calBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setCal(b.getAttribute('data-intro-cal')); });
+  });
   pop.querySelectorAll('[data-intro-gender]').forEach(function (b) {
     b.addEventListener('click', function () { setGender(b.getAttribute('data-intro-gender')); });
   });
