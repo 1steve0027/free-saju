@@ -512,11 +512,26 @@
   };
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz100" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz101" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + (score ? ' · 스타일 적합도 ' + score + '%' : '') + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
   }
+
+  function spouseCatalog(items, lab, genderKey) {
+    return '<div class="spouse-grid">' + items.map(function (st, i) {
+      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz101" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+    }).join('') + '</div>';
+  }
+  function renderSpousePreview() {
+    var box = $('spousePreviewBody'); if (!box) return;
+    box.innerHTML =
+      '<details class="spouse-all" open><summary>미래 남편 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.husband, '남편', 'husband') + '</details>' +
+      '<details class="spouse-all" open><summary>미래 부인 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.wife, '부인', 'wife') + '</details>' +
+      '<p class="hint">얼굴 스타일은 사주 기운으로 본 인상 추천이며, 실제 배우자의 얼굴을 단정하지 않아요.</p>';
+  }
+  renderSpousePreview();
+
   function renderSpouseFace(o, r, gc, counts, strongEls, weakEls) {
     var box = $('spouseBody'); if (!box) return;
     if (isMinorToday(r.solar)) {
@@ -544,11 +559,7 @@
     var top = scored[0];
     var basis = '배우자궁인 일지 <b>' + S.BRANCHES_HJ[dayBranch] + '(' + S.BRANCHES_KO[dayBranch] + '·' + EL_NAME[dayBranchEl] + ')</b>, ' +
       spouseStarName + ' <b>' + (gc[spouseStarKey] || 0) + '개</b>, 부족한 <b>' + EL_NAME[weakEls[0]] + '</b> 기운을 함께 봤어요.';
-    function catalog(items, lab, genderKey) {
-      return '<div class="spouse-grid">' + items.map(function (st, i) {
-        return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz100" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
-      }).join('') + '</div>';
-    }
+    var catalog = spouseCatalog;
     box.innerHTML =
       '<p class="spouse-basis">' + basis + '</p>' +
       spouseCard(top.st, 1, top.score, label, isWife ? 'wife' : 'husband', top.i) +
