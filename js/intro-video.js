@@ -17,7 +17,8 @@
   var leapWrap = document.getElementById('introLeapWrap');
   var leap = document.getElementById('introLeap');
   var hourSel = document.getElementById('introHour');
-  if (hourSel) { for (var hi = 0; hi < 24; hi++) { var ho = document.createElement('option'); ho.value = String(hi); ho.textContent = '③ ' + (hi < 10 ? '0' : '') + hi + '시'; hourSel.appendChild(ho); } }
+  function hourLabel(h) { var ap = h === 0 ? '밤 12시' : h < 12 ? '오전 ' + h + '시' : h === 12 ? '낮 12시' : '오후 ' + (h - 12) + '시'; return h + '시 (' + ap + ')'; }
+  if (hourSel) { for (var hi = 0; hi < 24; hi++) { var ho = document.createElement('option'); ho.value = String(hi); ho.textContent = '③ ' + hourLabel(hi); hourSel.appendChild(ho); } }
   var cal = 'solar';
   var closeBtns = pop.querySelectorAll('[data-intro-close]');
   var gender = '';
@@ -107,6 +108,7 @@
     if (leapWrap) leapWrap.hidden = c !== 'lunar';
     if (c !== 'lunar' && leap) leap.checked = false;
     if (err) err.textContent = '';
+    syncPreview();
   }
   function setGender(g) {
     if (!voiceChosen) return;
@@ -119,11 +121,33 @@
     if (err) err.textContent = '';
   }
   function digits(v) { return String(v || '').replace(/\D/g, '').slice(0, 8); }
+  var preview = document.getElementById('introPreview');
+  function dateProblem(d) {
+    var y = +d.slice(0, 4), m = +d.slice(4, 6), day = +d.slice(6, 8);
+    if (y < 1901) return y + '년은 계산할 수 있는 범위(1901년 이후)를 벗어났어요. 생년월일을 다시 확인해 주세요.';
+    if (m < 1 || m > 12) return m + '월은 없는 달이에요. 생년월일 8자리 중 달 부분을 다시 확인해 주세요.';
+    var maxDay = cal === 'lunar' ? 30 : new Date(y, m, 0).getDate();
+    if (day < 1 || day > maxDay) return m + '월 ' + day + '일은 없는 날짜예요. 생년월일 8자리 중 날 부분을 다시 확인해 주세요.';
+    if (cal === 'solar') { var t = new Date(); var today = t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate(); if (+d > today) return '아직 오지 않은 날짜예요. 태어난 날짜를 확인해 주세요.'; }
+    return '';
+  }
+  function syncPreview() {
+    if (!preview) return;
+    var d = digits(birth && birth.value);
+    if (d.length !== 8 || dateProblem(d)) { preview.textContent = ''; return; }
+    preview.textContent = (cal === 'lunar' ? '음력 ' : '양력 ') + (+d.slice(0, 4)) + '년 ' + (+d.slice(4, 6)) + '월 ' + (+d.slice(6, 8)) + '일' + (cal === 'lunar' && leap && leap.checked ? ' (윤달)' : '') + '로 계산해요';
+  }
   function submit() {
     if (!voiceChosen) { if (voiceOn) voiceOn.focus(); return; }
     var d = digits(birth && birth.value);
     if (d.length !== 8) {
       if (err) err.textContent = '생년월일 8자리를 입력해 주세요. 예) 19900515';
+      if (birth) birth.focus();
+      return;
+    }
+    var problem = dateProblem(d);
+    if (problem) {
+      if (err) err.textContent = problem;
       if (birth) birth.focus();
       return;
     }
@@ -181,7 +205,9 @@
   if (birth) birth.addEventListener('input', function () {
     birth.value = digits(birth.value);
     if (err) err.textContent = '';
+    syncPreview();
   });
+  if (leap) leap.addEventListener('change', syncPreview);
   if (go) go.addEventListener('click', submit);
   if (hourSel) hourSel.addEventListener('change', function () { if (err) err.textContent = ''; });
   pop.addEventListener('keydown', function (e) {

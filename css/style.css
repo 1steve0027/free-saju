@@ -2501,3 +2501,20 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .spouse-alts .spouse-photo{width:100%;height:auto;aspect-ratio:2/3;flex:none;margin-bottom:10px}
 .spouse-mini-photo{width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;object-position:center center;border-radius:12px;display:block;margin-bottom:8px;background:#1b1b21}
 @media(max-width:640px){.spouse-alts{grid-template-columns:1fr 1fr;gap:8px}.spouse-alts .spouse-card{padding:9px}.spouse-alts .spouse-card h3{font-size:17px}.spouse-alts .spouse-card p{font-size:14px;line-height:1.55}.spouse-top .spouse-photo{width:100%}}
+
+/* ===================== 2026-12-27 새벽 Claude 검토 반영 (zzz103) =====================
+   50대 이상 첫 방문자 관점: 대비, 첫 화면 안내, 팝업 개인정보, 터치 영역. */
+.err,.field-err{color:#ffb4c0!important}
+.fold-core,.prod-reason,.lucky-link span,.again,.sp-body span,.sp-body em{color:#d6ccff!important}
+#result .cp-inline-go,.prod em{background:#b3330f!important;color:#fff!important}
+#cpModalLink{background:#b3330f!important;color:#fff!important}
+.intro-voice-ask .intro-voice-brand{font-size:17px!important;font-weight:800;letter-spacing:.04em;color:#ffe9b8!important}
+.intro-voice-btns button small{display:block;font-size:14px;font-weight:700;letter-spacing:0;margin-top:2px;opacity:.85}
+.intro-preview{min-height:0;margin:0;font-size:15px;font-weight:800;color:#ffe9b8;text-align:center}
+.intro-preview:not(:empty){margin:8px 0 0}
+.intro-privacy{margin:10px 2px 0;font-size:14.5px;font-weight:700;line-height:1.5;color:#e8e4ff;text-align:center}
+#introSound{min-height:48px!important}
+.intro-video-actions .intro-x{width:48px!important;height:48px!important;min-height:48px!important}
+.match-cal-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+.match-cal-row select{min-height:48px;flex:0 0 auto}
+.match-cal-row .check{min-height:48px;display:inline-flex;align-items:center;gap:6px}

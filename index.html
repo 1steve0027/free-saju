@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"사플릭스","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%235b3df0%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27900%27%3E%EC%82%AC%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz102">
-<link rel="stylesheet" href="css/style.css?v=20261227zzz102">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz103">
+<link rel="stylesheet" href="css/style.css?v=20261227zzz103">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시를 꼭 넣어야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 태어난 시까지 넣어야 여덟 글자로 정확히 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body class="almanac">
@@ -85,12 +85,13 @@
 <div class="intro-video-popup voice-pending" id="introVideoPopup" hidden role="dialog" aria-modal="true" aria-labelledby="introVoiceTitle" aria-describedby="introVideoTitle">
   <div class="intro-video-card">
     <div class="intro-video-mediawrap">
-      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz102" poster="media/intro-hanbok.jpg?v=20261227zzz102" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
+      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz103" poster="media/intro-hanbok.jpg?v=20261227zzz103" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
       <div class="intro-voice-ask" id="introVoiceAsk" role="group" aria-labelledby="introVoiceTitle">
+        <p class="intro-voice-brand">사플릭스 무료 사주</p>
         <p id="introVoiceTitle">음성 켜도 되나요?</p>
         <div class="intro-voice-btns">
-          <button type="button" id="introVoiceOn" aria-label="YES, 음성 켜기">YES</button>
-          <button type="button" id="introVoiceOff" aria-label="NO, 음성 끄기">NO</button>
+          <button type="button" id="introVoiceOn" aria-label="YES, 음성 켜기">YES<small>네, 켤게요</small></button>
+          <button type="button" id="introVoiceOff" aria-label="NO, 음성 끄기">NO<small>아니요, 조용히</small></button>
         </div>
       </div>
       <div class="intro-video-actions"><button type="button" id="introSound" aria-pressed="false" hidden>🔇 소리 켜기</button><button type="button" class="intro-x" data-intro-close aria-label="영상 팝업 닫기" hidden>×</button></div>
@@ -104,7 +105,8 @@
           <label class="intro-leap" id="introLeapWrap" hidden><input type="checkbox" id="introLeap" disabled> 윤달</label>
         </div>
         <label class="sr-only" for="introBirth8">생년월일 8자리</label>
-        <input id="introBirth8" type="text" disabled inputmode="numeric" autocomplete="off" maxlength="8" placeholder="① 생년월일 8자리  예) 19900515" aria-describedby="introErr">
+        <input id="introBirth8" type="text" disabled inputmode="numeric" autocomplete="off" maxlength="14" placeholder="① 생년월일 8자리  예) 19900515" aria-describedby="introErr">
+        <p class="intro-preview" id="introPreview" aria-live="polite"></p>
         <div class="intro-gender" role="group" aria-label="성별 고르기">
           <button type="button" data-intro-gender="F" aria-pressed="false" disabled>② 여자</button>
           <button type="button" data-intro-gender="M" aria-pressed="false" disabled>② 남자</button>
@@ -112,6 +114,7 @@
         <label class="sr-only" for="introHour">태어난 시 (필수)</label>
         <select id="introHour" disabled required aria-label="태어난 시 (필수)" aria-describedby="introErr"><option value="">③ 태어난 시 고르기 (필수)</option></select>
         <button type="button" class="intro-go" id="introGo" disabled>▶ 내 운세 보기</button>
+        <p class="intro-privacy">🔒 생일은 이 휴대폰 안에서만 계산해요. 운영자도 볼 수 없어요.</p>
         <p class="intro-err" id="introErr" role="alert"></p>
         <p class="intro-brand"><span class="saflex-wordmark saflex-intro" aria-label="SAFLEX 사플릭스"><em>SA</em>FLEX<i>✦</i></span></p>
       </div>
@@ -251,8 +254,8 @@
     <div class="eyebrow">2027년 띠별 운세</div>
     <h2>내 띠의 2027년 운세 먼저 보기</h2>
     <p class="hint">띠를 누르면 재물·연애·직업·건강 흐름을 볼 수 있어요. 정확한 풀이는 생년월일시 사주에서 확인하세요.</p>
-    <div class="zodiac-links"><a href="fortune/2027-rat.html" target="_blank" rel="noopener">쥐띠</a><a href="fortune/2027-ox.html" target="_blank" rel="noopener">소띠</a><a href="fortune/2027-tiger.html" target="_blank" rel="noopener">호랑이띠</a><a href="fortune/2027-rabbit.html" target="_blank" rel="noopener">토끼띠</a><a href="fortune/2027-dragon.html" target="_blank" rel="noopener">용띠</a><a href="fortune/2027-snake.html" target="_blank" rel="noopener">뱀띠</a><a href="fortune/2027-horse.html" target="_blank" rel="noopener">말띠</a><a href="fortune/2027-goat.html" target="_blank" rel="noopener">양띠</a><a href="fortune/2027-monkey.html" target="_blank" rel="noopener">원숭이띠</a><a href="fortune/2027-rooster.html" target="_blank" rel="noopener">닭띠</a><a href="fortune/2027-dog.html" target="_blank" rel="noopener">개띠</a><a href="fortune/2027-pig.html" target="_blank" rel="noopener">돼지띠</a></div>
-    <p style="margin-top:12px;text-align:center"><a href="fortune/" target="_blank" rel="noopener">열두 띠 2027년 운세 한눈에 보기 →</a></p>
+    <div class="zodiac-links"><a href="fortune/2027-rat.html">쥐띠</a><a href="fortune/2027-ox.html">소띠</a><a href="fortune/2027-tiger.html">호랑이띠</a><a href="fortune/2027-rabbit.html">토끼띠</a><a href="fortune/2027-dragon.html">용띠</a><a href="fortune/2027-snake.html">뱀띠</a><a href="fortune/2027-horse.html">말띠</a><a href="fortune/2027-goat.html">양띠</a><a href="fortune/2027-monkey.html">원숭이띠</a><a href="fortune/2027-rooster.html">닭띠</a><a href="fortune/2027-dog.html">개띠</a><a href="fortune/2027-pig.html">돼지띠</a></div>
+    <p style="margin-top:12px;text-align:center"><a href="fortune/">열두 띠 2027년 운세 한눈에 보기 →</a></p>
   </div>
 </section>
 
@@ -322,7 +325,7 @@
       <p class="hint" id="monthHint">흐름이 가장 좋은 달부터 보여 드려요. 달을 누르면 풀이가 바뀌어요.</p>
       <div class="months" id="months"></div>
       <div class="panel" id="monthPanel"></div>
-      <button class="btn ghost full" type="button" id="icsBtn" style="margin-top:12px">좋은 달을 캘린더에 저장 (.ics)</button>
+      <button class="btn ghost full" type="button" id="icsBtn" style="margin-top:12px">좋은 달을 휴대폰 달력에 넣기</button>
     </section>
     <div class="cp-inline" data-cp-slot hidden></div>
 
@@ -344,7 +347,7 @@
       <p id="todayText"></p>
       <div class="lucky" id="todayLucky"></div>
       <p class="hint" id="tomorrowHint">오늘의 운세는 날마다 바뀌어요. 내일 또 들러 보세요.</p>
-      <button class="btn ghost full" type="button" id="monthlyIcsBtn" style="margin-top:12px">🗓️ 매달 1일 오전 9시 운세 알림 받기 (.ics)</button>
+      <button class="btn ghost full" type="button" id="monthlyIcsBtn" style="margin-top:12px">🗓️ 매달 1일 오전 9시 운세 알림을 휴대폰 달력에 넣기</button>
       <button class="btn ghost full" type="button" id="installBtn" hidden style="margin-top:12px">📱 사플릭스 앱 설치하기</button>
     </section>
 
@@ -383,7 +386,7 @@
       <p class="hint">링크에는 이름과 생년월일이 들어가지 않아요.</p>
       <div class="share-preview" aria-hidden="true">
         <div class="sp-orb" id="spOrb"></div>
-        <div class="sp-body"><b id="spTitle"></b><span id="spPillars"></span><em>너는 무슨 사주야? 🔮</em></div>
+        <div class="sp-body"><b id="spTitle"></b><span id="spPillars"></span><em>무슨 사주인지 한번 보세요 🔮</em></div>
       </div>
       <button class="btn full" type="button" id="saveBtn">결과 이미지 저장·공유하기</button>
       <button class="btn full kakao" type="button" id="shareBtn" style="margin-top:10px"><img class="ktalk" src="icons/kakaotalk.png" width="34" height="34" alt=""><span id="shareBtnLabel">카톡으로 공유하기</span></button>
@@ -495,8 +498,8 @@
     <h2>두 사람 궁합</h2>
     <p class="hint">두 사람 생년월일 8자리만 넣으면 바로 나와요. 태어난 시간과 성별은 선택이에요.</p>
     <div class="match-inputs">
-      <div class="match-person"><label>첫 번째 사람<input id="mBirth1" aria-describedby="matchErr" aria-label="첫 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"></label><details class="match-adv" id="mAdv1"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="첫 번째 사람 이름 (선택)"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1" aria-label="첫 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
-      <div class="match-person"><label>두 번째 사람<input id="mBirth2" aria-describedby="matchErr" aria-label="두 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"></label><details class="match-adv" id="mAdv2"><summary>이름·음력·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="두 번째 사람 이름 (선택)"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2" aria-label="두 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
+      <div class="match-person"><label>첫 번째 사람<input id="mBirth1" aria-describedby="matchErr" aria-label="첫 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19900515"></label><div class="match-cal-row"><select id="mCal1" aria-label="첫 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap1" hidden><input type="checkbox" id="mLeap1"> 윤달</label></div><details class="match-adv" id="mAdv1"><summary>이름·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName1" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="첫 번째 사람 이름 (선택)"><select id="mHour1" aria-label="첫 번째 사람 태어난 시간 (선택)"></select><select id="mGender1" aria-label="첫 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
+      <div class="match-person"><label>두 번째 사람<input id="mBirth2" aria-describedby="matchErr" aria-label="두 번째 사람 생년월일" type="text" inputmode="numeric" maxlength="14" placeholder="생년월일 8자리 예: 19920320"></label><div class="match-cal-row"><select id="mCal2" aria-label="두 번째 사람 양력 음력"><option value="solar">양력</option><option value="lunar">음력</option></select><label class="check" id="mLeapWrap2" hidden><input type="checkbox" id="mLeap2"> 윤달</label></div><details class="match-adv" id="mAdv2"><summary>이름·시간·성별 더 넣기 (선택)</summary><div class="match-adv-body"><input id="mName2" type="text" placeholder="이름 (선택)" autocomplete="off" aria-label="두 번째 사람 이름 (선택)"><select id="mHour2" aria-label="두 번째 사람 태어난 시간 (선택)"></select><select id="mGender2" aria-label="두 번째 사람 성별 (선택)"><option value="">성별 선택</option><option value="F">여자</option><option value="M">남자</option></select></div></details></div>
     </div>
     <p class="err" id="matchErr" role="alert"></p>
     <button class="btn full" type="button" id="matchBtn" style="margin-top:14px">궁합 보기</button>
@@ -537,7 +540,7 @@
     <h2 id="cpModalTitle">내 행운템을 찾았어요</h2>
     <p id="cpModalText">결과를 다 보셨네요. 부족한 기운을 채워 줄 행운템도 확인해 보세요.</p>
     <p class="disc" id="cpModalDisc"></p>
-    <a class="btn full cp-go" id="cpModalLink" href="#" data-product="입욕제 세트" target="_blank" rel="sponsored nofollow noopener">🍀 행운템 보러 가기 →</a>
+    <a class="btn full cp-go" id="cpModalLink" href="#" data-product="입욕제 세트" target="_blank" rel="sponsored nofollow noopener">광고 · 🍀 행운템 보러 가기 →</a>
     <button type="button" class="btn ghost full" data-close id="cpModalClose">결과 먼저 보기</button>
   </div>
 </div>
@@ -593,23 +596,23 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261227zzz102"></script>
-<script defer src="js/saju.js?v=20261227zzz102"></script>
-<script defer src="js/content.js?v=20261227zzz102"></script>
-<script defer src="js/animals.js?v=20261227zzz102"></script>
-<script defer src="js/items.js?v=20261227zzz102"></script>
-<script defer src="js/config.js?v=20261227zzz102"></script>
-<script defer src="js/coupang-apply.js?v=20261227zzz102"></script>
-<script defer src="js/share-image.js?v=20261227zzz102"></script>
-<script defer src="js/branch-rel.js?v=20261227zzz102"></script>
-<script defer src="js/loading.js?v=20261227zzz102"></script>
-<script defer src="js/app.js?v=20261227zzz102"></script>
-<script defer src="js/tarot.js?v=20261227zzz102"></script>
-<script defer src="js/install.js?v=20261227zzz102"></script>
-<script defer src="js/ref-stats.js?v=20261227zzz102"></script>
-<script defer src="js/menu-games.js?v=20261227zzz102"></script>
-<script defer src="js/visitor-counter.js?v=20261227zzz102"></script>
-<script defer src="js/renewal.js?v=20261227zzz102"></script>
-<script defer src="js/intro-video.js?v=20261227zzz102"></script>
+<script defer src="js/data.js?v=20261227zzz103"></script>
+<script defer src="js/saju.js?v=20261227zzz103"></script>
+<script defer src="js/content.js?v=20261227zzz103"></script>
+<script defer src="js/animals.js?v=20261227zzz103"></script>
+<script defer src="js/items.js?v=20261227zzz103"></script>
+<script defer src="js/config.js?v=20261227zzz103"></script>
+<script defer src="js/coupang-apply.js?v=20261227zzz103"></script>
+<script defer src="js/share-image.js?v=20261227zzz103"></script>
+<script defer src="js/branch-rel.js?v=20261227zzz103"></script>
+<script defer src="js/loading.js?v=20261227zzz103"></script>
+<script defer src="js/app.js?v=20261227zzz103"></script>
+<script defer src="js/tarot.js?v=20261227zzz103"></script>
+<script defer src="js/install.js?v=20261227zzz103"></script>
+<script defer src="js/ref-stats.js?v=20261227zzz103"></script>
+<script defer src="js/menu-games.js?v=20261227zzz103"></script>
+<script defer src="js/visitor-counter.js?v=20261227zzz103"></script>
+<script defer src="js/renewal.js?v=20261227zzz103"></script>
+<script defer src="js/intro-video.js?v=20261227zzz103"></script>
 </body>
 </html>

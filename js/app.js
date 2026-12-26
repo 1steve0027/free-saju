@@ -87,15 +87,16 @@
     for (i = 1; i <= 12; i++) m += opt(i, i + '월');
     $('month').innerHTML = m;
     fillDays();
+    function hourLabel(hh) { var ap = hh === 0 ? '밤 12시' : hh < 12 ? '오전 ' + hh + '시' : hh === 12 ? '낮 12시' : '오후 ' + (hh - 12) + '시'; return hh + '시 (' + ap + ')'; }
     var h = opt('', '태어난 시 고르기 (필수)', true);
-    for (i = 0; i < 24; i++) h += opt(i, (i < 10 ? '0' : '') + i + '시');
+    for (i = 0; i < 24; i++) h += opt(i, hourLabel(i));
     $('hour').innerHTML = h;
     $('place').innerHTML = opt(PLACE_DEFAULT, REGIONS[PLACE_DEFAULT][0], true) +
       REGIONS.map(function (p, k) { return k === PLACE_DEFAULT ? '' : opt(k, p[0], false); }).join('');
     fillPlace2(0);
     ['mHour1', 'mHour2'].forEach(function (id) {
       var mh = opt('', '태어난 시간 모름 (선택)', true);
-      for (var k = 0; k < 24; k++) mh += opt(k, (k < 10 ? '0' : '') + k + '시');
+      for (var k = 0; k < 24; k++) mh += opt(k, hourLabel(k));
       $(id).innerHTML = mh;
     });
   }
@@ -269,7 +270,7 @@
     orb.setAttribute('aria-label', '나의 일간 ' + S.STEMS_HJ[ds] + ', 오행 ' + counts.map(function (c, i) { return EL_NAME[i] + ' ' + c + '개'; }).join(', '));
     $('sumEyebrow').textContent = (o.name ? o.name + '님' : '나') + '의 타고난 기운';
     $('sumTitle').innerHTML = (o.name ? esc(o.name) + '님은 ' : '나는 ') + '<em>' + dsInfo.nature + '</em>의 사주';
-    $('sumMeta').textContent = r.animal + '띠 · ' + dsInfo.key;
+    $('sumMeta').textContent = (o.calendar === 'lunar' ? '음력 ' : '양력 ') + o.year + '년 ' + o.month + '월 ' + o.day + '일' + (o.leap ? ' (윤달)' : '') + (o.hour !== null && o.hour !== undefined ? ' · ' + o.hour + '시' : '') + ' 기준 · ' + r.animal + '띠 · ' + dsInfo.key;
     $('meAnimal').innerHTML = ani(P.year.branch);
     $('personTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + '어떤 사람일까요?';
     $('personBody').innerHTML = '<p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>';
@@ -1226,7 +1227,7 @@
   });
   function shareText() {
     var nature = T.dayStem[last.r.pillars.day.stem].nature;
-    return '나는 ' + nature + '의 사주래요 🔮 ' + C.fortuneYear + '년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야? 우리 띠 궁합은 몇 점일지 답해 줘!';
+    return '나는 ' + nature + '의 사주래요 🔮 ' + C.fortuneYear + '년 운세랑 오늘의 운세까지 무료로 나와요. 무슨 사주인지 한번 보세요. 우리 띠 궁합은 몇 점일지 답해 주세요!';
   }
   // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1314,7 +1315,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      '너는 무슨 사주야?', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
+      '무슨 사주인지 한번 보세요', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -1664,7 +1665,7 @@
     box.innerHTML =
       (matchFromShared ? '<div class="shared-match-banner"><span>친구가 보낸 궁합이에요</span><a href="#matchForm" id="matchMyTurn">나도 궁합 보기</a></div>' : '') +
       '<div class="match-score">' + score + '점</div>' +
-      '<p class="match-basis">띠, 태어난 날의 기운, 서로 채워 주는 오행을 합친 점수예요. 재미로 봐 주세요.</p>' +
+      '<p class="match-basis">' + n1 + ' ' + ($('mCal1').value === 'lunar' ? '음력' : '양력') + ' 기준 · ' + n2 + ' ' + ($('mCal2').value === 'lunar' ? '음력' : '양력') + ' 기준으로 계산했어요. 띠, 태어난 날의 기운, 서로 채워 주는 오행을 합친 점수예요. 재미로 봐 주세요.</p>' +
       '<p class="match-lines"><b>' + n1 + ' (' + r1.animal + '띠) × ' + n2 + ' (' + r2.animal + '띠)</b><br>' + verdict + '</p>' +
       (animalNotes.length ? '<p class="hint" style="text-align:center">' + animalNotes.join(' ') + '</p>' : '') +
       '<div class="match-subs">' + bars + '</div>' +
@@ -1685,11 +1686,11 @@
       '</div></details>' +
       matchCp +
       '<button class="btn full love-tarot-btn" type="button" data-love-tarot style="margin-top:14px">💗 그 사람과 이번 주, 연애타로</button>' +
+      '<p class="hint" style="margin-top:14px">공유 링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>' +
       '<button class="btn full" type="button" id="matchShareBtn" style="margin-top:10px">궁합 결과 카톡으로 공유하기</button>' +
       '<div class="match-share-grid"><button class="btn ghost" type="button" id="matchCopyBtn">링크 복사</button>' +
       '<button class="btn ghost" type="button" id="matchSaveBtn">이미지 저장</button></div>' +
-      '<p class="toast" id="matchToast" role="status"></p>' +
-      '<p class="hint">링크에 두 사람의 이름과 생년월일시가 포함돼요. 받는 사람만 볼 수 있게 보내 주세요.</p>';
+      '<p class="toast" id="matchToast" role="status"></p>';
     /* G-2 요약→상세 순서로 같은 문장 제거, 빈 제목 숨기기 */
     (function () {
       var used = {};
@@ -1792,7 +1793,7 @@
   function syncMatchAdv() {
     [1, 2].forEach(function (n) {
       var adv = $('mAdv' + n); if (!adv) return;
-      if ($('mName' + n).value || $('mCal' + n).value === 'lunar' || $('mHour' + n).value !== '' || $('mGender' + n).value) adv.open = true;
+      if ($('mName' + n).value || $('mHour' + n).value !== '' || $('mGender' + n).value) adv.open = true;
     });
   }
   $('mCal1').addEventListener('change', syncMatchLeap);
