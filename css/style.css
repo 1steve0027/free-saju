@@ -1809,3 +1809,39 @@ footer p{margin:6px 0}
 .logo b{background:linear-gradient(135deg,#7c5cff,#5b3df0 55%,#2b1c66)!important;color:#fff!important;border-radius:9px!important;box-shadow:0 6px 18px rgba(91,61,240,.45)!important;transform:none!important}
 .logo span{color:#fff!important}
 .install-popup-icon{background:#141414}
+
+/* ===================== 사주 결과 핵심 5가지 (zzz78) ===================== */
+.five-core{border-color:#5a3438!important;background:linear-gradient(180deg,#241416,#1f1f1f 180px)!important}
+.five-item{display:grid;grid-template-columns:38px minmax(0,1fr);gap:14px;padding:20px 0;border-top:1px solid #3d3d3d}
+.five-item:first-child{border-top:0;padding-top:8px}
+.five-num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e50914;color:#fff;font-weight:900;font-size:17px;box-shadow:0 6px 18px rgba(229,9,20,.35)}
+.five-content{min-width:0}
+.five-content h3{margin:2px 0 10px;font-size:20px;line-height:1.35}
+.five-content p{line-height:1.75;margin:0 0 10px}
+.five-note{background:#2a2a2a;border:1px solid #3d3d3d;border-radius:12px;padding:11px 13px;color:#e8e8e8!important}
+.five-table-wrap{overflow-x:auto;margin:4px 0 12px;border:1px solid #454545;border-radius:14px;background:#181818}
+.five-table{width:100%;min-width:560px;border-collapse:collapse;text-align:center}
+.five-table caption{caption-side:top;text-align:left;padding:12px 14px 4px;color:#fff;font-weight:800}
+.five-table th,.five-table td{padding:11px 8px;border-top:1px solid #333;vertical-align:middle}
+.five-table thead th{background:#2b2b2b;color:#fff!important}
+.five-table th small,.five-table td span,.five-table td small{display:block;color:#bdbdbd!important;font-size:12px;margin-top:3px}
+.five-table tbody th{background:#242424;color:#ffb3b8!important;white-space:nowrap}
+.five-table td b{font-size:28px;line-height:1}
+.five-table td.five-me{background:rgba(229,9,20,.16);box-shadow:inset 0 0 0 1px #e50914}
+.five-table td.five-empty{color:#999!important}
+.five-strengths{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;margin:14px 0}
+.five-strengths li{display:flex;align-items:center;gap:9px;background:#2a2a2a;border:1px solid #454545;border-radius:13px;padding:12px}
+.five-strengths li b{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#111!important}
+.five-strengths span{font-weight:800;color:#fff;line-height:1.35}
+.five-summary{font-size:18px;font-weight:800;color:#fff!important;background:linear-gradient(135deg,rgba(229,9,20,.22),rgba(255,197,24,.10));border:1px solid #6b3438;border-radius:14px;padding:15px 16px}
+.five-summary span{color:#f5c518;letter-spacing:.08em;white-space:nowrap}
+@media(max-width:640px){
+  .five-item{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:17px 0}
+  .five-num{width:30px;height:30px;font-size:15px}
+  .five-content h3{font-size:18px}
+  .five-table{min-width:500px}
+  .five-table td b{font-size:24px}
+  .five-strengths{grid-template-columns:1fr}
+  .five-strengths li{padding:10px 12px}
+  .five-summary{font-size:16.5px}
+}

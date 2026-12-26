@@ -374,6 +374,7 @@
     renderToday(ds, counts, weakest, personSeed, r.solar);
     // 띠 궁합
     renderMatch(P.year.branch);
+    renderFive(o, r, groupCount, strongEls, weakEls);
     /* 25 접힌 칸 핵심 한 줄 */
     var topGroups = T.groups.filter(function (gr) { return groupCount[gr.key] === gmax; });
     setFoldCore('r-stars', '가장 강한 성향: ' + topGroups.map(function (gr) { return gr.label.replace('의 별', ''); }).join('·') + ' ' + gmax + '개');
@@ -395,6 +396,79 @@
     var age = t.y - by - ((t.m < bm || (t.m === bm && t.d < bd)) ? 1 : 0);
     return age < 19;
   }
+
+  /* 핵심 5가지: 표 → 성격·장점 3가지 → 연애·인연 → 돈 그릇·잘 맞는 일 → 2027 한 줄 */
+  function renderFive(o, r, gc, strongEls, weakEls) {
+    var box = $('fiveBody'); if (!box) return;
+    var P = r.pillars, ds = P.day.stem, info = T.dayStem[ds];
+    var minor = isMinorToday(r.solar);
+    var cols = [['year', '년주', '태어난 해'], ['month', '월주', '태어난 달'], ['day', '일주', '태어난 날 · 나'], ['hour', '시주', '태어난 시간']];
+    var idx = { year: 0, month: 1, day: 2, hour: 3 };
+    function cell(key, kind) {
+      var p = P[key];
+      if (!p) return '<td class="five-empty">모름</td>';
+      var g = r.tenGods[idx[key]];
+      if (kind === 'stem') return '<td' + (key === 'day' ? ' class="five-me"' : '') + '><b>' + S.STEMS_HJ[p.stem] + '</b><span>' + S.STEMS_KO[p.stem] + ' · ' + EL_NAME[stemEl(p.stem)] + '</span><small>' + (key === 'day' ? '나' : (g ? g.stem : '')) + '</small></td>';
+      return '<td><b>' + S.BRANCHES_HJ[p.branch] + '</b><span>' + S.BRANCHES_KO[p.branch] + ' · ' + EL_NAME[S.BRANCH_ELEMENT[p.branch]] + '</span><small>' + (g ? g.branch : '') + '</small></td>';
+    }
+    var table = '<div class="five-table-wrap"><table class="five-table"><caption>' + (r.timeKnown ? '사주 여덟 글자(년·월·일·시주) 표' : '사주 여섯 글자(년·월·일주) 표 · 시주는 시간 모름') + '</caption><thead><tr><th scope="col">구분</th>' +
+      cols.map(function (c) { return '<th scope="col">' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') +
+      '</tr></thead><tbody><tr><th scope="row">천간</th>' + cols.map(function (c) { return cell(c[0], 'stem'); }).join('') +
+      '</tr><tr><th scope="row">지지</th>' + cols.map(function (c) { return cell(c[0], 'branch'); }).join('') + '</tr></tbody></table></div>' +
+      '<p class="five-note">일주의 천간 <b>' + S.STEMS_HJ[ds] + '(' + S.STEMS_KO[ds] + ')</b>이 나를 뜻해요. ' + (r.timeKnown ? '여덟 글자를 모두 계산했어요.' : '태어난 시간을 몰라 시주는 비워 두고 여섯 글자로 풀었어요. 시간을 넣으면 표가 완성돼요.') + '</p>';
+
+    var strengths = info.strong.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
+    while (strengths.length < 3) strengths.push(['꾸준함', '신뢰감', '회복력'][strengths.length]);
+    var topKey = T.groups.slice().sort(function (a, b) { return gc[b.key] - gc[a.key]; })[0];
+    var personality = '<p>' + esc(info.trait) + '</p><ol class="five-strengths">' +
+      strengths.map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></li>'; }).join('') + '</ol>' +
+      '<p class="five-note">강한 기운은 <b>' + strongEls.map(function (i) { return EL_NAME[i]; }).join('·') + '</b>, 가장 드러나는 성향은 <b>' + topKey.label + ' ' + gc[topKey.key] + '개</b>예요. 주의할 점은 ' + esc(info.weak) + '.</p>';
+
+    var love;
+    if (minor) {
+      love = '<p>' + (gc.bi >= 3 ? '친구들과 어울릴 때 힘이 나는 편이에요. 다만 경쟁심이 붙으면 가까운 친구와 부딪칠 수 있어, 이기려는 말은 한 번 참아 보세요.' : gc.bi === 0 ? '혼자서도 잘 지내는 편이라 친구에게 도움을 늦게 청해요. 막힐 때는 그날 안에 먼저 물어보면 관계가 더 편해져요.' : '친구와 거리를 알맞게 지키는 편이라 관계가 오래가요. 고마운 마음은 미루지 말고 말로 전해 보세요.') + '</p>' +
+        '<p class="five-note">인연 스타일 · ' + (gc.sik >= 2 ? '말과 표현으로 분위기를 살리는 타입' : gc.in >= 2 ? '선배·어른의 도움을 잘 받는 타입' : '천천히 믿음을 쌓는 타입') + '</p>';
+    } else {
+      var L = o.gender === 'M' ? T.topics.love.male : T.topics.love.female;
+      var style = gc.sik >= 2 ? '애정 표현이 풍부해 마음을 말과 행동으로 보여 주는 타입이에요.' : gc.in >= 2 ? '상대에게 기대고 챙김받을 때 마음이 열리는 타입이에요.' : gc.bi >= 3 ? '친구처럼 편하고 대등한 관계를 좋아하는 타입이에요.' : '천천히 믿음을 쌓으며 깊어지는 타입이에요.';
+      love = '<p>' + esc(L[level(gc[L.star])]) + '</p><p>' + style + ' ' + esc(T.topics.love.tip) + '</p>' +
+        '<p class="five-note">잘 맞는 상대 · ' + (o.gender === 'M' ? '생활 방식이 비슷하고 내 속도를 존중하는 사람' : '나를 존중하고 약속을 지키는 사람') + ' · 약한 ' + EL_NAME[weakEls[0]] + ' 기운을 편안하게 채워 주는 사람</p>';
+    }
+
+    var bowl, bowlText;
+    if (minor) {
+      bowl = gc.jae >= 3 ? '모으는 재미를 아는 용돈 그릇' : gc.sik >= 2 ? '재능으로 기회를 여는 용돈 그릇' : gc.jae === 0 ? '계획으로 채우는 용돈 그릇' : '균형 있게 쓰는 용돈 그릇';
+      bowlText = gc.jae >= 3 ? '용돈 흐름을 읽는 감각이 있어요. 갖고 싶은 것은 목표 금액을 정해 모아 보세요.' : gc.jae === 0 ? '돈이 없다는 뜻이 아니에요. 자동 저축처럼 먼저 떼어 두는 습관이 그릇을 키워요.' : '버는 만큼 모으는 균형이 맞아요. 작은 지출을 기록하면 원하는 것을 더 빨리 모을 수 있어요.';
+    } else if (gc.jae >= 3) { bowl = '흐름을 크게 타는 돈 그릇'; bowlText = '돈의 흐름을 읽는 감각이 좋아 기회가 크게 오갈 수 있어요. 들어온 날 일부를 먼저 떼어 두면 그릇이 새지 않아요.'; }
+    else if (gc.sik >= 2 && gc.jae >= 1) { bowl = '재능으로 여는 돈 그릇'; bowlText = '잘하는 일을 수입으로 잇는 힘이 있어요. 부업이나 새 수입은 재능 하나로 작게 시작해 꾸준히 키우세요.'; }
+    else if (gc.jae === 0) { bowl = '실력으로 채우는 돈 그릇'; bowlText = '재물의 별이 없다고 돈이 없는 사주는 아니에요. 실력을 먼저 쌓고 자동이체로 모으는 방식이 그릇을 단단하게 해요.'; }
+    else { bowl = '차곡차곡 모으는 돈 그릇'; bowlText = '버는 만큼 모으는 균형 잡힌 흐름이에요. 큰 한 방보다 꾸준한 저축과 고정 지출 관리가 맞아요.'; }
+    var apt = [];
+    if (gc.sik >= 2) apt.push(minor ? '발표·글·콘텐츠처럼 표현하는 활동' : '기획·글·콘텐츠처럼 표현하는 일');
+    if (gc.in >= 2) apt.push(minor ? '탐구·연구·상담처럼 배우는 분야' : '교육·연구·상담처럼 배우고 돕는 일');
+    if (gc.jae >= 2) apt.push(minor ? '수학·경제처럼 숫자를 다루는 분야' : '영업·유통·재무처럼 숫자와 흐름을 다루는 일');
+    if (gc.gwan >= 2) apt.push(minor ? '동아리·학생회처럼 체계 있는 활동' : '공직·관리직처럼 체계와 책임이 있는 일');
+    if (gc.bi >= 3) apt.push(minor ? '팀 프로젝트처럼 함께 해내는 활동' : '팀을 이끌거나 내 이름으로 하는 일');
+    if (!apt.length) apt.push(minor ? '좋아하는 과목을 깊게 파는 공부' : '한 분야에 집중해 결과물을 남기는 일');
+    var money = '<p><b>' + bowl + '</b>이에요. ' + bowlText + '</p><p class="five-note">잘 맞는 ' + (minor ? '공부·활동' : '일') + ' · ' + apt.slice(0, 3).join(' / ') + '</p>' +
+      (gc.bi >= 3 && !minor ? '<p class="five-note">돈이 사람과 엮이기 쉬우니 보증은 피하고 동업 조건은 문서로 남기세요.</p>' : '');
+
+    var y = lastYear || { title: '2027년 흐름', sc: 3, year: C.fortuneYear };
+    var action = ['새 시작을 작게라도 직접 여세요', '마음을 말과 표정으로 먼저 드러내세요', '생활 리듬과 돈의 자리를 먼저 잡으세요', '기준을 정하고 끊을 것은 끊으세요', '쉬는 시간과 배움을 먼저 채우세요'][weakEls[0]];
+    var summary = '<p class="five-summary"><span>' + starStr(y.sc) + '</span> ' + esc(y.title) + ' — ' + action + '.</p>';
+
+    var items = [
+      ['사주 ' + (r.timeKnown ? '여덟' : '여섯') + ' 글자(년·월·일' + (r.timeKnown ? '·시주' : '주') + ')를 표로', table],
+      ['타고난 성격과 장점 3가지', personality],
+      [minor ? '친구·인연 스타일' : '연애·인연 스타일', love],
+      [minor ? '용돈 그릇과 잘 맞는 공부·활동' : '돈 그릇과 잘 맞는 일', money],
+      [y.year + '년 흐름 한 줄 요약', summary]
+    ];
+    box.innerHTML = items.map(function (it, i) {
+      return '<article class="five-item"><div class="five-num" aria-hidden="true">' + (i + 1) + '</div><div class="five-content"><h3>' + it[0] + '</h3>' + it[1] + '</div></article>';
+    }).join('');
+  }
+
   function renderTabs(o, dsInfo, gc, birthYear) {
     var minor = isMinorToday(birthYear);
     $('starsTitle').textContent = minor ? '친구·학업, 내 성향으로 보기' : '연애·재물, 내 성향으로 보기';
