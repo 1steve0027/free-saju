@@ -597,7 +597,16 @@
       : yearSc === 3
         ? '점검할 것은 점검하고, 잘되는 일에 힘을 모으는 해예요.'
         : ((minor && YD.body) || G.year || G.text).replace(/^올해는\s*/, '');
-    var yearBody = flowText(yearSc, Y + '년') + ' ' + yearMain + extra;
+    /* 부족한 기운별로 총운 문장을 나눠 같은 일간끼리도 결과가 달라지게 해요 */
+    var WEAK_YEAR = [
+      '나무 기운이 약하니 올해는 새 시작을 작게라도 직접 여는 연습이 복이 돼요.',
+      '불 기운이 약하니 올해는 마음을 말과 표정으로 먼저 드러낼 때 인연이 붙어요.',
+      '흙 기운이 약하니 올해는 생활 리듬과 돈의 자리를 먼저 잡으면 흐름이 안정돼요.',
+      '쇠 기운이 약하니 올해는 기준을 정하고 끊을 것은 끊을 때 실력이 인정받아요.',
+      '물 기운이 약하니 올해는 쉬는 시간과 배움을 채울 때 판단이 맑아져요.'
+    ];
+    var weakEl = counts.indexOf(Math.min.apply(null, counts));
+    var yearBody = flowText(yearSc, Y + '년') + ' ' + yearMain + extra + ' ' + WEAK_YEAR[weakEl];
     $('yearText').textContent = yearBody;
     var lowTopics = minor
       ? ['용돈을 크게 쓰기보다 모아 두는 편이 좋아요. 친구와 돈 약속은 분명히 하세요.',
@@ -824,7 +833,14 @@
     var now = new Date(), age = now.getFullYear() - y - ((now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) ? 1 : 0);
     var animal = '';
     try { animal = S.calc({ calendar: $('calL').checked ? 'lunar' : 'solar', leap: $('leap').checked, year: y, month: m, day: d, hour: null, minute: 0, lon: 127.5 }).animal + '띠'; } catch (e) {}
-    box.textContent = y + '년 ' + m + '월 ' + d + '일 · 만 ' + age + '세' + (animal ? ' · ' + animal : '');
+    var converted = '';
+    if ($('calL').checked) {
+      try {
+        var cv = S.calc({ calendar: 'lunar', leap: $('leap').checked, year: y, month: m, day: d, hour: null, minute: 0, lon: 127.5 });
+        converted = ' · 양력 ' + cv.solar.year + '년 ' + cv.solar.month + '월 ' + cv.solar.day + '일';
+      } catch (e) {}
+    }
+    box.textContent = y + '년 ' + m + '월 ' + d + '일' + converted + ' · 만 ' + age + '세' + (animal ? ' · ' + animal : '');
   }
   $('birth8').addEventListener('input', function () {
     var v = $('birth8').value.replace(/\D/g, '').slice(0, 8);
@@ -917,9 +933,25 @@
   /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
   var lastFocus = null;
   var popupSeen = {};
+  var popupPending = null;
   function openCoupangPopup(title, text, item, kind, showId) {
     kind = kind || 'saju';
-    if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind]) return false;
+    if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind] || popupPending) return false;
+    /* 결과를 먼저 읽을 시간을 줘요: 스크롤하거나 6초가 지나면 행운템 팝업을 띄워요 */
+    popupPending = { title: title, text: text, item: item, kind: kind, showId: showId, y: window.scrollY };
+    var fire = function () {
+      if (!popupPending) return;
+      var p = popupPending; popupPending = null;
+      window.removeEventListener('scroll', onScroll);
+      showCoupangPopupNow(p.title, p.text, p.item, p.kind, p.showId);
+    };
+    var onScroll = function () { if (Math.abs(window.scrollY - popupPending.y) > 240) fire(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(fire, 6000);
+    return true;
+  }
+  function showCoupangPopupNow(title, text, item, kind, showId) {
+    if (!$('cpModal').hidden || popupSeen[kind]) return false;
     popupSeen[kind] = true;
     var keep = showId ? $(showId) : null;
     if (keep) keep.scrollIntoView({ block: 'start' }); /* 결론을 팝업 위쪽에 */
@@ -1012,7 +1044,7 @@
   });
   function shareText() {
     var nature = T.dayStem[last.r.pillars.day.stem].nature;
-    return '나는 ' + nature + '의 사주래요 🔮 ' + C.fortuneYear + '년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야?';
+    return '나는 ' + nature + '의 사주래요 🔮 ' + C.fortuneYear + '년 운세랑 오늘의 운세까지 무료로 나와요. 너는 무슨 사주야? 우리 띠 궁합은 몇 점일지 답해 줘!';
   }
   // 카카오톡 보내기
   var IS_PHONE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1111,7 +1143,9 @@
     var P = r.pillars, ds = P.day.stem;
     $('spOrb').className = 'sp-orb e' + stemEl(ds); $('spOrb').textContent = S.STEMS_HJ[ds];
     $('spTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + T.dayStem[ds].nature + '의 사주 · ' + r.animal + '띠';
-    $('spPillars').textContent = [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ');
+    $('spPillars').textContent = lastYear
+      ? lastYear.year + '년 흐름 ' + starStr(lastYear.sc) + ' · ' + lastYear.title
+      : T.dayStem[ds].nature + '의 기운이 강한 사주';
     /* 결과 공유를 초대장으로: 친구가 열면 내 띠가 미리 골라진 띠 궁합으로 바로 들어가요(생일 없음). */
     var invite = 'tti.html?from=' + P.year.branch + '&utm_source=invite&utm_medium=result';
     var ib = $('inviteBtn'); if (ib) ib.href = invite;
