@@ -2404,3 +2404,18 @@ img,iframe,video,table{max-width:100%}
 /* 태어난 시 필수 입력 (zzz94) */
 .intro-video-form select{width:100%;height:58px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.28);border-radius:14px;background:#1b1b21;color:#fff;font-size:17px;font-weight:800;padding:0 16px;margin:0 0 10px}
 .intro-video-form select:disabled{opacity:.55}
+
+/* ===================== SAFLEX 워드마크 (zzz95) =====================
+   사플릭스 브랜드 문구를 자개 블랙 컨셉의 SAFLEX 로고타입으로 디자인.
+   SA는 청록→보라 자개 그라데이션, FLEX는 순백, 끝 별표는 금빛 포인트. */
+.logo{gap:9px!important}
+.logo b{font-family:Arial,Helvetica,sans-serif!important;font-size:19px!important;font-style:italic;font-weight:900!important;letter-spacing:-.04em;background:linear-gradient(135deg,#0f766e,#5b3df0 52%,#c026d3)!important;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 20px rgba(91,61,240,.5),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.saflex-wordmark{position:relative;display:inline-block;padding-bottom:4px;font-family:"Arial Black",Arial,Helvetica,sans-serif;font-size:22px;font-weight:900;line-height:1;letter-spacing:.07em;color:#fff!important;white-space:nowrap;text-shadow:0 2px 14px rgba(91,61,240,.45)}
+.saflex-wordmark::after{content:"";position:absolute;left:1px;right:10px;bottom:0;height:2px;border-radius:99px;background:linear-gradient(90deg,#2dd4bf,#818cf8,#e879f9,#fbbf24)}
+.saflex-wordmark em{font-style:normal;background:linear-gradient(92deg,#5eead4,#818cf8 58%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.saflex-wordmark i{font-style:normal;font-size:.52em;color:#fbbf24;vertical-align:.72em;margin-left:2px;text-shadow:0 0 10px rgba(251,191,36,.8)}
+.saflex-side{font-size:25px}
+.saflex-intro{font-size:20px}
+.saflex-crumb{font-family:"Arial Black",Arial,sans-serif;font-weight:900;letter-spacing:.07em;color:#fff}
+@media(max-width:480px){.saflex-wordmark{font-size:19px;letter-spacing:.045em}.saflex-side{font-size:23px}.logo{gap:7px!important}}
+@media(max-width:380px){.saflex-wordmark{font-size:17px;letter-spacing:.03em}.logo b{width:30px!important;height:30px!important;font-size:17px!important}}

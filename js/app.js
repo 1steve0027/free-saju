@@ -880,7 +880,7 @@
 
   /* ---------- 시작 ---------- */
   document.title = C.siteName + ' | 2027년 운세 무료 사주·궁합·타로';
-  $('siteName').textContent = C.siteName;
+  /* SAFLEX 워드마크는 HTML 디자인 마크업 유지 */
   $('disc2').textContent = C.coupang.disclosure;
   fillSelects();
   syncTime();

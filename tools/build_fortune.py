@@ -213,7 +213,7 @@ def page(k, d):
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="../"><b aria-hidden="true">사</b><span>사플릭스</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="../" aria-label="SAFLEX 사플릭스 홈"><b aria-hidden="true">S</b><span class="saflex-wordmark" aria-hidden="true"><em>SA</em>FLEX<i>✦</i></span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
 <main class="wrap fpage" style="padding-top:26px;padding-bottom:30px">
   <nav class="crumbs" aria-label="현재 위치"><a href="../">홈</a> › <a href="./">{year} 띠별 운세</a> › <span>{name}</span></nav>
   <section class="sec">
@@ -311,7 +311,7 @@ def index_page(data):
 <link rel="stylesheet" href="../css/style.css?v={cssv}">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="../"><b aria-hidden="true">사</b><span>사플릭스</span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="../" aria-label="SAFLEX 사플릭스 홈"><b aria-hidden="true">S</b><span class="saflex-wordmark" aria-hidden="true"><em>SA</em>FLEX<i>✦</i></span></a><nav><a href="../#form">사주 보기</a><a href="../#tarot">타로 보기</a><a href="../#matchForm">궁합 보기</a></nav></div></header>
 <main class="wrap fpage" style="padding-top:26px;padding-bottom:30px">
   <section class="sec">
     <div class="eyebrow">{year}년 정미년(丁未年)</div>

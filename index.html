@@ -43,8 +43,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"사플릭스","url":"https://free-saju.kro.kr/","applicationCategory":"LifestyleApplication","operatingSystem":"All","inLanguage":"ko","description":"생년월일시로 사주팔자, 오행, 10년 흐름, 오늘의 운세와 2027년 운세를 무료로 풀어 주는 사이트","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2732%27 fill=%27%235b3df0%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27900%27%3E%EC%82%AC%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz94">
-<link rel="stylesheet" href="css/style.css?v=20261227zzz94">
+<link rel="stylesheet" href="fonts/fonts.css?v=20261227zzz95">
+<link rel="stylesheet" href="css/style.css?v=20261227zzz95">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "태어난 시를 꼭 넣어야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 태어난 시까지 넣어야 여덟 글자로 정확히 풀어 드려요."}}, {"@type": "Question", "name": "음력 생일도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 양력·음력을 고를 수 있고 윤달도 체크할 수 있어요."}}, {"@type": "Question", "name": "2027년 운세는 언제부터 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "사주의 해는 1월 1일이 아니라 입춘 무렵에 바뀌어요."}}]}</script>
 </head>
 <body class="almanac">
@@ -53,7 +53,7 @@
   <div class="wrap">
     <div class="top-left">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sideMenu"><span></span><span></span><span></span></button>
-      <a class="logo" href="./"><b aria-hidden="true">사</b><span id="siteName">사플릭스</span></a>
+      <a class="logo" href="./" aria-label="SAFLEX 사플릭스 홈"><b aria-hidden="true">S</b><span id="siteName" class="saflex-wordmark" aria-hidden="true"><em>SA</em>FLEX<i>✦</i></span></a>
     </div>
     <div class="top-right"><nav><a href="#form">사주 보기</a><a href="#tarot">타로 보기</a><a href="#matchForm">궁합 보기</a></nav><span class="head-visitor" title="오늘/전체 방문자수"><span aria-hidden="true">👁</span><img data-visitor-counter alt="오늘/전체 방문자수" width="110" height="20" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.head-visitor').hidden=true"></span></div>
   </div>
@@ -63,7 +63,7 @@
 <div class="menu-back" id="menuBack" hidden></div>
 <aside class="side-menu" id="sideMenu" aria-label="전체 메뉴" aria-hidden="true" inert>
   <div class="side-menu-head">
-    <b>사플릭스</b>
+    <b class="saflex-wordmark saflex-side" aria-label="SAFLEX 사플릭스"><em>SA</em>FLEX<i>✦</i></b>
     <button type="button" class="menu-x" id="menuClose" aria-label="메뉴 닫기">×</button>
   </div>
   <nav class="side-menu-list">
@@ -85,7 +85,7 @@
 <div class="intro-video-popup voice-pending" id="introVideoPopup" hidden role="dialog" aria-modal="true" aria-labelledby="introVoiceTitle" aria-describedby="introVideoTitle">
   <div class="intro-video-card">
     <div class="intro-video-mediawrap">
-      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz94" poster="media/intro-hanbok.jpg?v=20261227zzz94" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
+      <video class="intro-video-media" id="introVideo" src="media/intro-hanbok.mp4?v=20261227zzz95" poster="media/intro-hanbok.jpg?v=20261227zzz95" muted playsinline preload="auto" aria-label="달밤에 이쁜 한복을 입은 AI 가상 여성이 오늘 하루 많이 애쓰셨다고 위로하는 영상"></video>
       <div class="intro-voice-ask" id="introVoiceAsk" role="group" aria-labelledby="introVoiceTitle">
         <p id="introVoiceTitle">음성 켜도 되나요?</p>
         <div class="intro-voice-btns">
@@ -113,7 +113,7 @@
         <select id="introHour" disabled required aria-label="태어난 시 (필수)" aria-describedby="introErr"><option value="">③ 태어난 시 고르기 (필수)</option></select>
         <button type="button" class="intro-go" id="introGo" disabled>▶ 내 운세 보기</button>
         <p class="intro-err" id="introErr" role="alert"></p>
-        <p class="intro-brand">사플릭스</p>
+        <p class="intro-brand"><span class="saflex-wordmark saflex-intro" aria-label="SAFLEX 사플릭스"><em>SA</em>FLEX<i>✦</i></span></p>
       </div>
     </div>
   </div>
@@ -579,23 +579,23 @@
 </footer>
 
 <script defer src="js/vendor/korean-lunar-calendar.min.js"></script>
-<script defer src="js/data.js?v=20261227zzz94"></script>
-<script defer src="js/saju.js?v=20261227zzz94"></script>
-<script defer src="js/content.js?v=20261227zzz94"></script>
-<script defer src="js/animals.js?v=20261227zzz94"></script>
-<script defer src="js/items.js?v=20261227zzz94"></script>
-<script defer src="js/config.js?v=20261227zzz94"></script>
-<script defer src="js/coupang-apply.js?v=20261227zzz94"></script>
-<script defer src="js/share-image.js?v=20261227zzz94"></script>
-<script defer src="js/branch-rel.js?v=20261227zzz94"></script>
-<script defer src="js/loading.js?v=20261227zzz94"></script>
-<script defer src="js/app.js?v=20261227zzz94"></script>
-<script defer src="js/tarot.js?v=20261227zzz94"></script>
-<script defer src="js/install.js?v=20261227zzz94"></script>
-<script defer src="js/ref-stats.js?v=20261227zzz94"></script>
-<script defer src="js/menu-games.js?v=20261227zzz94"></script>
-<script defer src="js/visitor-counter.js?v=20261227zzz94"></script>
-<script defer src="js/renewal.js?v=20261227zzz94"></script>
-<script defer src="js/intro-video.js?v=20261227zzz94"></script>
+<script defer src="js/data.js?v=20261227zzz95"></script>
+<script defer src="js/saju.js?v=20261227zzz95"></script>
+<script defer src="js/content.js?v=20261227zzz95"></script>
+<script defer src="js/animals.js?v=20261227zzz95"></script>
+<script defer src="js/items.js?v=20261227zzz95"></script>
+<script defer src="js/config.js?v=20261227zzz95"></script>
+<script defer src="js/coupang-apply.js?v=20261227zzz95"></script>
+<script defer src="js/share-image.js?v=20261227zzz95"></script>
+<script defer src="js/branch-rel.js?v=20261227zzz95"></script>
+<script defer src="js/loading.js?v=20261227zzz95"></script>
+<script defer src="js/app.js?v=20261227zzz95"></script>
+<script defer src="js/tarot.js?v=20261227zzz95"></script>
+<script defer src="js/install.js?v=20261227zzz95"></script>
+<script defer src="js/ref-stats.js?v=20261227zzz95"></script>
+<script defer src="js/menu-games.js?v=20261227zzz95"></script>
+<script defer src="js/visitor-counter.js?v=20261227zzz95"></script>
+<script defer src="js/renewal.js?v=20261227zzz95"></script>
+<script defer src="js/intro-video.js?v=20261227zzz95"></script>
 </body>
 </html>
