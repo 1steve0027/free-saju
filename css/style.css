@@ -2448,3 +2448,13 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
   .hub{padding-left:3px!important;padding-right:3px!important}
   .hub-grid{gap:5px!important}
 }
+
+/* ===================== 인스타 인앱 영상 왼쪽 축소 버그 수정 (zzz97) =====================
+   원인: aspect-ratio + max-height 조합에서 인스타 WebView가 높이 상한에 맞춰
+   영상 래퍼의 가로폭까지 줄여 영상이 왼쪽에 작게 붙고 오른쪽이 비었음.
+   해결: aspect-ratio를 버리고 가로폭 100% 고정 + 높이를 직접 지정. */
+.intro-video-mediawrap{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{width:100%!important;height:min(78vw,40dvh)!important;max-height:none!important;aspect-ratio:auto!important}
+.intro-video-popup.voice-pending .intro-video-mediawrap{width:100%!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important}
+.intro-video-media{display:block!important;width:100%!important;min-width:100%!important;height:100%!important;object-fit:cover!important}
+@media(max-height:700px){.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{height:min(78vw,32dvh)!important;max-height:none!important}}
