@@ -2193,3 +2193,36 @@ footer{margin-top:40px!important}
   .quick-nav{left:8px!important;right:8px!important;border-radius:20px!important}
   body{padding-bottom:98px}
 }
+
+/* ===================== 첫 화면 전체화면 영상 팝업 (zzz84) ===================== */
+.intro-video-popup{position:fixed;inset:0;z-index:300;background:#000;color:#fff;overflow:hidden}
+.intro-video-popup[hidden]{display:none!important}
+.intro-video-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;background:#000}
+.intro-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.34) 0%,rgba(0,0,0,0) 34%,rgba(0,0,0,.18) 52%,rgba(0,0,0,.88) 100%);pointer-events:none}
+.intro-video-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.intro-video-brand{display:inline-flex;align-items:center;gap:9px;font-size:19px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.intro-video-brand b{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#134e4a,#5b3df0 55%,#86198f);border:1px solid rgba(255,255,255,.35)}
+.intro-video-actions{display:flex;gap:8px}
+.intro-video-actions button{min-height:42px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(0,0,0,.48);color:#fff;font-size:14px;font-weight:800;padding:0 15px;backdrop-filter:blur(10px);cursor:pointer}
+.intro-video-actions .intro-x{width:42px;padding:0;font-size:24px;line-height:1}
+.intro-video-panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);padding:0 16px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box}
+.intro-video-panel h2{font-size:clamp(27px,7vw,38px);line-height:1.22;margin:0 0 8px;text-shadow:0 3px 20px rgba(0,0,0,.72)}
+.intro-video-panel>p{font-size:16.5px;font-weight:700;line-height:1.55;margin:0 0 16px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.72)}
+.intro-video-form{background:rgba(13,13,16,.82);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px;box-shadow:0 24px 64px rgba(0,0,0,.55);backdrop-filter:blur(16px)}
+.intro-video-form label{display:block;font-size:15px;font-weight:900;margin:0 0 8px}
+.intro-video-form input{width:100%;height:60px;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.34);border-radius:15px;background:rgba(255,255,255,.96);color:#111;font-size:20px;font-weight:900;letter-spacing:.04em;text-align:center;padding:0 14px}
+.intro-video-form input::placeholder{color:#8a8a94;font-size:17px;letter-spacing:0}
+.intro-gender{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.intro-gender button{min-height:56px;border:1.5px solid rgba(255,255,255,.34);border-radius:15px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.intro-gender button.on{background:linear-gradient(135deg,#3b2a86,#5b3df0);border-color:#c4b5fd;box-shadow:0 10px 28px rgba(91,61,240,.45)}
+.intro-go{width:100%;min-height:62px;border:0;border-radius:16px;background:#fff;color:#111;font-size:19px;font-weight:900;cursor:pointer}
+.intro-err{min-height:22px;margin:8px 2px 0;color:#fecaca!important;font-size:14px;font-weight:800;line-height:1.45}
+.intro-note{margin:10px 2px 0;color:rgba(255,255,255,.78)!important;font-size:12.5px;line-height:1.55;text-align:center}
+body.locked{overflow:hidden}
+@media(max-width:640px){
+  .intro-video-media{object-position:center 22%}
+  .intro-video-panel{padding-left:10px;padding-right:10px}
+  .intro-video-form{padding:16px 14px;border-radius:22px}
+  .intro-video-actions button{padding:0 12px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.intro-video-media{animation:none!important}}

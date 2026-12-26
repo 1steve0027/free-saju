@@ -48,6 +48,8 @@
     if (cp && !cp.hidden) return true;
     if (modal && !modal.hidden) return true;
     if (document.querySelector('.pk-popup-back')) return true;
+    var intro = document.getElementById('introVideoPopup');
+    if (intro && !intro.hidden) return true;
     return false;
   }
   function plainHome() {
