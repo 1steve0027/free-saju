@@ -1511,3 +1511,39 @@ details.adv>summary::after,.faq-item>summary::after,.match-adv>summary::after{co
   .zodiac-links{grid-template-columns:repeat(3,1fr)}
   .discover-grid{grid-template-columns:1fr}
 }
+
+/* ===================== 2026-12-26 Claude 감독 P0/P1 ===================== */
+:root{--mute:#4f4a68}
+body{color:#1c1930}
+.seg span,.sec h2,.hint,.trust-badges span,.req,.btn,.rate,.fold-core,.crumbs,.m-good,.m-mid,.m-warn,.group-del{color:#241a5e}
+.seg input:checked+span{color:#fff}
+.btn{color:#fff}.btn.ghost{color:#241a5e}
+.rate{color:#9a5b00}
+.hint,.sub,.form .sub,.hero-lead,.faq-item p,.discover-grid span,.hub-card span,.pk-body p,.pk-meta,.side-menu-list small,.side-menu-foot,.fact-grid small,.zcard span:last-child{color:#4f4a68!important}
+.trust-badges{margin:10px 0 4px;justify-content:center}
+.trust-badges span{background:#f2f0fb;border-color:#d9d0ff;color:#241a5e;font-weight:700}
+.cp-f-cta .cp-inline-go,.prod em,.cp-grid-items span,.modal-box .disc,.disc,.cp-inline-disc{color:#5c3a1e}
+.cp-f-cta a,.cp-f-cta .cp-inline-text b,.cp-f-cta .cp-inline-text small,.cp-f-cta .cp-inline-go{color:#fff}
+.cp-f-cta .disc,.cp-grid .disc{color:#5c3a1e}
+.prod b,.cp-grid-items b{color:#1c1930}
+input::placeholder,.pk-search input::placeholder{color:#5f5a7d}
+.hub-card{background:#fff}
+.hub-card i{background:#f2f0fb}
+.pk-tabs button.on,.pk-search button,.pk-go,.pk-more-btn,.pk-start,.pk-rank-btn,.pk-share-btn{background:#5b3df0!important;border-color:#5b3df0!important;color:#fff!important}
+.side-menu{box-shadow:none}
+a{color:#4a2fd6}
+footer a,footer{color:#efeaff}
+.date-strip{color:#efeaff}
+@media(max-width:860px){
+  .hero-lead{display:none}
+  .hero{padding:12px 0 10px}
+  .hero h1{font-size:25px;margin-bottom:10px}
+  .kicker{margin-bottom:8px}
+  .form{padding:16px 16px 12px}
+  .form h2{font-size:19px}
+  .form .sub{margin-bottom:10px}
+  #birth8{height:52px}
+  .btn{min-height:52px}
+  .hub-grid{grid-template-columns:repeat(4,1fr)}
+  .hub-card b{font-size:13.5px;white-space:nowrap}
+}

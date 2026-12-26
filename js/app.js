@@ -938,15 +938,17 @@
     kind = kind || 'saju';
     if (!C.coupang.popup || !$('cpModal').hidden || popupSeen[kind] || popupPending) return false;
     /* 결과를 먼저 읽을 시간을 줘요: 스크롤하거나 6초가 지나면 행운템 팝업을 띄워요 */
-    popupPending = { title: title, text: text, item: item, kind: kind, showId: showId, y: window.scrollY };
+    popupPending = { title: title, text: text, item: item, kind: kind, showId: showId, y: null };
     var fire = function () {
       if (!popupPending) return;
       var p = popupPending; popupPending = null;
       window.removeEventListener('scroll', onScroll);
       showCoupangPopupNow(p.title, p.text, p.item, p.kind, p.showId);
     };
-    var onScroll = function () { if (Math.abs(window.scrollY - popupPending.y) > 240) fire(); };
+    /* 결과로 자동 이동하는 스크롤은 팝업 조건에서 제외: 이동이 끝난 뒤 기준 위치를 저장해요 */
+    var onScroll = function () { if (popupPending && popupPending.y !== null && Math.abs(window.scrollY - popupPending.y) > 240) fire(); };
     window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(function () { if (popupPending) popupPending.y = window.scrollY; }, 1200);
     setTimeout(fire, 6000);
     return true;
   }
