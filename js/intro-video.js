@@ -26,6 +26,7 @@
   var voicePlayed = false;
   if (video) { video.loop = false; video.removeAttribute('loop'); }
   var lastFocus = null;
+  var caption = document.getElementById('introCaption');
 
   function plainHome() {
     var h = location.hash || '';
@@ -92,6 +93,7 @@
     voiceChosen = true;
     setInputEnabled(true);
     if (voiceAsk) voiceAsk.hidden = true;
+    if (caption) caption.hidden = false;
     if (soundBtn) {
       soundBtn.hidden = false;
       soundBtn.textContent = on ? '🔊 소리 끄기' : '🔇 소리 켜기';

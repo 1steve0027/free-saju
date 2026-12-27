@@ -2692,3 +2692,25 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .psy-actions .btn{display:flex;align-items:center;justify-content:center}
 .psy-home{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--paper2);color:#fff;text-decoration:none;font-weight:800}
 .psy-home span{margin-left:auto;color:var(--gold)}
+
+/* 클로드 개선 반영 (zzz112): 대비·버튼 가림·큰 글씨·자막·용어 풀이 */
+body{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
+main{padding-bottom:28px}
+.btn,.intro-go,button,a{scroll-margin-bottom:128px}
+#form,#sajuForm{scroll-margin-bottom:128px}
+.form{padding-bottom:34px!important}
+.hint,.sub,small,.disc,.cp-inline-disc,.five-table td span,.five-table td small{color:#d8d8e2!important}
+.err,.field-err,.intro-err{color:#ffd0d8!important}
+.intro-caption{position:absolute;left:118px;right:12px;bottom:12px;z-index:2;margin:0;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.58);color:#fff;font-size:15px;font-weight:800;line-height:1.45;text-align:center;pointer-events:none}
+.intro-caption small{display:block;margin-top:2px;color:#e9e4ff!important;font-size:12px;font-weight:700}
+@media(max-width:560px){.intro-caption{left:108px;font-size:13.5px;padding:8px 9px}}
+.big-text-toggle{display:block;width:100%;min-height:52px;margin:14px 0 8px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(255,255,255,.08);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
+.side-menu-foot a{color:#e9e4ff;text-decoration:underline;text-underline-offset:3px}
+html.big-text{font-size:19px}
+html.big-text p,html.big-text li,html.big-text .hint,html.big-text .sub{font-size:1.12rem!important;line-height:1.85!important}
+html.big-text button,html.big-text input,html.big-text select,html.big-text .hub-card b{font-size:1.08rem!important}
+html.big-text .hub-card{min-height:104px!important}
+html.big-text .disc,html.big-text small{font-size:.95rem!important}
+.glossary{margin-top:14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.04)}
+.glossary summary{min-height:48px;display:flex;align-items:center;font-weight:900;cursor:pointer;color:#fff}
+.glossary dl{margin:6px 0 4px}.glossary dt{font-weight:900;color:#ffcf7d;margin-top:10px}.glossary dd{margin:3px 0 0;color:#ececf1;line-height:1.7}

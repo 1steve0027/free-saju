@@ -273,7 +273,12 @@
     $('sumMeta').textContent = (o.calendar === 'lunar' ? '음력 ' : '양력 ') + o.year + '년 ' + o.month + '월 ' + o.day + '일' + (o.leap ? ' (윤달)' : '') + (o.hour !== null && o.hour !== undefined ? ' · ' + o.hour + '시' : '') + ' 기준 · ' + r.animal + '띠 · ' + dsInfo.key;
     $('meAnimal').innerHTML = ani(P.year.branch);
     $('personTitle').textContent = (o.name ? o.name + '님은 ' : '나는 ') + '어떤 사람일까요?';
-    $('personBody').innerHTML = '<p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>';
+    var _t = todayKST(), _age = _t.y - r.solar.year - ((_t.m < r.solar.month || (_t.m === r.solar.month && _t.d < r.solar.day)) ? 1 : 0);
+    var ageFocus = _age >= 50 ? '<h3>지금 나이대에 더 챙길 것</h3><p>건강 리듬과 수면을 먼저 지키고, 자녀·가족과는 기대보다 안부를 자주 나누는 편이 좋아요. 은퇴 뒤 일이나 취미는 작게 시작해 몸에 무리 없는 속도로 이어 가세요. 큰돈 결정은 가족과 한 번 더 확인하세요.</p>'
+      : _age >= 40 ? '<h3>지금 나이대에 더 챙길 것</h3><p>일과 가족 사이에서 체력을 나누는 법이 중요해요. 건강검진과 비상금을 챙기고, 이직·투자처럼 큰 결정은 기록을 남기며 천천히 확인하세요.</p>'
+      : _age >= 30 ? '<h3>지금 나이대에 더 챙길 것</h3><p>일에서 자리를 잡고 돈의 흐름을 만드는 시기예요. 저축 습관과 관계의 약속을 함께 챙기면 운이 더 단단해져요.</p>'
+      : _age >= 19 ? '<h3>지금 나이대에 더 챙길 것</h3><p>배우고 시도하는 만큼 길이 열려요. 진로와 연애 모두 서두르기보다 경험을 쌓고, 돈은 작게라도 모으는 습관을 만드세요.</p>' : '';
+    $('personBody').innerHTML = '<p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>' + ageFocus;
 
     // 여덟 글자
     $('pillarTitle').textContent = (r.timeKnown ? '여덟 글자' : '여섯 글자 (시간 모름)');
@@ -514,8 +519,8 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz111" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
-      '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + (score ? ' · 스타일 적합도 ' + score + '%' : '') + '</div>' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz112" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+      '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
   }
@@ -523,7 +528,7 @@
   /* 첫 화면 미래 남편·부인 목록 (운영 규칙: 메인 노출) */
   function spouseCatalog(items, lab, genderKey) {
     return '<div class="spouse-grid">' + items.map(function (st, i) {
-      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz111" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz112" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
     }).join('') + '</div>';
   }
   function renderSpousePreview() {
@@ -1889,7 +1894,7 @@
       x.strokeStyle = 'rgba(196,182,255,.55)'; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72);
       x.strokeStyle = 'rgba(196,182,255,.22)'; x.lineWidth = 1.5; x.strokeRect(50, 50, W - 100, H - 100);
       x.textAlign = 'center'; x.fillStyle = '#c4b6ff'; x.font = '700 34px ' + SERIF;
-      x.fillText('— ' + C.siteName + ' —', W / 2, 130);
+      x.fillText('사플릭스 2027년 운세', W / 2, 130);
       if (aniImg) {
         x.save(); x.beginPath(); x.arc(W / 2, 290, 112, 0, Math.PI * 2); x.fillStyle = '#fbf3dd'; x.fill();
         x.lineWidth = 8; x.strokeStyle = '#b9a6ff'; x.shadowColor = 'rgba(185,166,255,.8)'; x.shadowBlur = 30; x.stroke(); x.clip(); x.drawImage(aniImg, W / 2 - 100, 190, 200, 200); x.restore();
