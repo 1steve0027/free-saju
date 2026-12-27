@@ -2721,3 +2721,13 @@ html.big-text .disc,html.big-text small{font-size:.95rem!important}
 #ttiShop .cp-inline-go{background:#b3330f!important;color:#fff!important;padding:4px 10px;border-radius:999px}
 .intro-voice-brand small{font-size:13px;font-weight:700;color:#e9e4ff}
 @media(max-width:560px){.intro-caption{right:64px}}
+
+/* 사용자 요청 (zzz115): 첫 영상 자막 제거·상반신까지 보이게 */
+.intro-caption{display:none!important}
+.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{height:min(112vw,50dvh)!important;max-height:none!important;aspect-ratio:auto!important;background:#0a1024!important}
+.intro-video-popup:not(.voice-pending) .intro-video-mediawrap::before{content:"";position:absolute;inset:-24px;background:url("../media/intro-hanbok.jpg") center 16%/cover no-repeat;filter:blur(18px) brightness(.62);transform:scale(1.08)}
+.intro-video-popup:not(.voice-pending) .intro-video-media{object-fit:contain!important;object-position:50% 50%!important;background:transparent!important}
+.intro-video-popup.voice-pending .intro-video-mediawrap::before{display:none!important}
+.intro-video-popup.voice-pending .intro-video-media{object-fit:cover!important;object-position:50% 8%!important}
+@media(max-height:760px){.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{height:min(112vw,48dvh)!important}}
+@media(min-height:761px) and (max-height:900px) and (max-width:640px){.intro-video-popup:not(.voice-pending) .intro-video-mediawrap{height:min(112vw,50dvh)!important}}
