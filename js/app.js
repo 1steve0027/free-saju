@@ -190,7 +190,7 @@
       if (onDone) onDone();
       if (scroll) $('result').scrollIntoView({ block: 'start' });
       // 쿠팡 팝업: 결과 버튼을 누른 경우에만 결과 표시 직후 바로 띄워요 (공유 링크 수신자는 제외)
-      if (fromClick) openModal();
+      if (fromClick) openModal(); else hideLuckyCard();
     }
     if (!window.SAJU_LOADING || !window.SAJU_LOADING(
       '사주팔자를 풀어보는 중이에요',
@@ -511,14 +511,29 @@
       ['재물복 복덩이형','복스러운 볼 · 둥근 코끝 · 여유 있는 미소','복과 인복이 있어 보이는 인상','복스러움·여유·인복',2,'jae']
     ]
   };
+  window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz106" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz107" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + (score ? ' · 스타일 적합도 ' + score + '%' : '') + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
   }
 
+  /* 첫 화면 미래 남편·부인 목록 (운영 규칙: 메인 노출) */
+  function spouseCatalog(items, lab, genderKey) {
+    return '<div class="spouse-grid">' + items.map(function (st, i) {
+      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz107" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+    }).join('') + '</div>';
+  }
+  function renderSpousePreview() {
+    var box = $('spousePreviewBody'); if (!box) return;
+    box.innerHTML =
+      '<details class="spouse-all" open><summary>미래 남편 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.husband, '남편', 'husband') + '</details>' +
+      '<details class="spouse-all" open><summary>미래 부인 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.wife, '부인', 'wife') + '</details>' +
+      '<p class="hint">얼굴 스타일은 사주 기운으로 본 인상 추천이며, 실제 배우자의 얼굴을 단정하지 않아요.</p>';
+  }
+  renderSpousePreview();
 
   function renderSpouseFace(o, r, gc, counts, strongEls, weakEls) {
     var box = $('spouseBody'); if (!box) return;
@@ -1133,12 +1148,23 @@
     return true;
   }
   window.showCoupangPopup = openCoupangPopup;
+  /* 사주 결과 행운템: 화면 아래를 덮던 팝업 대신 결과 속 카드로 보여요 (광고 수는 그대로 1개) */
+  function hideLuckyCard() { var c = $('r-lucky'); if (c) c.hidden = true; }
   function openModal() {
     if (!last) return;
     var r = last.r, counts = r.counts, min = Math.min.apply(null, counts), el = counts.indexOf(min);
     var item = ((C.coupang.products || {})[EL_KEYS[el]] || [])[0];
-    openCoupangPopup('결과가 나왔어요! 내 행운템은?',
-      EL_NAME[el] + ' 기운이 ' + counts[el] + '개라 ' + (item ? item.title : '행운템') + '을 골랐어요.', item, 'saju', 'r-year');
+    var card = $('r-lucky'), link = $('luckyCardLink');
+    if (!card || !link || !C.coupang.popup) return;
+    var href = item && /^https:\/\/link\.coupang\.com\//.test(item.url || '') ? item.url
+      : (/^https:\/\/link\.coupang\.com\//.test(C.coupang.popupLink || '') ? C.coupang.popupLink : '');
+    if (!href) { card.hidden = true; return; }
+    $('luckyCardText').textContent = EL_NAME[el] + ' 기운이 ' + counts[el] + '개라 ' + josa(item ? item.title : '행운템', '을', '를') + ' 골랐어요.';
+    $('luckyCardDisc').textContent = C.coupang.disclosure;
+    link.href = href;
+    link.textContent = (item ? item.title + ' ' : '행운템 ') + '쿠팡 가격 보기 →';
+    card.hidden = false;
+    popupSeen.saju = true; /* 예전 팝업처럼 한 번 보이면 같은 방문에서 다른 행운템 팝업은 안 떠요 */
   }
   function hideModal() {
     $('cpModal').hidden = true;
