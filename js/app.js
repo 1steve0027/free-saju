@@ -278,6 +278,7 @@
       : _age >= 40 ? '<h3>지금 나이대에 더 챙길 것</h3><p>일과 가족 사이에서 체력을 나누는 법이 중요해요. 건강검진과 비상금을 챙기고, 이직·투자처럼 큰 결정은 기록을 남기며 천천히 확인하세요.</p>'
       : _age >= 30 ? '<h3>지금 나이대에 더 챙길 것</h3><p>일에서 자리를 잡고 돈의 흐름을 만드는 시기예요. 저축 습관과 관계의 약속을 함께 챙기면 운이 더 단단해져요.</p>'
       : _age >= 19 ? '<h3>지금 나이대에 더 챙길 것</h3><p>배우고 시도하는 만큼 길이 열려요. 진로와 연애 모두 서두르기보다 경험을 쌓고, 돈은 작게라도 모으는 습관을 만드세요.</p>' : '';
+    if (ageFocus) ageFocus = ageFocus.replace('</p>', ' 특히 부족한 ' + EL_NAME[weakest] + ' 기운은 ' + T.element[weakest].habit + ' 습관으로 채워 보세요.</p>');
     $('personBody').innerHTML = '<p>' + dsInfo.trait + '</p><h3>강점과 주의할 점</h3><p>강점 · ' + dsInfo.strong + '<br>주의할 점 · ' + dsInfo.weak + '</p><h3>지칠 때의 나</h3><p>' + dsInfo.tired + '</p>' + ageFocus;
 
     // 여덟 글자
@@ -342,7 +343,7 @@
     $('elStrong').textContent = max >= 3 ? T.element[strongEls[0]].strong : '한 기운으로 몰리지 않은 고른 사주예요.';
     var W = T.element[weakest];
     $('elWeak').innerHTML = esc(weakEls.length > 1
-      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요. 위 행운템은 ' + EL_NAME[weakest] + ' 기운 기준으로 골랐어요.'
+      ? weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 상대적으로 적어요. 위 행운템은 ' + EL_NAME[weakest] + ' 기운 기준으로 골랐어요.'
       : W.weak) + ' <a href="#shop">위 행운템 보기 →</a>';
     $('fills').innerHTML = [['채워 주는 색', W.color], ['채워 주는 음식', W.food], ['채워 주는 습관', W.habit], ['좋은 방향', W.dir]]
       .map(function (f) { return '<div><small>' + f[0] + '</small>' + f[1] + '</div>'; }).join('');
@@ -519,26 +520,13 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz113" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz114" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
   }
 
-  /* 첫 화면 미래 남편·부인 목록 (운영 규칙: 메인 노출) */
-  function spouseCatalog(items, lab, genderKey) {
-    return '<div class="spouse-grid">' + items.map(function (st, i) {
-      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261228zzz113" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
-    }).join('') + '</div>';
-  }
-  function renderSpousePreview() {
-    var box = $('spousePreviewBody'); if (!box) return;
-    box.innerHTML =
-      '<details class="spouse-all" open><summary>미래 남편 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.husband, '남편', 'husband') + '</details>' +
-      '<details class="spouse-all" open><summary>미래 부인 얼굴 스타일 16개 모두 보기</summary>' + spouseCatalog(SPOUSE_STYLES.wife, '부인', 'wife') + '</details>' +
-      '<p class="hint">얼굴 스타일은 사주 기운으로 본 인상 추천이며, 실제 배우자의 얼굴을 단정하지 않아요.</p>';
-  }
-  renderSpousePreview();
+  /* 홈 미리보기는 없애고 사주 결과에서 1·2순위만 보여줘요. */
 
   function renderSpouseFace(o, r, gc, counts, strongEls, weakEls) {
     var box = $('spouseBody'); if (!box) return;
@@ -918,13 +906,13 @@
     $('disc1').textContent = C.coupang.disclosure;
     $('shopTitle').textContent = '부족한 ' + EL_NAME[el] + '(' + S.ELEMENTS_HJ[el] + ') 기운을 채워 줄 행운템';
     var firstItem = ((C.coupang.products || {})[key] || [])[0];
-    $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에' +
-      (firstItem ? ', ' + firstItem.title + '부터 골랐어요.' : ' 맞춰 골랐어요.') +
-      (weakEls && weakEls.length > 1 ? ' ' + weakEls.map(function (i) { return EL_NAME[i]; }).join('·') + ' 기운이 함께 약해요.' : '');
+    $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
-    $('products').innerHTML = items.map(function (it) {
+    var cs = C.catchsell || {};
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261228zzz114" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    $('products').innerHTML = items.slice(0, 1).map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요' + (it.desc ? ' · ' + it.desc : ''));
-    }).join('');
+    }).join('') + csCard;
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
     $('products').hidden = !items.length;
@@ -1230,8 +1218,9 @@
     } else if (fallbackCopy(text)) done();
     else fail();
   }
+  function friendShareUrl(source) { return MAIN_URL + '?utm_source=' + source + '&utm_medium=share&friend=' + last.r.pillars.day.stem + '-' + last.r.pillars.year.branch; }
   function copyLink(msg) {
-    copyText(MAIN_URL + '?utm_source=copy&utm_medium=share',
+    copyText(friendShareUrl('copy'),
       function () { $('toast').textContent = msg; },
       function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
   }
@@ -1290,7 +1279,7 @@
     var P = last.r.pillars;
     var text = '🔮 내 사주 결과\n' + $('spTitle').textContent + '\n' +
       [P.year, P.month, P.day, P.hour].filter(Boolean).map(gz).join(' · ') + '\n' +
-      shareText() + '\n' + MAIN_URL + '?utm_source=kakao&utm_medium=share';
+      shareText() + '\n' + friendShareUrl('kakao');
     sendToKakao(text);
   }
   // 공유 링크는 https로 보내요(카카오에 https 도메인 등록됨). 사주·궁합·타로 공용.
@@ -1328,7 +1317,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      '너는 무슨 사주일까?', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
+      '너는 무슨 사주일까?', friendShareUrl('kakao'), '내 사주 보기', copyForKakao)) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -2049,6 +2038,15 @@
       $('matchForm').scrollIntoView({ block: 'start' });
     }
   });
+  (function () {
+    var q = new URLSearchParams(location.search), f = q.get('friend');
+    if (!f || !/^\d+-\d+$/.test(f)) return;
+    var p = f.split('-'), stem = +p[0], branch = +p[1];
+    if (stem > 9 || branch > 11 || !$('friendBanner')) return;
+    window.__sharedLanding = true;
+    $('friendBanner').textContent = '친구는 ' + T.dayStem[stem].nature + '의 사주 · ' + S.ANIMALS[branch] + '띠래요. 나는 어떤 사주일까요? 아래에서 바로 확인해 보세요.';
+    $('friendBanner').hidden = false;
+  })();
   // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
   if (fromQuery()) {
     window.__sharedLanding = true;
