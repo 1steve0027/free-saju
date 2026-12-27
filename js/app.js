@@ -514,7 +514,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz109" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz111" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + (score ? ' · 스타일 적합도 ' + score + '%' : '') + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -523,7 +523,7 @@
   /* 첫 화면 미래 남편·부인 목록 (운영 규칙: 메인 노출) */
   function spouseCatalog(items, lab, genderKey) {
     return '<div class="spouse-grid">' + items.map(function (st, i) {
-      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz109" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz111" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
     }).join('') + '</div>';
   }
   function renderSpousePreview() {

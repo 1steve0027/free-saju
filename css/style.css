@@ -2608,7 +2608,7 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .mbti-match{margin-top:10px;font-size:16px;line-height:1.65;word-break:keep-all}
 .mbti-score b{font-size:30px;color:#ffcf7d;margin-right:6px}
 .mbti-cta{display:flex;flex-direction:column;gap:10px;margin:16px 0}
-.mbti-cta .btn{text-align:center;display:block}
+.mbti-cta .btn{text-align:center;display:flex;align-items:center;justify-content:center}
 .mbti-home{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid #ffcf7d;background:linear-gradient(135deg,#2e2a1d,#1b1b1f);color:#fff;text-decoration:none}
 .mbti-home i{font-style:normal;font-size:30px}
 .mbti-home b{display:block;font-size:18px}
@@ -2653,3 +2653,42 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .trust-badges span,.tarot-menu small,.lucky div small,.lucky-link span,.prod-reason,.m-good,.m-mid,.m-warn,.crumbs,.crumbs a,.zcard span:last-child,.spouse-mini small,.mbti-mini small{font-size:14px!important}
 .disc,.cp-inline-disc,.img-ref,.cp-inline-tag{font-size:13px!important}
 .five-table td span,.five-table td small,.five-table th small{font-size:13px!important}
+/* ===================== 평가 반영 (zzz110) =====================
+   1) 월드컵 버튼을 자개 블랙에 맞춤  2) 아래 바 불은 지금 보는 칸에만
+   3) PC에서는 가운데 폭으로 모으고 휴대폰용 아래 바는 숨김  4) 심리 테스트 */
+.pk-tabs button.on,.pk-search button,.pk-go,.pk-more-btn{background:#fff!important;border-color:#fff!important;color:#111!important}
+.pk-start,.pk-start-label{background:#fff!important;border:1px solid #fff!important;color:#111!important}
+.pk-rank-btn,.pk-share,.pk-share-btn{background:var(--paper2)!important;border:1px solid var(--line2)!important;color:#fff!important}
+#wcStage .pk-card .pk-btns{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+#wcStage .pk-card .pk-btns .pk-start{grid-column:1/-1;justify-content:center}
+#wcStage .pk-card .pk-btns button{width:100%;margin:0!important;white-space:nowrap}
+.quick-nav a:first-child{background:transparent!important;color:var(--mute)!important}
+.quick-nav a.on{background:#2a2150!important;color:#ddd2ff!important}
+@media(min-width:900px){
+  body{padding-bottom:24px!important}
+  main,footer{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+  .hero .wrap>div:first-child{padding-top:220px!important}
+  .quick-nav{display:none!important}
+  .sec,.form,.hub,.cp-mega-wrap,.cp-grid-wrap{border-radius:18px!important;border-left:1px solid var(--line2)!important;border-right:1px solid var(--line2)!important}
+}
+.psy-list{display:grid;gap:10px;margin:14px 0}
+.psy-pick{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--paper2);border:1px solid var(--line2);color:#fff;font:inherit;cursor:pointer;text-decoration:none}
+.psy-pick i{font-style:normal;font-size:30px;flex:none}
+.psy-pick b{display:block;font-size:18px;color:#fff}
+.psy-pick small{display:block;font-size:14px}
+.psy-q{font-size:20px;font-weight:800;color:#fff;margin:6px 0 14px;line-height:1.45}
+.psy-step{color:var(--gold);font-weight:800;font-size:14px;letter-spacing:.04em}
+.psy-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.psy-bar span{display:block;height:100%;background:var(--jagae)}
+.psy-opts{display:grid;gap:10px}
+.psy-opts button{min-height:58px;padding:12px 16px;border-radius:14px;background:var(--paper2);border:1px solid var(--line2);color:#fff;font:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.psy-opts button:active{border-color:var(--gold)}
+.psy-res{border:1px solid var(--line2);border-radius:20px;padding:20px 18px;background:linear-gradient(180deg,#1b1830,var(--paper) 200px)}
+.psy-res .emoji{font-size:54px;line-height:1}
+.psy-res h2{font-size:26px;margin:8px 0 6px}
+.psy-res .one{color:var(--gold);font-weight:800;margin:0 0 10px}
+.psy-res ul{margin:10px 0 0;padding-left:20px}
+.psy-actions{display:grid;gap:10px;margin-top:16px}
+.psy-actions .btn{display:flex;align-items:center;justify-content:center}
+.psy-home{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--paper2);color:#fff;text-decoration:none;font-weight:800}
+.psy-home span{margin-left:auto;color:var(--gold)}

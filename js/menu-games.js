@@ -30,7 +30,7 @@
     ['🃏', '타로', [['/?tarot=today#tarot', '오늘의 타로'], ['/?tarot=love#tarot', '연애 타로'], ['/?tarot=money#tarot', '재물 타로'], ['/?tarot=yesno#tarot', 'YES / NO 타로']]],
     ['🏆', '이상형 월드컵', [['/#worldcup', '월드컵 골라서 하기 (163개)']]],
     ['🧩', '성격 테스트', [['/mbti.html', '사주로 보는 내 MBTI (16유형)']]],
-    ['⚖️', '심리 테스트', [['/#balance', '밸런스 게임 (둘 중 하나)']]]
+    ['⚖️', '심리 테스트', [['/psych.html?t=love', '연애할 때 나는 어떤 사람?'], ['/psych.html?t=money', '돈 쓰는 습관으로 보는 나'], ['/psych.html?t=rest', '지친 날, 나를 채우는 방법'], ['/psych.html?t=friend', '친구들 사이에서 나는?'], ['/psych.html?t=stress', '스트레스 받을 때 나의 모습'], ['/#balance', '밸런스 게임 (둘 중 하나)']]]
   ];
   var menuList = sideMenu && sideMenu.querySelector('.side-menu-list');
   if (menuList) {
@@ -468,11 +468,18 @@
       return c !== '전체' && photo.some(function (w) { return w.cat === c; });
     });
     photo.forEach(function (w) { if (cats.indexOf(w.cat) < 0) cats.push(w.cat); });
+    /* 이상형 월드컵이니 제목에 '이상형'이 들어간 사람 월드컵 두 개를 먼저,
+       나머지 두 칸은 날짜마다 다른 분류에서 하나씩 (zzz110) */
+    var ideal = photo.filter(function (w) { return /이상형/.test(w.title); });
     var featured = [];
-    for (var i = 0; i < 4 && i < cats.length; i++) {
-      var inCat = photo.filter(function (w) { return w.cat === cats[(day + i) % cats.length]; });
-      var pick = inCat[(day + i * 7) % inCat.length];
-      if (featured.indexOf(pick) < 0) featured.push(pick);
+    for (var k = 0; k < 2 && k < ideal.length; k++) {
+      var ip = ideal[(day + k * Math.max(1, Math.floor(ideal.length / 2))) % ideal.length];
+      if (featured.indexOf(ip) < 0) featured.push(ip);
+    }
+    for (var i = 0; featured.length < 4 && i < cats.length * 2; i++) {
+      var inCat = photo.filter(function (w) { return w.cat === cats[(day + i) % cats.length] && featured.indexOf(w) < 0 && !/이상형/.test(w.title); });
+      if (!inCat.length) continue;
+      featured.push(inCat[(day + i * 7) % inCat.length]);
     }
     return featured.concat(list.filter(function (w) { return featured.indexOf(w) < 0; }));
   }
@@ -1129,4 +1136,43 @@
       balStart(BAL_BY_SLUG[bmm[1]], { compare: bmm[2] || null, hold: true });
     }
   });
+})();
+
+/* 아래 바: 지금 보고 있는 칸의 버튼에만 불을 켜요 (zzz110) */
+(function () {
+  var nav = document.querySelector('.quick-nav');
+  if (!nav) return;
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a'));
+  var path = location.pathname.replace(/\/index\.html$/, '/');
+  var spots = [];
+  links.forEach(function (a) {
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) === '#') {
+      var el = document.getElementById(href.slice(1));
+      if (el) spots.push({ a: a, el: el });
+    } else if (path.split('/').pop() && href.split('?')[0].split('/').pop() === path.split('/').pop()) {
+      a.classList.add('on');
+    }
+  });
+  if (!spots.length) return;
+  var extra = { result: 'form' };
+  function sectionTop(el) {
+    var sec = el.closest('section') || el;
+    return sec.getBoundingClientRect().top;
+  }
+  function pick() {
+    var line = window.innerHeight * 0.4, cur = spots[0], best = -Infinity;
+    spots.forEach(function (s) { var t = sectionTop(s.el); if (t <= line && t > best) { best = t; cur = s; } });
+    var res = document.getElementById('result');
+    if (res && !res.hidden) {
+      var r = res.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) cur = spots.filter(function (s) { return s.el.id === extra.result; })[0] || cur;
+    }
+    links.forEach(function (a) { a.classList.toggle('on', a === cur.a); });
+  }
+  var t = 0;
+  window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(function () { t = 0; pick(); }); }, { passive: true });
+  window.addEventListener('resize', pick);
+  setTimeout(pick, 300);
+  pick();
 })();
