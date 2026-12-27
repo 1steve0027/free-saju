@@ -87,9 +87,9 @@ window.SITE_CONFIG = {
     disclosure: '이 링크를 통해 구매하시면 캐치셀 제휴 활동으로 일정액의 수수료를 제공받습니다.',
     myLink: 'https://catchsell.co.kr/@sjm2ng9s9b',
     products: [
-      { title: '워시테라피 캡슐세제 100개', price: '9,900원' },
-      { title: '자유시간 보조배터리', price: '9,900원' },
-      { title: '사부자 프리미엄 한우 육포', price: '3,990원' }
+      { title: '워시테라피 캡슐세제 100개', price: '9,900원', image: 'media/catchsell/detergent.jpg' },
+      { title: '자유시간 보조배터리', price: '9,900원', image: 'media/catchsell/battery.jpg' },
+      { title: '사부자 프리미엄 한우 육포', price: '3,990원', image: 'media/catchsell/jerky.jpg' }
     ]
   }
 };
