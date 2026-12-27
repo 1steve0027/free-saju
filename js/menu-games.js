@@ -23,6 +23,47 @@
     if (open && menuClose) menuClose.focus();
     if (!open && menuBtn && document.activeElement && sideMenu.contains(document.activeElement)) menuBtn.focus();
   }
+  /* 큰 메뉴 6개 + 눌러서 펼치는 서브 메뉴 (어르신도 보기 쉽게 큰 글씨) */
+  var MENU_GROUPS = [
+    ['🔮', '사주', [['/#form', '내 사주팔자'], ['/#form', '2027 신년운세'], ['/#form', '오늘의 운세'], ['/fortune/', '2027 띠별 운세'], ['/fortune/ipchun-2027.html', '2027 입춘, 띠 바뀌는 시각']]],
+    ['💗', '궁합', [['/#matchForm', '두 사람 사주 궁합'], ['/tti.html', '띠 궁합'], ['/group.html', '단톡방 띠 배치도'], ['/#spouseFace', '미래 남편·부인 얼굴']]],
+    ['🃏', '타로', [['/?tarot=today#tarot', '오늘의 타로'], ['/?tarot=love#tarot', '연애 타로'], ['/?tarot=money#tarot', '재물 타로'], ['/?tarot=yesno#tarot', 'YES / NO 타로']]],
+    ['🏆', '이상형 월드컵', [['/#worldcup', '월드컵 골라서 하기 (163개)']]],
+    ['🧩', '성격 테스트', [['/mbti.html', '사주로 보는 내 MBTI (16유형)']]],
+    ['⚖️', '심리 테스트', [['/#balance', '밸런스 게임 (둘 중 하나)']]]
+  ];
+  var menuList = sideMenu && sideMenu.querySelector('.side-menu-list');
+  if (menuList) {
+    menuList.classList.add('side-acc');
+    menuList.innerHTML = MENU_GROUPS.map(function (g, i) {
+      return '<div class="acc-group"><button type="button" class="acc-head" aria-expanded="false" aria-controls="accPanel' + i + '" id="accHead' + i + '">' +
+        '<span class="acc-ic" aria-hidden="true">' + g[0] + '</span><b>' + g[1] + '</b><i class="acc-arrow" aria-hidden="true">▾</i></button>' +
+        '<div class="acc-panel" id="accPanel' + i + '" role="region" aria-labelledby="accHead' + i + '" hidden>' +
+        g[2].map(function (it) { return '<a href="' + it[0] + '">' + it[1] + '</a>'; }).join('') + '</div></div>';
+    }).join('');
+    menuList.querySelectorAll('.acc-head').forEach(function (h) {
+      h.addEventListener('click', function () {
+        var open = h.getAttribute('aria-expanded') !== 'true';
+        menuList.querySelectorAll('.acc-head').forEach(function (o) {
+          o.setAttribute('aria-expanded', 'false'); document.getElementById(o.getAttribute('aria-controls')).hidden = true;
+        });
+        h.setAttribute('aria-expanded', String(open));
+        document.getElementById(h.getAttribute('aria-controls')).hidden = !open;
+      });
+    });
+    /* 같은 페이지 안의 #주소는 메뉴를 닫고 그 칸으로 이동해요 */
+    menuList.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        var u = new URL(a.getAttribute('href'), location.origin);
+        if (u.pathname === location.pathname && u.search === location.search && u.hash) {
+          var t = document.getElementById(u.hash.slice(1));
+          if (t) { e.preventDefault(); setMenu(false); if (t._openFold) t._openFold();
+            var go = function () { var hd = document.querySelector('header.top'); window.scrollTo({ top: Math.max(0, t.getBoundingClientRect().top + window.scrollY - ((hd && hd.offsetHeight) || 60) - 12), behavior: 'auto' }); };
+            go(); setTimeout(go, 350); setTimeout(go, 900); /* 위쪽 그림이 늦게 자리를 잡아도 제목이 보이게 한 번 더 맞춰요 */ try { history.replaceState(history.state, '', u.hash); } catch (x) {} }
+        }
+      });
+    });
+  }
   if (sideMenu) sideMenu.inert = true;
   if (menuBtn) menuBtn.addEventListener('click', function () {
     setMenu(!sideMenu.classList.contains('open'));

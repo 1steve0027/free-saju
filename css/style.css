@@ -2565,3 +2565,55 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .spouse-alts .spouse-photo{flex:0 0 92px!important;width:92px!important;margin:0!important}
 .spouse-alts .spouse-card h3{font-size:17px!important;margin:2px 0 6px!important}
 .spouse-alts .spouse-card p{font-size:14px;margin:3px 0}
+
+/* zzz109 메뉴 단순화: 큰 메뉴 6개, 눌러서 펼치는 서브 메뉴, 큰 글씨 */
+.side-menu{overflow-y:auto}
+.side-menu-list.side-acc{display:flex!important;flex-direction:column;gap:8px}
+.side-acc .acc-head{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 14px;border-radius:14px;border:1px solid #3a3a3a;background:#232323;color:#fff;font:inherit;font-size:20px;text-align:left;cursor:pointer}
+.side-acc .acc-head b{flex:1;font-size:20px!important;font-weight:800;color:#fff!important}
+.side-acc .acc-ic{font-size:24px;width:30px;text-align:center}
+.side-acc .acc-arrow{font-style:normal;font-size:18px;color:#ffcf7d;transition:transform .2s}
+.side-acc .acc-head[aria-expanded="true"]{background:#2e2a1d;border-color:#ffcf7d}
+.side-acc .acc-head[aria-expanded="true"] .acc-arrow{transform:rotate(180deg)}
+.side-acc .acc-head:focus-visible{outline:2px solid #ffcf7d;outline-offset:2px}
+.side-acc .acc-panel{display:flex;flex-direction:column;gap:6px;padding:4px 0 6px 18px}
+.side-acc .acc-panel[hidden]{display:none}
+.side-acc .acc-panel a{display:flex!important;align-items:center;min-height:52px!important;padding:10px 14px!important;border-radius:12px!important;background:#1b1b1b!important;border:1px solid #333!important;color:#fff!important;font-size:18px;font-weight:700;line-height:1.35;text-decoration:none;word-break:keep-all;grid-template-columns:none!important}
+.side-acc .acc-panel a:active,.side-acc .acc-panel a:hover{background:#2f2f2f!important}
+
+/* zzz109 사주 MBTI 성격 테스트 */
+.mbti-sec h1{word-break:keep-all}
+.mbti-invite{margin:12px 0;padding:12px 14px;border:1px solid #ffcf7d;border-radius:14px;background:#2e2a1d;font-size:16px;line-height:1.6;word-break:keep-all}
+.mbti-form{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.mbti-label{font-weight:800;font-size:17px;margin-top:6px}
+.mbti-row{display:flex;gap:8px}
+.mbti-row input{flex:1;min-width:0}
+.mbti-form input,.mbti-form select,.mbti-box select{min-height:50px;font-size:17px;border-radius:12px;padding:0 12px;box-sizing:border-box}
+.mbti-box select{width:100%}
+.mbti-card{display:block;width:100%;height:auto;border-radius:16px;margin:18px 0 12px;border:1px solid #333}
+.mbti-code{margin:0;font-size:17px;font-weight:800;color:#ffcf7d}
+.mbti-name{margin:4px 0 8px;font-size:28px;word-break:keep-all}
+.mbti-line{font-size:18px;font-weight:700;line-height:1.55;word-break:keep-all}
+.mbti-desc{font-size:16.5px;line-height:1.75;word-break:keep-all}
+.mbti-basis{margin:10px 0;padding:12px 14px 12px 30px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid #333;font-size:14.5px;line-height:1.65;word-break:keep-all}
+.mbti-box{margin-top:18px;padding:16px;border-radius:16px;border:1px solid #333;background:#1b1b1f}
+.mbti-box h3{margin:0 0 10px;font-size:19px}
+.mbti-box.mbti-hl{border-color:#ffcf7d}
+.mbti-real{margin:10px 0 0;font-size:16.5px;font-weight:700;line-height:1.6;word-break:keep-all}
+.mbti-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbti-mini{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:12px;background:#232327;border:1px solid #3a3a40;color:#fff;text-decoration:none}
+.mbti-mini small{color:#bbb;font-size:13px}
+.mbti-mini b{font-size:20px;color:#ffcf7d}
+.mbti-mini span{font-size:15px;word-break:keep-all}
+.mbti-match{margin-top:10px;font-size:16px;line-height:1.65;word-break:keep-all}
+.mbti-score b{font-size:30px;color:#ffcf7d;margin-right:6px}
+.mbti-cta{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.mbti-cta .btn{text-align:center;display:block}
+.mbti-home{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid #ffcf7d;background:linear-gradient(135deg,#2e2a1d,#1b1b1f);color:#fff;text-decoration:none}
+.mbti-home i{font-style:normal;font-size:30px}
+.mbti-home b{display:block;font-size:18px}
+.mbti-home span{display:block;font-size:14px;color:#ccc;margin-top:2px}
+.mbti-home em{margin-left:auto;font-style:normal;color:#ffcf7d;font-weight:800;white-space:nowrap}
+.next-grid .next-wide{grid-column:1/-1}
+.mbti-row select{flex:0 0 100px!important;width:100px!important;min-width:0}
+.mbti-row input{width:auto!important}

@@ -1714,7 +1714,10 @@
         function () { toast('타로 링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.'); },
         function () { toast('아래 링크를 길게 눌러 복사해 보내 주세요: ' + TAROT_URL); });
     });
-    selectMenu('today');
+    /* 메뉴에서 ?tarot=love 처럼 들어오면 그 타로를 골라 둬요 */
+    var want = '';
+    try { want = new URLSearchParams(location.search).get('tarot') || ''; } catch (e) {}
+    selectMenu(MENUS[want] ? want : 'today');
   }
   init();
 
