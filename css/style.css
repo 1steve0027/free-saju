@@ -2714,3 +2714,10 @@ html.big-text .disc,html.big-text small{font-size:.95rem!important}
 .glossary{margin-top:14px;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.04)}
 .glossary summary{min-height:48px;display:flex;align-items:center;font-weight:900;cursor:pointer;color:#fff}
 .glossary dl{margin:6px 0 4px}.glossary dt{font-weight:900;color:#ffcf7d;margin-top:10px}.glossary dd{margin:3px 0 0;color:#ececf1;line-height:1.7}
+
+/* 새벽 클로드 검토 반영 (zzz113): 안 보이던 글자 3곳·자막 겹침 */
+.tti-invite{background:#2e2a1d!important;border-color:#ffcf7d!important;color:#fff}
+.pk-popup h3{color:#1c1536!important}
+#ttiShop .cp-inline-go{background:#b3330f!important;color:#fff!important;padding:4px 10px;border-radius:999px}
+.intro-voice-brand small{font-size:13px;font-weight:700;color:#e9e4ff}
+@media(max-width:560px){.intro-caption{right:64px}}

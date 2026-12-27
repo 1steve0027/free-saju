@@ -519,7 +519,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261227zzz112" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz113" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -528,7 +528,7 @@
   /* 첫 화면 미래 남편·부인 목록 (운영 규칙: 메인 노출) */
   function spouseCatalog(items, lab, genderKey) {
     return '<div class="spouse-grid">' + items.map(function (st, i) {
-      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261227zzz112" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
+      return '<article class="spouse-mini"><img class="spouse-mini-photo" src="media/spouse/' + genderKey + '-' + String(i + 1).padStart(2, '0') + '.jpg?v=20261228zzz113" alt="미래 ' + lab + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy"><div class="spouse-mini-num">' + (i + 1) + '</div><h4>' + lab + ' · ' + esc(st[0]) + '</h4><p>' + esc(st[1]) + '</p><p>' + esc(st[2]) + '</p><small>' + esc(st[3]) + '</small></article>';
     }).join('') + '</div>';
   }
   function renderSpousePreview() {
@@ -1231,7 +1231,7 @@
     else fail();
   }
   function copyLink(msg) {
-    copyText(MAIN_URL,
+    copyText(MAIN_URL + '?utm_source=copy&utm_medium=share',
       function () { $('toast').textContent = msg; },
       function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
   }
@@ -1328,7 +1328,7 @@
   function doShare() {
     if (!last) return;
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
-      '무슨 사주인지 한번 보세요', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
+      '너는 무슨 사주일까?', MAIN_URL + '?utm_source=kakao&utm_medium=share', '내 사주 보기', copyForKakao)) return;
     copyForKakao();
   }
   // 카카오 키도 공유창도 없는 브라우저(주로 PC)에서는 버튼 이름부터 실제 동작에 맞게 바꿔요
@@ -1814,7 +1814,9 @@
   syncMatchLeap();
 
   var matchFromShared = false;
+  var matchFirstLoad = true;
   function loadMatchFromUrl() {
+    var firstLoad = matchFirstLoad; matchFirstLoad = false;
     /* 띠 궁합 페이지에서 넘어온 생일은 주소가 아니라 같은 탭 저장소로 받아 바로 지워요 */
     try {
       var handed = sessionStorage.getItem('tti-match');
@@ -1839,14 +1841,19 @@
     var hash = location.hash.replace(/^#/, '');
     var q = new URLSearchParams(hash.indexOf('m=') >= 0 ? hash : location.search);
     var m = q.get('m');
-    if (!m) {
+    if (!m && firstLoad) {
+      /* 같은 탭에서 홈·다른 링크를 새로 열 때는 예전 궁합을 되살리지 않아요. 새로고침일 때만 복원해요. */
+      var navType = '';
+      try { var nav = performance.getEntriesByType('navigation')[0]; navType = nav ? nav.type : ''; } catch (e) {}
+      if (navType !== 'reload') { try { sessionStorage.removeItem('shared-match-hash'); } catch (e) {} }
       try {
-        m = sessionStorage.getItem('shared-match-hash') || '';
+        m = navType === 'reload' ? (sessionStorage.getItem('shared-match-hash') || '') : '';
         if (m) { q = new URLSearchParams(m); m = q.get('m') || m; }
       } catch (e) {}
     }
     if (m && /^\d{8}-\d{8}$/.test(m)) {
       matchFromShared = true;
+      window.__sharedLanding = true; /* 공유 결과 위에 음성 질문 팝업이 덮이지 않게 */
       try { sessionStorage.setItem('shared-match-hash', q.toString()); } catch (e) {}
       var parts = m.split('-');
       $('mBirth1').value = parts[0]; $('mBirth2').value = parts[1];
@@ -2044,6 +2051,7 @@
   });
   // 예전에 보낸 결과 링크는 열어 주되, 주소에 든 정보는 바로 지움
   if (fromQuery()) {
+    window.__sharedLanding = true;
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     run(readForm(), false, function () { $('sharedBanner').hidden = false; });
   }

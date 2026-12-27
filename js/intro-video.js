@@ -50,7 +50,7 @@
     pop.classList.toggle('voice-pending', !enabled);
   }
   function open() {
-    if (!plainHome() || seen()) return;
+    if (!plainHome() || seen() || window.__sharedLanding) return;
     markSeen();
     lastFocus = document.activeElement;
     voiceChosen = false;
