@@ -84,7 +84,7 @@
     e.preventDefault();
     var err = $('mbErr'); err.textContent = '';
     var b = $('mbBirth').value.replace(/\D/g, '');
-    if (b.length !== 8) { err.textContent = '생년월일 8자리를 넣어 주세요. 예) 19900515'; $('mbBirth').focus(); return; }
+    if (b.length !== 8) { err.textContent = b.length === 6 ? '태어난 해를 네 자리로 넣어 주세요. 예) 1965년 8월 15일은 19650815' : '생년월일 8자리를 넣어 주세요. 예) 19900515'; $('mbBirth').focus(); return; }
     var y = +b.slice(0, 4), m = +b.slice(4, 6), d = +b.slice(6, 8);
     if (y < 1901 || y > new Date().getFullYear()) { err.textContent = '1901년부터 올해까지의 생년월일을 넣어 주세요.'; $('mbBirth').focus(); return; }
     var lunar = $('mbCal').value === 'lunar';

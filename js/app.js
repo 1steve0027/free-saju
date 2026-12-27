@@ -163,7 +163,7 @@
       else $('err').scrollIntoView({block:'center'});
     }
     var b8 = $('birth8').value.replace(/\D/g, '');
-    if (b8 && b8.length !== 8) { fail('생년월일은 8자리로 넣어 주세요. 예: 19900515', 'birth8'); return; }
+    if (b8 && b8.length !== 8) { fail(b8.length === 6 ? '태어난 해를 네 자리로 넣어 주세요. 예) 1965년 8월 15일은 19650815' : '생년월일은 8자리로 넣어 주세요. 예: 19900515', 'birth8'); return; }
     var y, m, d;
     if (b8.length === 8) { y = +b8.slice(0, 4); m = +b8.slice(4, 6); d = +b8.slice(6, 8); }
     else if (!o.year || !o.month || !o.day) { fail('생년월일 8자리를 넣어 주세요. 예: 19900515', 'birth8'); return; }

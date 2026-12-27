@@ -76,6 +76,17 @@
       lastFocus.focus({ preventScroll: true });
     }
   }
+  function inIntroState() { try { return !!(history.state && history.state.view === 'intro'); } catch (e) { return false; } }
+  var closeToMain = false;
+  function requestClose() {
+    if (inIntroState()) { closeToMain = true; history.back(); return; }
+    close(true);
+  }
+  window.addEventListener('popstate', function () {
+    if (pop.hidden) return;
+    var toMain = closeToMain; closeToMain = false;
+    close(toMain);
+  });
   function chooseVoice(on) {
     if (voiceChosen) return;
     voiceChosen = true;
@@ -96,6 +107,8 @@
       if (p && p.catch) p.catch(function () {});
     }
     if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
+    /* 휴대폰 뒤로 가기는 사이트를 나가지 않고 이 팝업만 닫아요 */
+    try { if (!inIntroState()) history.pushState({ view: 'intro' }, ''); } catch (e) {}
   }
   function setCal(c) {
     if (!voiceChosen) return;
@@ -141,7 +154,7 @@
     if (!voiceChosen) { if (voiceOn) voiceOn.focus(); return; }
     var d = digits(birth && birth.value);
     if (d.length !== 8) {
-      if (err) err.textContent = '생년월일 8자리를 입력해 주세요. 예) 19900515';
+      if (err) err.textContent = d.length === 6 ? '태어난 해를 네 자리로 넣어 주세요. 예) 1965년 8월 15일은 19650815' : '생년월일 8자리를 입력해 주세요. 예) 19900515';
       if (birth) birth.focus();
       return;
     }
@@ -179,6 +192,8 @@
       radio.checked = true;
       radio.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    /* 결과에서 뒤로 가기 한 번이면 첫 화면으로 돌아가게 기록을 이어 써요 */
+    try { if (inIntroState()) history.replaceState({ view: 'result' }, ''); } catch (e) {}
     close(false);
     var form = document.getElementById('sajuForm');
     if (form) {
@@ -225,7 +240,7 @@
     }
   });
   pop.querySelectorAll('[data-intro-close]').forEach(function (b) {
-    b.addEventListener('click', function () { close(true); });
+    b.addEventListener('click', requestClose);
   });
   if (soundBtn && video) soundBtn.addEventListener('click', function () {
     video.muted = !video.muted;
@@ -238,7 +253,7 @@
     }
   });
   document.addEventListener('keydown', function (e) {
-    if (!pop.hidden && voiceChosen && e.key === 'Escape') close(true);
+    if (!pop.hidden && voiceChosen && e.key === 'Escape') requestClose();
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', open);
