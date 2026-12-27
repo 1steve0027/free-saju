@@ -315,6 +315,10 @@
 
   /* 질문 키워드별 첫 한마디: [키워드, 긍정 흐름, 보통 흐름, 조심 흐름] */
   var QUESTION_TOPICS = [
+    [/헤어질|헤어져야|헤어지는\s*게|헤어지자|이별할|이별해|그만\s*만[나날]|관계를?\s*정리|끝낼까|끝내야|끝내는\s*게|연락\s*끊|차단할까|손절|이혼할|이혼해/,
+     '관계를 정리할지 묻는 질문이네요. 카드는 결정하는 쪽에 힘을 실어 줘요. 다만 이별 같은 큰 결정은 카드보다 내 마음과 두 사람의 대화로 정하세요.',
+     '관계를 정리할지 묻는 질문이네요. 카드는 한쪽으로 기울지 않았어요. 서운한 점을 먼저 솔직하게 이야기해 보세요.',
+     '관계를 정리할지 묻는 질문이네요. 지금은 서둘러 결정하지 말고, 마음이 가라앉은 뒤 다시 생각해 보세요.', 'breakup'],
     [/연락|답장|문자|카톡|전화|메시지/,
      '연락을 기다리는 마음이네요. 카드 흐름은 좋아요. 가벼운 안부로 먼저 말을 걸어 보세요.',
      '연락을 기다리는 마음이네요. 지금은 상대의 속도를 지켜보세요.',
@@ -363,9 +367,9 @@
     return '이 질문에 뽑힌 카드는 한쪽으로 기울지 않았어요.';
   }
 
-  var MENU_OF = { contact: 'love', love: 'love', money: 'money', work: 'yesno', exam: 'yesno',
+  var MENU_OF = { contact: 'love', love: 'love', breakup: 'love', money: 'money', work: 'yesno', exam: 'yesno',
                   home: 'yesno', travel: 'yesno', health: 'safe', baby: 'safe' };
-  var TOPIC_LABEL = { contact: '연락', love: '연애', money: '돈', work: '일·진로', exam: '시험',
+  var TOPIC_LABEL = { contact: '연락', love: '연애', breakup: '관계 정리', money: '돈', work: '일·진로', exam: '시험',
                       home: '집·계약', travel: '여행', health: '건강', baby: '임신·출산' };
   var MENU_LABEL = { today: '오늘의 타로', love: '연애 타로', money: '재물 타로', yesno: 'YES/NO 타로' };
   function topicOf(q) {
@@ -407,7 +411,7 @@
     if (btn) btn.addEventListener('click', function () { selectMenu(target); syncTopicHint(); });
   }
 
-  var menu = 'today', drawn = [], flipped = [], question = '';
+  var menu = 'today', drawn = [], flipped = [], question = '', questionUsed = false;
   var spreadPool = [], picked = [], autoFlipTimers = [], keyboardNav = false, resultTimer = null;
   function clearAutoFlip() {
     autoFlipTimers.forEach(clearTimeout); autoFlipTimers = [];
@@ -1225,7 +1229,12 @@
     /* 현재·미래(오늘은 낮·저녁)에 무게를 둔 총점 하나로 결론을 정해요 */
     var total = scores[0] + scores[1] * 2 + scores[2] * 2;
     var verdict;
-    if (menu === 'love') {
+    if (menu === 'love' && topicOf(question) === 'breakup') {
+      verdict = total >= 5 ? '마음 가는 쪽으로 정리해도 괜찮은 흐름이에요. 결정은 직접 대화로 매듭지으세요.'
+        : total >= 1 ? '서두르지 말고 서운한 점부터 솔직하게 이야기해 보세요.'
+        : total >= -3 ? '지금은 결정을 미루고 마음이 가라앉을 때까지 기다리세요.'
+        : '감정이 큰 때예요. 바로 끝내기보다 하루 이틀 쉬고 다시 생각하세요.';
+    } else if (menu === 'love') {
       verdict = total >= 5 ? '지금 다가가기 좋은 흐름이에요. 솔직하게 표현해 보세요.'
         : total >= 1 ? '조심스럽게 다가가세요. 가벼운 연락부터 시작하세요.'
         : total >= -3 ? '지금은 기다리며 상대 마음을 확인하세요.'
@@ -1292,7 +1301,7 @@
       '<a class="btn ghost full tarot-next-btn" href="#form">🌅 내 2027년 운세 보기</a>';
     shop.parentNode.insertBefore(box, shop.nextSibling);
     $('tarotNextLove').addEventListener('click', function () {
-      selectMenu(nextMenu);
+      selectMenu(nextMenu, nextMenu === 'yesno');
       $('tarot').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
@@ -1457,6 +1466,7 @@
   function startDraw() {
     clearAutoFlip();
     question = $('tarotQuestion').value.trim();
+    questionUsed = !!question;
     var safe0 = safetyLine(question);
     if (safe0 && safe0.crisis) {
       drawn = []; flipped = []; picked = []; spreadPool = [];
@@ -1494,8 +1504,11 @@
     syncActionButtons();
     $('tarotSpread').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  function selectMenu(key) {
+  function selectMenu(key, keepQuestion) {
     clearAutoFlip();
+    if (questionUsed && !keepQuestion && key !== menu && $('tarotQuestion')) {
+      $('tarotQuestion').value = ''; question = ''; questionUsed = false;
+    }
     menu = key;
     document.querySelectorAll('.tarot-menu').forEach(function (b) {
       var on = b.dataset.menu === key;
@@ -1545,6 +1558,7 @@
     var scores = drawn.map(polarity);
     var total = scores[0] + scores[1] * 2 + scores[2] * 2;
     var tier = total >= 5 ? 0 : total >= 1 ? 1 : total >= -3 ? 2 : 3;
+    if (menu === 'love' && topicOf(question) === 'breakup') return ['정리해도 괜찮아요', '먼저 대화해 보세요', '결정은 미루세요', '하루 쉬고 정하세요'][tier];
     if (menu === 'love') return ['다가가도 좋아요', '조심스럽게 다가가요', '기다리며 확인해요', '거리를 두세요'][tier];
     if (menu === 'money') return ['돈 흐름이 좋아요', '계획 지출은 괜찮아요', '큰 지출은 미루세요', '지갑을 닫으세요'][tier];
     return ['오늘은 흐름이 좋은 날', '오늘은 무난하게 풀리는 날', '오늘은 조심하며 가는 날', '오늘은 쉬어 가는 날'][tier];

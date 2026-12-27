@@ -2546,3 +2546,22 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .insta-ic{flex:0 0 20px;width:20px;height:20px;border-radius:6px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);position:relative}
 .insta-ic::before{content:"";position:absolute;inset:4px;border:2px solid #fff;border-radius:50%}
 .insta-ic::after{content:"";position:absolute;top:3px;right:3px;width:3px;height:3px;border-radius:50%;background:#fff}
+
+/* zzz108 베타 테스트 반영 */
+/* 1 휴대폰에서 결과 바로가기 버튼이 화면을 가리지 않게: 결과 맨 위에 한 번만 보여요 */
+@media(max-width:760px){
+  #result .jump{position:static!important;top:auto!important;box-shadow:none!important}
+  #result .sec{scroll-margin-top:72px!important}
+}
+/* 2 결과 길이 줄이기: 장점 3가지는 한 줄, 미래 배우자 사진은 작게 */
+@media(max-width:760px){
+  .five-strengths{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:12px 0!important}
+  .five-strengths li{min-height:0!important;padding:8px 6px!important;gap:6px!important;justify-content:center;flex-direction:column;text-align:center}
+  .five-strengths li b{flex:0 0 22px!important;width:22px!important;height:22px!important;font-size:12px!important}
+  .five-strengths span{font-size:13.5px!important;line-height:1.35!important;word-break:keep-all}
+}
+.spouse-top .spouse-photo{width:min(62%,240px)!important}
+.spouse-alts .spouse-card{display:flex!important;gap:12px;align-items:flex-start}
+.spouse-alts .spouse-photo{flex:0 0 92px!important;width:92px!important;margin:0!important}
+.spouse-alts .spouse-card h3{font-size:17px!important;margin:2px 0 6px!important}
+.spouse-alts .spouse-card p{font-size:14px;margin:3px 0}
