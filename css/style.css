@@ -2518,3 +2518,9 @@ footer .wrap{padding-left:8px!important;padding-right:8px!important}
 .match-cal-row{display:flex;align-items:center;gap:10px;margin-top:8px}
 .match-cal-row select{min-height:48px;flex:0 0 auto}
 .match-cal-row .check{min-height:48px;display:inline-flex;align-items:center;gap:6px}
+
+/* 캐치셀 제휴 카드 (zzz104): 쿠팡 그리드 한 자리 교체, 광고 총량 유지 */
+.ad-slot{min-width:0;display:flex;flex-direction:column}
+.ad-slot>a{flex:1}
+.cs-card small{display:block;margin:6px 0 8px;font-size:14px;line-height:1.55;color:var(--mute);word-break:keep-all}
+.cs-card span{color:#ffb59d!important}

@@ -79,6 +79,18 @@ window.SITE_CONFIG = {
         { title: '수면 안대 · 베개', art: 'mask', keyword: '수면 안대', desc: '깊은 잠으로 충전', url: 'https://link.coupang.com/a/jKBBCSemwC', image: 'https://images.pexels.com/photos/9832083/pexels-photo-9832083.jpeg?auto=compress&cs=tinysrgb&w=360' }
       ]
     }
+  },
+
+  // 캐치셀 제휴 (2026-12-27 가입, 마이링크). 쿠팡과 별도 링크·별도 고지.
+  // 광고 총량을 늘리지 않기 위해 메인 쿠팡 그리드 한 자리를 이 카드로 교체해요.
+  catchsell: {
+    disclosure: '이 링크를 통해 구매하시면 캐치셀 제휴 활동으로 일정액의 수수료를 제공받습니다.',
+    myLink: 'https://catchsell.co.kr/@sjm2ng9s9b',
+    products: [
+      { title: '워시테라피 캡슐세제 100개', price: '9,900원' },
+      { title: '자유시간 보조배터리', price: '9,900원' },
+      { title: '사부자 프리미엄 한우 육포', price: '3,990원' }
+    ]
   }
 };
 
