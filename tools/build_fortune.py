@@ -251,6 +251,7 @@ def page(k, d):
     {faq}
     <p>띠 운세는 큰 흐름이에요. 내 생년월일시로 사주팔자·오행·10년 흐름까지 보면 같은 {name}라도 훨씬 정확해요.</p>
     <a class="btn full" href="../#form">가입 없이 내 사주 바로 보기</a>
+    <a class="btn ghost full" href="../newyear.html" style="margin-top:10px">내 생일로 보는 2027 신년운세 · 열두 달 →</a>
     <button class="btn ghost full" type="button" data-share-page data-title="{year}년 {name} 운세" data-text="{year}년 {name} 운세, 너도 봐봐 🔮" data-url="{site}fortune/{year}-{slug}.html?utm_source=share&amp;utm_medium=fortune&amp;utm_campaign={year}-{slug}" style="margin-top:10px">친구에게 {name} 운세 공유하기</button>
     <a class="btn ghost full" href="../#matchForm" style="margin-top:10px">두 사람 궁합 보기</a>
   </section>
@@ -321,6 +322,7 @@ def index_page(data):
     <p>{year}년은 붉은 양의 해, 정미년이에요. 정(丁)은 촛불 같은 불, 미(未)는 여름 끝의 마른 흙이라, 따뜻한 열정이 현실의 결실로 이어지는 해로 봐요. 사주에서 새해는 양력 2월 4일 무렵 입춘부터 시작해요.</p>
     <div class="zgrid">{cards}</div>
     <a class="btn full" href="../#form" style="margin-top:16px">가입 없이 내 사주 바로 보기</a>
+    <a class="btn ghost full" href="../newyear.html" style="margin-top:10px">내 생일로 보는 2027 신년운세 · 열두 달 →</a>
     <button class="btn ghost full" type="button" data-share-page data-title="{year}년 띠별 운세" data-text="{year}년 내 띠 운세, 너도 봐봐 🔮" data-url="{site}fortune/?utm_source=share&amp;utm_medium=fortune&amp;utm_campaign={year}-zodiac" style="margin-top:10px">친구에게 띠별 운세 공유하기</button>
   </section>
 </main>
