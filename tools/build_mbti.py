@@ -23,7 +23,7 @@ open(ROOT + '/js/mbti-data.js', 'w', encoding='utf-8').write(
     '/* 사주 MBTI 16유형 (tools/build_mbti.py로 만들어요. 직접 고치지 말고 tools/mbti_types.py를 고치세요) */\n'
     'window.SAJU_MBTI = ' + json.dumps(data, ensure_ascii=False, indent=1) + ';\n')
 
-def head(title, desc, url, img, prefix=''):
+def head(title, desc, url, img, prefix='', ld=''):
     return f'''<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -51,7 +51,7 @@ def head(title, desc, url, img, prefix=''):
 <link rel="icon" type="image/png" sizes="192x192" href="{prefix}icons/icon-192.png">
 <link rel="stylesheet" href="{prefix}fonts/fonts.css?v={V}">
 <link rel="stylesheet" href="{prefix}css/style.css?v={V}">
-</head>
+{ld}</head>
 <body class="almanac">
 <header class="top">
   <div class="wrap">
@@ -83,9 +83,11 @@ def tail(scripts, prefix=''):
 hours = ''.join(f'<option value="{h}">{h}시 ({"밤 12시" if h == 0 else ("오전 " + str(h) + "시") if h < 12 else "낮 12시" if h == 12 else "오후 " + str(h - 12) + "시"})</option>' for h in range(24))
 type_opts = ''.join(f'<option value="{c}">{c} · {E(v["name"])}</option>' for c, v in data.items())
 
+MBTI_LD = open(ROOT + '/mbti.html', encoding='utf-8').read().split('<script type="application/ld+json">')[1].split('</script>')[0] if '<script type="application/ld+json">' in open(ROOT + '/mbti.html', encoding='utf-8').read() else ''
+MBTI_LD = ('<script type="application/ld+json">' + MBTI_LD + '</script>\n') if MBTI_LD else ''
 main = head('사주로 보는 내 MBTI | 16유형 성격 테스트 - 사플릭스',
             '생년월일과 태어난 시로 보는 사주 MBTI 16유형. 내 유형, 실제 MBTI와 비교, 친구 궁합까지 무료로 봐요.',
-            SITE + '/mbti.html', SITE + '/mbti/og/infj.jpg') + f'''
+            SITE + '/mbti.html', SITE + '/mbti/og/infj.jpg', ld=MBTI_LD) + f'''
 <main>
 <section class="wrap" style="padding-top:26px">
   <div class="sec mbti-sec">
@@ -148,7 +150,7 @@ main = head('사주로 보는 내 MBTI | 16유형 성격 테스트 - 사플릭�
   </div>
 </section>
 </main>
-''' + tail(['js/data.js', 'js/vendor/korean-lunar-calendar.min.js', 'js/saju.js', 'js/config.js', 'js/kshare.js', 'js/mbti-data.js', 'js/mbti.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js'])
+''' + tail(['js/data.js', 'js/vendor/korean-lunar-calendar.min.js', 'js/saju.js', 'js/config.js', 'js/kshare.js', 'js/mbti-data.js', 'js/mbti.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js', 'js/big-text.js'])
 open(ROOT + '/mbti.html', 'w', encoding='utf-8').write(main)
 
 os.makedirs(ROOT + '/mbti', exist_ok=True)
@@ -173,6 +175,6 @@ for code, v in data.items():
   </div>
 </section>
 </main>
-''' + tail(['js/config.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js'], '../')
+''' + tail(['js/config.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js', 'js/big-text.js'], '../')
     open(f'{ROOT}/mbti/{low}.html', 'w', encoding='utf-8').write(page)
 print('ok')
