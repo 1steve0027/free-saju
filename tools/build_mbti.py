@@ -175,6 +175,6 @@ for code, v in data.items():
   </div>
 </section>
 </main>
-''' + tail(['js/config.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js', 'js/big-text.js'], '../')
+''' + tail(['js/config.js', 'js/analytics.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js', 'js/big-text.js'], '../')
     open(f'{ROOT}/mbti/{low}.html', 'w', encoding='utf-8').write(page)
 print('ok')

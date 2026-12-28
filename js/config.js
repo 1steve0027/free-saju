@@ -21,7 +21,7 @@ window.SITE_CONFIG = {
   kakaoJsKey: 'a040ad07d49a4ecc4653dd9ed58e896b',
 
   // 구글 애널리틱스 4 측정 ID (예: 'G-ABC123XYZ'). 넣으면 방문자 통계가 켜져요. 비워 두면 꺼져 있어요.
-  ga4Id: '',
+  ga4Id: 'G-Q3VE212F2T',
 
   coupang: {
     // 쿠팡 파트너스 필수 고지 문구 (지우지 마세요)
