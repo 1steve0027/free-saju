@@ -520,7 +520,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz116" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz117" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -909,7 +909,7 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     var cs = C.catchsell || {};
-    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261228zzz116" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261228zzz117" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
     $('products').innerHTML = items.slice(0, 1).map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요' + (it.desc ? ' · ' + it.desc : ''));
     }).join('') + csCard;

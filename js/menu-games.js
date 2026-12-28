@@ -25,12 +25,12 @@
   }
   /* 큰 메뉴 6개 + 눌러서 펼치는 서브 메뉴 (어르신도 보기 쉽게 큰 글씨) */
   var MENU_GROUPS = [
-    ['🔮', '사주', [['/#form', '내 사주팔자'], ['/#form', '2027 신년운세'], ['/#form', '오늘의 운세'], ['/fortune/', '2027 띠별 운세'], ['/fortune/ipchun-2027.html', '2027 입춘, 띠 바뀌는 시각']]],
-    ['💗', '궁합', [['/#matchForm', '두 사람 사주 궁합'], ['/tti.html', '띠 궁합'], ['/group.html', '단톡방 띠 배치도'], ['/#spouseFace', '미래 남편·부인 얼굴']]],
-    ['🃏', '타로', [['/?tarot=today#tarot', '오늘의 타로'], ['/?tarot=love#tarot', '연애 타로'], ['/?tarot=money#tarot', '재물 타로'], ['/?tarot=yesno#tarot', 'YES / NO 타로']]],
-    ['🏆', '이상형 월드컵', [['/#worldcup', '월드컵 골라서 하기 (163개)']]],
-    ['🧩', '성격 테스트', [['/mbti.html', '사주로 보는 내 MBTI (16유형)']]],
-    ['⚖️', '심리 테스트', [['/psych.html?t=love', '연애할 때 나는 어떤 사람?'], ['/psych.html?t=money', '돈 쓰는 습관으로 보는 나'], ['/psych.html?t=rest', '지친 날, 나를 채우는 방법'], ['/psych.html?t=friend', '친구들 사이에서 나는?'], ['/psych.html?t=stress', '스트레스 받을 때 나의 모습'], ['/#balance', '밸런스 게임 (둘 중 하나)']]]
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>', '사주', [['/#form', '내 사주팔자'], ['/#form', '2027 신년운세'], ['/#form', '오늘의 운세'], ['/fortune/', '2027 띠별 운세'], ['/fortune/ipchun-2027.html', '2027 입춘, 띠 바뀌는 시각']]],
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>', '궁합', [['/#matchForm', '두 사람 사주 궁합'], ['/tti.html', '띠 궁합'], ['/group.html', '단톡방 띠 배치도'], ['/#spouseFace', '미래 남편·부인 얼굴']]],
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8.5l1 2.1 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"/></svg>', '타로', [['/?tarot=today#tarot', '오늘의 타로'], ['/?tarot=love#tarot', '연애 타로'], ['/?tarot=money#tarot', '재물 타로'], ['/?tarot=yesno#tarot', 'YES / NO 타로']]],
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg>', '이상형 월드컵', [['/#worldcup', '월드컵 골라서 하기 (163개)']]],
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>', '성격 테스트', [['/mbti.html', '사주로 보는 내 MBTI (16유형)']]],
+    ['<svg class="aic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8M12 14h.01"/></svg>', '심리 테스트', [['/psych.html?t=love', '연애할 때 나는 어떤 사람?'], ['/psych.html?t=money', '돈 쓰는 습관으로 보는 나'], ['/psych.html?t=rest', '지친 날, 나를 채우는 방법'], ['/psych.html?t=friend', '친구들 사이에서 나는?'], ['/psych.html?t=stress', '스트레스 받을 때 나의 모습'], ['/#balance', '밸런스 게임 (둘 중 하나)']]]
   ];
   var menuList = sideMenu && sideMenu.querySelector('.side-menu-list');
   if (menuList) {
@@ -1175,4 +1175,19 @@
   window.addEventListener('resize', pick);
   setTimeout(pick, 300);
   pick();
+})();
+
+/* 결과 바로 아래 공유 버튼 세 개: 아래쪽 공유 칸의 같은 버튼을 눌러요 (zzz117) */
+(function () {
+  var row = document.getElementById('quickShare');
+  if (!row) return;
+  row.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-qs]');
+    if (!b) return;
+    var t = document.getElementById(b.getAttribute('data-qs'));
+    if (!t) return;
+    t.click();
+    var src = document.getElementById('toast'), out = document.getElementById('quickToast');
+    if (src && out) setTimeout(function () { out.textContent = src.textContent; }, 400);
+  });
 })();
