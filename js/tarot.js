@@ -1694,6 +1694,7 @@
       if (!drawn.length) return;
       var fallback = function () {
       var text = shareText();
+      if (window.SAFLEX_FALLBACK_SHARE) { window.SAFLEX_FALLBACK_SHARE(shareTitle(), text, TAROT_SHARE_URL); return; }
       if (IS_PHONE) {
         copyText(text, function () {}, function () {});
         toast('카카오톡 공유 화면을 여는 중이에요. 안 열리면 복사된 내용을 붙여넣어 주세요.');

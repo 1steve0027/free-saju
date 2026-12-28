@@ -99,7 +99,7 @@
           try {
             window.Kakao.Share.sendDefault({
               objectType: 'feed',
-              content: { title: cur.title + ' · ' + R[1], description: R[2] + ' 너는 뭐 나와?', imageUrl: SITE + '/og-balance.jpg', link: { mobileWebUrl: shareUrl(r), webUrl: shareUrl(r) } },
+              content: { title: cur.title + ' · ' + R[1], description: R[2] + ' 너는 뭐 나와?', imageUrl: SITE + '/og-psych.jpg', imageWidth: 1200, imageHeight: 630, link: { mobileWebUrl: shareUrl(r), webUrl: shareUrl(r) } },
               buttons: [{ title: '나도 해보기', link: { mobileWebUrl: SITE + '/psych.html?t=' + cur.id + '&utm_source=kakao', webUrl: SITE + '/psych.html?t=' + cur.id + '&utm_source=kakao' } }]
             });
             return;

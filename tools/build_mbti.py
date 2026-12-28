@@ -148,7 +148,7 @@ main = head('사주로 보는 내 MBTI | 16유형 성격 테스트 - 사플릭�
   </div>
 </section>
 </main>
-''' + tail(['js/data.js', 'js/vendor/korean-lunar-calendar.min.js', 'js/saju.js', 'js/config.js', 'js/mbti-data.js', 'js/mbti.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js'])
+''' + tail(['js/data.js', 'js/vendor/korean-lunar-calendar.min.js', 'js/saju.js', 'js/config.js', 'js/kshare.js', 'js/mbti-data.js', 'js/mbti.js', 'js/menu-games.js', 'js/ref-stats.js', 'js/visitor-counter.js'])
 open(ROOT + '/mbti.html', 'w', encoding='utf-8').write(main)
 
 os.makedirs(ROOT + '/mbti', exist_ok=True)

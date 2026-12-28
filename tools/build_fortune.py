@@ -265,6 +265,7 @@ def page(k, d):
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
 <script defer src="../js/config.js?v={cssv}"></script>
+<script defer src="../js/kshare.js?v={cssv}"></script>
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
@@ -327,6 +328,7 @@ def index_page(data):
 </section>
 <footer><div class="wrap"><p>재미로 보는 운세예요. 중요한 결정은 전문가와 상의하세요.</p><p><a href="../privacy.html">개인정보처리방침</a> · <a href="../terms.html">이용약관</a></p><p><a href="../admin.html">관리자</a></p></div></footer>
 <script defer src="../js/config.js?v={cssv}"></script>
+<script defer src="../js/kshare.js?v={cssv}"></script>
 <script defer src="../js/coupang-apply.js?v={cssv}"></script>
 <script defer src="../js/menu-games.js?v={cssv}"></script>
 <script defer src="../js/ref-stats.js?v={cssv}"></script>
