@@ -180,6 +180,7 @@
     var r;
     try { r = S.calc(o); } catch (e) { fail(e.message, 'birth8'); return; }
     function showResult() {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_result', { from_click: !!fromClick });
       last = { o: o, r: r };
       render(o, r);
       $('result').hidden = false;
@@ -520,7 +521,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261229zzz120" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261230zzz121" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -756,8 +757,12 @@
     $('yearTitle').textContent = yearSc <= 2 ? '천천히 다지며 가는 해예요' : yearSc === 3 ? (midYear ? midYear[0] : '하던 일을 이어 가는 해') + '예요' : (YD.title || G.title) + '예요';
     var extra = '';
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch];
-    if (counts[ye] === 0 || counts[be] === 0) extra = ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
-    else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
+    if (counts[ye] === 0 || counts[be] === 0) extra = yearSc <= 2
+      ? ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어오지만, 서두르지 않고 천천히 받아들이는 편이 좋아요.'
+      : ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
+    else if (counts[ye] >= 3 || counts[be] >= 3) extra = yearSc >= 4
+      ? ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니, 좋은 흐름 속에서도 속도만 조절하면 돼요.'
+      : ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
     var lowYear = LOW_YEAR[g];
     var yearMain = yearSc <= 2
       ? (minor ? (LOW_YEAR_MINOR[g] || '새로 벌이기보다 하던 공부를 지키고, 몸과 마음을 먼저 챙기세요.') : (lowYear ? lowYear[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'))
@@ -826,10 +831,11 @@
     $('months').onclick = function (e) { var b = e.target.closest('button'); if (b) show(+b.dataset.i); };
     var best = 0;
     monthData.forEach(function (d, i) { if (d.sc > monthData[best].sc) best = i; });
-    var now = new Date();
-    if ($('monthHint')) $('monthHint').textContent = '흐름이 가장 좋은 달(' + monthData[best].m + '월)부터 보여 드려요. 달을 누르면 풀이가 바뀌어요.';
-    show(best);
-    setFoldCore('r-months', '가장 좋은 달: ' + monthData.filter(function (d) { return d.sc === monthData[best].sc; }).slice(0, 3).map(function (d) { return d.m + '월'; }).join('·'));
+    var _t = todayKST();
+    var focus = _t.y < Y ? 0 : _t.y > Y ? 11 : _t.m - 1;
+    if ($('monthHint')) $('monthHint').textContent = (_t.y === Y ? '이번 달(' : '가장 가까운 달(') + monthData[focus].m + '월)부터 보여 드려요. 흐름이 가장 좋은 달은 ' + monthData[best].m + '월이에요. 달을 누르면 풀이가 바뀌어요.';
+    show(focus);
+    setFoldCore('r-months', (_t.y === Y ? '이번 달: ' : '가장 가까운 달: ') + monthData[focus].m + '월 · 가장 좋은 달: ' + monthData.filter(function (d) { return d.sc === monthData[best].sc; }).slice(0, 3).map(function (d) { return d.m + '월'; }).join('·'));
   }
 
   var GOD_EASY = { '비견': '내 힘', '겁재': '경쟁', '식신': '재능', '상관': '표현', '편재': '기회', '정재': '결실', '편관': '책임', '정관': '자리·명예', '편인': '배움·탐구', '정인': '배움·도움' };
@@ -909,7 +915,7 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     var cs = C.catchsell || {};
-    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261229zzz120" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261230zzz121" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
     $('products').innerHTML = items.slice(0, 1).map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요');
     }).join('') + csCard;
@@ -986,6 +992,7 @@
   ['calS', 'calL', 'leap'].forEach(function (id) { $(id).addEventListener('change', syncBirthPreview); });
   $('sajuForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_submit', {});
     run(readForm(), true, null, true);
   });
   // 생년월일 숫자 8자리 빠른 입력 ↔ 연/월/일 선택 동기화

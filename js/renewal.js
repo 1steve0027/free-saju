@@ -59,7 +59,7 @@
     /* '2027-1-10'과 '2027-1-9'는 글자로 비교하면 순서가 틀려서 숫자로 바꿔 비교해요 */
     var dayNum = function (s) { var p = String(s).split('-'); return p[0] * 10000 + p[1] * 100 + (+p[2]); };
     if (due && dayNum(due) <= dayNum(kstDate(0))) {
-      banner.innerHTML = '📅 7일이 지났어요! <a href="#tarot">연애타로 이어서 보기 →</a> '
+      banner.innerHTML = '📅 7일이 지났어요! <a href="#form">내 사주 이어서 보기 →</a> '
         + '<button type="button" id="revisitDone">닫기</button>';
       banner.hidden = false;
       var done = $('revisitDone');
@@ -76,16 +76,23 @@
     monthlyBtn.addEventListener('click', function () {
       var now = new Date(Date.now() + 9 * 3600000);
       var y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
-      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//free-saju//KO'];
+      /* 이미 지난 달 1일부터 넣지 않아요. 1일 오전 9시가 지났으면 다음 달부터예요. */
+      if (now.getUTCDate() > 1 || (now.getUTCDate() === 1 && now.getUTCHours() >= 9)) m += 1;
+      var d0 = new Date();
+      var dtstamp = d0.getUTCFullYear() + ('0' + (d0.getUTCMonth() + 1)).slice(-2) + ('0' + d0.getUTCDate()).slice(-2) + 'T' + ('0' + d0.getUTCHours()).slice(-2) + ('0' + d0.getUTCMinutes()).slice(-2) + ('0' + d0.getUTCSeconds()).slice(-2) + 'Z';
+      var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//free-saju//KO',
+        'BEGIN:VTIMEZONE', 'TZID:Asia/Seoul', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0900', 'TZOFFSETTO:+0900', 'TZNAME:KST', 'END:STANDARD', 'END:VTIMEZONE'];
       for (var i = 0; i < 12; i++) {
         var mm = m + i, yy = y + Math.floor((mm - 1) / 12); mm = (mm - 1) % 12 + 1;
         var stamp = yy + ('0' + mm).slice(-2) + '01T090000';
         lines.push('BEGIN:VEVENT', 'UID:monthly-' + yy + ('0' + mm).slice(-2) + '@free-saju.kro.kr',
-          'DTSTAMP:' + stamp, 'DTSTART;TZID=Asia/Seoul:' + stamp,
+          'DTSTAMP:' + dtstamp, 'DTSTART;TZID=Asia/Seoul:' + stamp, 'DTEND;TZID=Asia/Seoul:' + yy + ('0' + mm).slice(-2) + '01T091500',
           'SUMMARY:이번 달 내 운세 확인하기',
           'DESCRIPTION:사플릭스에서 이번 달 흐름과 오늘 운세를 확인해 보세요. https://free-saju.kro.kr/',
+          'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:이번 달 내 운세 확인하기', 'TRIGGER:PT0S', 'END:VALARM',
           'END:VEVENT');
       }
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('monthly_alarm_download', {});
       lines.push('END:VCALENDAR');
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));

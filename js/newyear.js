@@ -183,8 +183,12 @@
     var mid = MID_YEAR[g], low = LOW_YEAR[g];
     var title = sc <= 2 ? '천천히 다지며 가는 해' : sc === 3 ? (mid ? mid[0] : '하던 일을 이어 가는 해') : (YD.title || G.title);
     var ye = stemEl(yp.stem), be = S.BRANCH_ELEMENT[yp.branch], extra = '';
-    if (counts[ye] === 0 || counts[be] === 0) extra = ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
-    else if (counts[ye] >= 3 || counts[be] >= 3) extra = ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
+    if (counts[ye] === 0 || counts[be] === 0) extra = sc <= 2
+      ? ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어오지만, 서두르지 않고 천천히 받아들이는 편이 좋아요.'
+      : ' 부족했던 ' + EL_NAME[counts[ye] === 0 ? ye : be] + ' 기운이 들어와 빈자리를 채워 줘요.';
+    else if (counts[ye] >= 3 || counts[be] >= 3) extra = sc >= 4
+      ? ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니, 좋은 흐름 속에서도 속도만 조절하면 돼요.'
+      : ' 이미 강한 ' + EL_NAME[counts[ye] >= 3 ? ye : be] + ' 기운이 더해지니 무리하지 말고 쉬어 가세요.';
     var main = sc <= 2
       ? (minor ? (LOW_YEAR_MINOR[g] || '새로 벌이기보다 하던 공부를 지키고, 몸과 마음을 먼저 챙기세요.') : (low ? low[0] : '새로 벌이기보다 하던 일을 지키고, 큰 결정과 지출은 한 번 더 확인하세요.'))
       : sc === 3 ? '점검할 것은 점검하고, 잘되는 일에 힘을 모으는 해예요.'
@@ -196,11 +200,14 @@
       : ['큰 지출과 투자는 미루고, 지출을 기록하며 지키는 쪽이 좋아요.', '서운함을 쌓아 두지 말고 그때그때 말로 풀어 주세요. 급한 결정은 미루세요.', '새로 벌이기보다 맡은 일을 지키며 실력을 다지는 편이 좋아요.', '과로 신호를 무시하지 마세요. 쉬는 날을 달력에 먼저 적어 두세요.'];
     var topics = sc <= 2 ? (!minor && low ? low[1] : lowTopics) : sc === 3 && mid ? mid.slice(1) : [YD.money, YD.love, YD.work, YD.health];
     var heavy = counts[ye] >= 3 || counts[be] >= 3;
+    var areaScores = [areaScore(sc, g, 'money'), areaScore(sc, g, 'love'), areaScore(sc, g, 'work'), areaScore(sc, g, 'health', heavy)];
+    /* 분야 별점이 낮은데 긍정 문구가 붙어 서로 어긋나지 않게 해요 */
+    topics = topics.map(function (t, i) { return areaScores[i] <= 2 ? lowTopics[i] : t; });
     var areas = [
-      [minor ? '용돈' : '재물', areaScore(sc, g, 'money'), topics[0]],
-      [minor ? '친구' : '연애', areaScore(sc, g, 'love'), topics[1]],
-      [minor ? '학업' : '직업', areaScore(sc, g, 'work'), topics[2]],
-      ['건강', areaScore(sc, g, 'health', heavy), topics[3]]
+      [minor ? '용돈' : '재물', areaScores[0], topics[0]],
+      [minor ? '친구' : '연애', areaScores[1], topics[1]],
+      [minor ? '학업' : '직업', areaScores[2], topics[2]],
+      ['건강', areaScores[3], topics[3]]
     ];
     var months = [];
     for (var m = 1; m <= 12; m++) {
@@ -240,8 +247,9 @@
     $('nyAreas').innerHTML = o.areas.map(function (a) {
       return '<div class="ny-area"><div class="ny-area-h"><b>' + a[0] + '</b><span>' + stars(a[1]) + '</span></div><p>' + esc(a[2] || '') + '</p></div>';
     }).join('');
+    var _t = todayKST(), focusM = _t.y < Y ? 1 : _t.y > Y ? 12 : _t.m;
     $('nyMonths').innerHTML = o.months.map(function (d) {
-      return '<li class="ny-m s' + d.sc + '"><div class="ny-m-h"><b>' + d.m + '월</b><span class="ny-m-gz">' + gzKo(d.p) + '월</span><span class="ny-m-st" aria-label="별 ' + d.sc + '개">' + stars(d.sc) + '</span></div><p><strong>' + esc(d.title) + '</strong> ' + esc(d.text) + '</p></li>';
+      return '<li class="ny-m s' + d.sc + (d.m === focusM ? ' is-focus' : '') + '"><div class="ny-m-h"><b>' + d.m + '월' + (d.m === focusM ? ' · 지금 볼 달' : '') + '</b><span class="ny-m-gz">' + gzKo(d.p) + '월</span><span class="ny-m-st" aria-label="별 ' + d.sc + '개">' + stars(d.sc) + '</span></div><p><strong>' + esc(d.title) + '</strong> ' + esc(d.text) + '</p></li>';
     }).join('');
     var bm = o.best.length ? o.best.map(function (x) { return x.m + '월'; }).join(', ') : '';
     var cm = o.careful.length ? o.careful.map(function (x) { return x.m + '월'; }).join(', ') : '';
@@ -251,28 +259,42 @@
     $('nyLuck').innerHTML = '<p class="hint">내 사주에서 가장 약한 ' + o.weakName + ' 기운을 채워 주는 것들이에요.</p>' +
       '<dl><div><dt>행운의 색</dt><dd>' + L.color + '</dd></div><div><dt>행운의 숫자</dt><dd>' + L.num + '</dd></div><div><dt>좋은 방향</dt><dd>' + L.dir + '</dd></div><div><dt>곁에 두면 좋은 것</dt><dd>' + L.item + '</dd></div><div><dt>올해 들일 습관</dt><dd>' + L.act + '</dd></div></dl>';
     var sj = o.samjae, st = '';
-    if (sj && sj.now) st = '<b>' + o.animal + '띠는 올해 ' + sj.now + '예요.</b> ' + SAMJAE_TEXT[sj.now];
-    else if (sj && sj.next) st = '<b>' + o.animal + '띠는 올해 삼재가 아니에요.</b> ' + (Y + 1) + '년부터 들삼재가 시작되니 올해 미리 큰일을 정리해 두면 좋아요.';
-    else st = '<b>' + o.animal + '띠는 올해 삼재가 아니에요.</b> 마음 편히 계획을 세워도 되는 해예요.';
+    if (sj && sj.now) st = '<b>' + o.animal + '띠는 ' + Y + '년 ' + sj.now + '예요.</b> ' + SAMJAE_TEXT[sj.now];
+    else if (sj && sj.next) st = '<b>' + o.animal + '띠는 ' + Y + '년 삼재가 아니에요.</b> ' + (Y + 1) + '년부터 들삼재가 시작되니 ' + Y + '년에 미리 큰일을 정리해 두면 좋아요.';
+    else st = '<b>' + o.animal + '띠는 ' + Y + '년 삼재가 아니에요.</b> 마음 편히 계획을 세워도 되는 해예요.';
     $('nySamjae').innerHTML = st + (o.rel ? '<br><br>' + o.rel : '');
     $('nyResult').hidden = false;
     var hd = document.querySelector('header.top'), el = $('nyResult');
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - ((hd && hd.offsetHeight) || 60) - 10), behavior: 'auto' });
-    try { if (window.gtag) window.gtag('event', 'newyear_result', { score: o.sc }); } catch (e) {}
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_result', { score: o.sc });
   }
 
+  /* 홈에서 '기억하기'에 동의해 저장된 생일이 있으면 이 기기 안에서만 채워 줘요 */
+  (function () {
+    try {
+      var v = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null');
+      if (!v || !/^\d{8}$/.test(v.birth8 || '')) return;
+      $('nyBirth').value = v.birth8;
+      $('nyCal').value = v.calendar === 'lunar' ? 'lunar' : 'solar';
+      $('nyLeapWrap').hidden = $('nyCal').value !== 'lunar';
+      $('nyLeap').checked = !!v.leap;
+      if (v.hour !== '' && v.hour !== null && v.hour !== undefined) $('nyHour').value = String(v.hour);
+      var hint = $('nySavedHint'); if (hint) hint.hidden = false;
+    } catch (e) {}
+  })();
   $('nyCal').addEventListener('change', function () { $('nyLeapWrap').hidden = $('nyCal').value !== 'lunar'; if ($('nyCal').value !== 'lunar') $('nyLeap').checked = false; });
   $('nyForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_submit', {});
     var err = $('nyErr'); err.textContent = '';
     var b = $('nyBirth').value.replace(/\D/g, '');
-    if (b.length !== 8) { err.textContent = b.length === 6 ? '태어난 해를 네 자리로 넣어 주세요. 예) 1965년 8월 15일은 19650815' : '생년월일 8자리를 넣어 주세요. 예) 19900515'; $('nyBirth').focus(); return; }
+    if (b.length !== 8) { if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_error', { reason: 'birth_length' }); err.textContent = b.length === 6 ? '태어난 해를 네 자리로 넣어 주세요. 예) 1965년 8월 15일은 19650815' : '생년월일 8자리를 넣어 주세요. 예) 19900515'; $('nyBirth').focus(); return; }
     var y = +b.slice(0, 4), m = +b.slice(4, 6), d = +b.slice(6, 8);
     if (y < 1901 || y > new Date().getFullYear()) { err.textContent = '1901년부터 올해까지의 생년월일을 넣어 주세요.'; $('nyBirth').focus(); return; }
     var lunar = $('nyCal').value === 'lunar';
     var maxD = lunar ? 30 : new Date(y, m, 0).getDate();
     if (m < 1 || m > 12 || d < 1 || d > maxD) { err.textContent = m + '월 ' + d + '일은 없는 날짜예요. 다시 확인해 주세요.'; $('nyBirth').focus(); return; }
-    if ($('nyHour').value === '') { err.textContent = '태어난 시를 골라 주세요. 필수 입력이에요.'; $('nyHour').focus(); return; }
+    if ($('nyHour').value === '') { if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_error', { reason: 'hour_missing' }); err.textContent = '태어난 시를 골라 주세요. 필수 입력이에요.'; $('nyHour').focus(); return; }
     var r;
     try { r = S.calc({ year: y, month: m, day: d, calendar: lunar ? 'lunar' : 'solar', leap: lunar && $('nyLeap').checked, hour: +$('nyHour').value, minute: 0, lon: 127.5 }); }
     catch (x) { err.textContent = x.message || '날짜를 다시 확인해 주세요.'; return; }
@@ -294,8 +316,8 @@
   }
   function fallback() {
     if (window.SAFLEX_FALLBACK_SHARE) { window.SAFLEX_FALLBACK_SHARE(shareText(), shareText(), URL_ + '?utm_source=share'); return; }
-    if (navigator.share) { navigator.share({ title: shareText(), text: shareText(), url: URL_ }).catch(function () {}); return; }
-    copy(shareText() + '\n' + URL_);
+    if (navigator.share) { navigator.share({ title: shareText(), text: shareText(), url: URL_ + '?utm_source=share' }).catch(function () {}); return; }
+    copy(shareText() + '\n' + URL_ + '?utm_source=copy');
   }
   function loadKakao(cb) {
     if (window.Kakao && window.Kakao.Share) { try { if (!window.Kakao.isInitialized()) window.Kakao.init(C.kakaoJsKey); } catch (e) {} cb(window.Kakao.isInitialized && window.Kakao.isInitialized()); return; }
@@ -309,6 +331,7 @@
   }
   $('nyShare').addEventListener('click', function () {
     if (!last) return;
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_share', { method: 'kakao' });
     loadKakao(function (ok) {
       if (!ok) { fallback(); return; }
       try {
@@ -321,5 +344,5 @@
       } catch (e) { fallback(); }
     });
   });
-  $('nyCopy').addEventListener('click', function () { if (last) copy(shareText() + '\n' + URL_); });
+  $('nyCopy').addEventListener('click', function () { if (last) { if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_copy', {}); copy(shareText() + '\n' + URL_ + '?utm_source=copy'); } });
 })();

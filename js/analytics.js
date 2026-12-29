@@ -10,6 +10,19 @@
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag('js', new Date());
   window.gtag('config', id, { page_location: loc, anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
+  /* 단계별 이탈을 보기 위한 이벤트. 생년월일·이름 같은 입력값은 절대 넣지 않아요. */
+  window.SAFLEX_EVENT = function (name, params) {
+    try {
+      var clean = {};
+      Object.keys(params || {}).forEach(function (k) {
+        if (/birth|name|date|hour|gender/i.test(k)) return;
+        var v = params[k];
+        if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
+        else if (typeof v === 'string') clean[k] = v.slice(0, 40);
+      });
+      window.gtag('event', name, clean);
+    } catch (e) {}
+  };
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);

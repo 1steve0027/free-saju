@@ -2818,3 +2818,11 @@ a{color:var(--gold)}
 .saved-birth p{color:#fff!important}
 /* 오늘 운세의 행운 아이템 칸도 다른 칸과 같은 바탕 */
 .lucky a.lucky-link{background:#2a2a2a;border-radius:14px;text-align:center;color:#fff}
+
+/* ===== 2026-12-30 Claude 검토 버그 13건 (zzz121) ===== */
+/* 닫힌 사이드 메뉴 그림자가 왼쪽에 새어 나오지 않게 */
+.side-menu:not(.open){box-shadow:none!important;visibility:hidden}
+.side-menu.open{visibility:visible}
+/* 띠별 상단 경로가 왼쪽 끝에 붙지 않게 */
+.fpage .crumbs{padding-left:6px}
+.ny-m.is-focus{border-color:var(--gold);background:#211d13}

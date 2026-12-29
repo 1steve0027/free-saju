@@ -3,6 +3,7 @@
   'use strict';
   document.querySelectorAll('[data-share-page]').forEach(function (btn) {
     btn.addEventListener('click', function () {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('fortune_share', { page: location.pathname.split('/').pop().replace('.html','') });
       var title = btn.getAttribute('data-title') || document.title;
       var text = btn.getAttribute('data-text') || title;
       var url = btn.getAttribute('data-url') || location.href;
