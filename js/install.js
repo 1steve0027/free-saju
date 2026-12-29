@@ -102,6 +102,7 @@
 
   function tryPopup() {
     if (popupDone || !popup) return;
+    if (window.__sharedLanding) { popupDone = true; return; } /* 공유받은 결과를 가리지 않아요 */
     if (standalone || popupSuppressed() || !plainHome()) { popupDone = true; return; }
     if (otherModalOpen()) { popupDone = true; return; } /* 쿠팡 팝업 등과 겹치거나 연달아 띄우지 않음 */
     if (userBusy()) { popupDone = true; return; }       /* 입력·읽기 중이면 이번 세션은 건너뜀 */

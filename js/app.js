@@ -520,7 +520,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261228zzz119" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261229zzz120" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -893,7 +893,7 @@
         : (it.art && window.ITEM_SVG ? '<div class="pimg">' + window.ITEM_SVG(it.art, EL_KEYS[el]) + '</div>' : '');
       var sub = '<small>' + EL_NAME[el] + ' 기운을 채우려고 골랐어요' + (it.desc ? ' · ' + esc(it.desc) : '') + '</small>';
       var go = '쿠팡 가격 보기 →';
-      box.innerHTML = (i === 0 ? '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>' : '')
+      box.innerHTML = '<p class="disc cp-inline-disc">' + esc(C.coupang.disclosure) + '</p>'
         + '<a href="' + esc(it.url) + '" target="_blank" rel="sponsored nofollow noopener">'
         + '<span class="cp-inline-tag">광고 · 행운템</span>' + art
         + '<span class="cp-inline-text"><b>' + esc(it.title) + '</b>' + sub + '</span>'
@@ -909,9 +909,9 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     var cs = C.catchsell || {};
-    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261228zzz119" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261229zzz120" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
     $('products').innerHTML = items.slice(0, 1).map(function (it) {
-      return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요' + (it.desc ? ' · ' + it.desc : ''));
+      return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요');
     }).join('') + csCard;
     var cta = $('shopCta');
     if (cta) cta.hidden = true; // 첫 광고를 늦추기 위해 결과 맨 위 행운템 버튼은 띄우지 않아요
@@ -1095,6 +1095,7 @@
     e.preventDefault();
     if (t._openFold) t._openFold();
     t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (a.closest('.jump')) keepInView(t);
   });
 
   /* ---------- 쿠팡 팝업: 사주·궁합·타로 결과 버튼 클릭 시 바로 유도 ---------- */
@@ -1782,6 +1783,7 @@
     });
     try { if (!history.state || history.state.view !== 'match') history.pushState({ view: 'match' }, ''); } catch (e) {}
     box.scrollIntoView({ block: 'start' });
+    keepInView(box);
     if (!matchFromShared) openCoupangPopup('궁합 점수가 나왔어요! 행운템은?',
       ($('mName1').value.trim() || '나') + '에게 부족한 ' + EL_NAME[weak1] + ' 기운, ' + (matchCpItem ? matchCpItem.title : '행운템'), matchCpItem, 'match', 'matchResult');
     }
@@ -1793,6 +1795,23 @@
       if (!window.SAJU_LOADING) showMatchResult();
     }
   });
+
+  /* 위쪽 사진·광고가 늦게 떠서 화면이 밀리면 궁합 총점이나 결과 제목이 상단 바 뒤로 숨어요. 멈춘 뒤 자리를 다시 맞추고, 직접 움직이면 그만둬요. */
+  function keepInView(box) {
+    var moved = false, evs = ['touchstart', 'wheel', 'keydown', 'pointerdown'];
+    function stop() { moved = true; }
+    evs.forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+    [700, 1500, 2600].forEach(function (ms, i, arr) {
+      setTimeout(function () {
+        if (!moved && !box.hidden) {
+          var bar = document.querySelector('header.top') || document.querySelector('header');
+          var top = box.getBoundingClientRect().top, min = bar ? bar.getBoundingClientRect().bottom : 0;
+          if (top < min || top > min + 80) box.scrollIntoView({ block: 'start' });
+        }
+        if (i === arr.length - 1) evs.forEach(function (ev) { window.removeEventListener(ev, stop); });
+      }, ms);
+    });
+  }
 
   function syncMatchLeap() {
     $('mLeapWrap1').hidden = $('mCal1').value !== 'lunar';

@@ -56,7 +56,9 @@
   if (banner) {
     var due = null;
     try { due = localStorage.getItem(KEY); } catch (e) {}
-    if (due && due <= kstDate(0)) {
+    /* '2027-1-10'과 '2027-1-9'는 글자로 비교하면 순서가 틀려서 숫자로 바꿔 비교해요 */
+    var dayNum = function (s) { var p = String(s).split('-'); return p[0] * 10000 + p[1] * 100 + (+p[2]); };
+    if (due && dayNum(due) <= dayNum(kstDate(0))) {
       banner.innerHTML = '📅 7일이 지났어요! <a href="#tarot">연애타로 이어서 보기 →</a> '
         + '<button type="button" id="revisitDone">닫기</button>';
       banner.hidden = false;
