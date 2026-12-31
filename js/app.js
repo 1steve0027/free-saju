@@ -425,7 +425,7 @@
       cols.map(function (c) { return '<th scope="col">' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') +
       '</tr></thead><tbody><tr><th scope="row">천간</th>' + cols.map(function (c) { return cell(c[0], 'stem'); }).join('') +
       '</tr><tr><th scope="row">지지</th>' + cols.map(function (c) { return cell(c[0], 'branch'); }).join('') + '</tr></tbody></table></div>' +
-      '<p class="five-note">일주의 천간 <b>' + S.STEMS_HJ[ds] + '(' + S.STEMS_KO[ds] + ')</b>이 나를 뜻해요. ' + (r.timeKnown ? '여덟 글자를 모두 계산했어요.' : '태어난 시간을 몰라 시주는 비워 두고 여섯 글자로 풀었어요. 시간을 넣으면 표가 완성돼요.') + '</p>';
+      '<p class="five-note">일주의 천간 <b>' + S.STEMS_HJ[ds] + '(' + S.STEMS_KO[ds] + ')</b>' + josa(S.STEMS_KO[ds], '이', '가') + ' 나를 뜻해요. ' + (r.timeKnown ? '여덟 글자를 모두 계산했어요.' : '태어난 시간을 몰라 시주는 비워 두고 여섯 글자로 풀었어요. 시간을 넣으면 표가 완성돼요.') + '</p>';
 
     var strengths = info.strong.split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
     while (strengths.length < 3) strengths.push(['꾸준함', '신뢰감', '회복력'][strengths.length]);
@@ -521,7 +521,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261230zzz121" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261230zzz122" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -915,7 +915,7 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     var cs = C.catchsell || {};
-    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261230zzz121" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261230zzz122" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
     $('products').innerHTML = items.slice(0, 1).map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요');
     }).join('') + csCard;
@@ -1477,7 +1477,7 @@
     $('todayLucky').innerHTML = [['행운의 색', luckyColor], ['행운의 숫자', n], ['좋은 방향', luckyDir], ['행운 아이템', luckyItem], ['오늘의 습관', luckyHabit], ['채울 기운', EL_NAME[weakest] + '(' + S.ELEMENTS_HJ[weakest] + ')']]
       .map(function (f) {
         var inner = '<small>' + f[0] + '</small><b>' + esc(f[1]) + '</b>';
-        return f[0] === '행운 아이템' ? '<a href="#shop" class="lucky-link">' + inner + '<span>행운템 보기 →</span></a>' : '<div>' + inner + '</div>';
+        return f[0] === '행운 아이템' ? '<a href="#shop" class="lucky-link">' + inner + '<span>채울 기운 행운템 보기 →</span></a>' : '<div>' + inner + '</div>';
       }).join('');
     lastToday = { title: todayTitle, sc: sc };
     /* 97 내일 별점만 먼저 보여 주기 */
