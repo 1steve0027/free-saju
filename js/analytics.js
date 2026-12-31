@@ -23,6 +23,23 @@
       window.gtag('event', name, clean);
     } catch (e) {}
   };
+  /* 전환 1주차: 쿠팡·캐치셀 클릭을 자리별로 세요. 링크 주소·추적 코드는 보내지 않아요. */
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      var isCoupang = href.indexOf('link.coupang.com') >= 0 || a.hasAttribute('data-product') || a.classList.contains('cp-go');
+      var isCatch = href.indexOf('catchsell.co.kr') >= 0 || a.classList.contains('cs-card');
+      if (!isCoupang && !isCatch) return;
+      var sec = a.closest ? a.closest('section[id], .cp-mega-wrap, .modal, footer') : null;
+      var placement = sec ? (sec.id || (sec.className || '').split(' ')[0]) : location.pathname.split('/').pop() || 'home';
+      window.SAFLEX_EVENT(isCatch ? 'catchsell_click' : 'coupang_click', {
+        placement: String(placement).slice(0, 40),
+        product: (a.getAttribute('data-product') || '').slice(0, 40)
+      });
+    } catch (err) {}
+  }, true);
   var s = document.createElement('script');
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);

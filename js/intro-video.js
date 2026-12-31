@@ -17,6 +17,10 @@
   var leapWrap = document.getElementById('introLeapWrap');
   var leap = document.getElementById('introLeap');
   var hourSel = document.getElementById('introHour');
+  var remember = document.getElementById('introSaveBirth');
+  var savedGo = document.getElementById('introSavedGo');
+  var savedBirth = null;
+  try { savedBirth = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); if (!savedBirth || !/^\d{8}$/.test(savedBirth.birth8 || '')) savedBirth = null; } catch (e) { savedBirth = null; }
   function hourLabel(h) { var ap = h === 0 ? '밤 12시' : h < 12 ? '오전 ' + h + '시' : h === 12 ? '낮 12시' : '오후 ' + (h - 12) + '시'; return h + '시 (' + ap + ')'; }
   if (hourSel) { for (var hi = 0; hi < 24; hi++) { var ho = document.createElement('option'); ho.value = String(hi); ho.textContent = '③ ' + hourLabel(hi); hourSel.appendChild(ho); } }
   var cal = 'solar';
@@ -43,6 +47,8 @@
     calBtns.forEach(function (b) { b.disabled = !enabled; });
     if (leap) leap.disabled = !enabled;
     if (hourSel) hourSel.disabled = !enabled;
+    if (remember) remember.disabled = !enabled;
+    if (savedGo) savedGo.disabled = !enabled;
     if (go) go.disabled = !enabled;
     closeBtns.forEach(function (b) { b.hidden = !enabled; });
     if (panel) panel.setAttribute('aria-disabled', enabled ? 'false' : 'true');
@@ -55,6 +61,18 @@
     voiceChosen = false;
     voicePlayed = false;
     setInputEnabled(false);
+    if (savedBirth) {
+      cal = savedBirth.calendar === 'lunar' ? 'lunar' : 'solar';
+      calBtns.forEach(function (b) { var on = b.getAttribute('data-intro-cal') === cal; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      if (leapWrap) leapWrap.hidden = cal !== 'lunar';
+      if (leap) leap.checked = !!savedBirth.leap;
+      if (birth) birth.value = savedBirth.birth8;
+      if (savedBirth.gender) { gender = savedBirth.gender; genderBtns.forEach(function (b) { var on = b.getAttribute('data-intro-gender') === gender; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+      if (hourSel && savedBirth.hour !== '' && savedBirth.hour !== null && savedBirth.hour !== undefined) hourSel.value = String(savedBirth.hour);
+      if (remember) remember.checked = true;
+      if (savedGo) savedGo.hidden = !(savedBirth.gender && savedBirth.hour !== '' && savedBirth.hour !== null && savedBirth.hour !== undefined);
+      syncPreview();
+    }
     pop.hidden = false;
     window.__introPopupOpen = true;
     document.body.classList.add('locked');
@@ -90,6 +108,7 @@
   function chooseVoice(on) {
     if (voiceChosen) return;
     voiceChosen = true;
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('voice_choice', { voice_on: !!on, saved: !!savedBirth });
     setInputEnabled(true);
     if (voiceAsk) voiceAsk.hidden = true;
     if (soundBtn) {
@@ -106,7 +125,8 @@
       var p = video.play();
       if (p && p.catch) p.catch(function () {});
     }
-    if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
+    if (savedBirth && savedGo && !savedGo.hidden) setTimeout(function () { savedGo.focus({ preventScroll: true }); }, 120);
+    else if (birth) setTimeout(function () { birth.focus({ preventScroll: true }); }, 120);
     /* 휴대폰 뒤로 가기는 사이트를 나가지 않고 이 팝업만 닫아요 */
     try { if (!inIntroState()) history.pushState({ view: 'intro' }, ''); } catch (e) {}
   }
@@ -192,6 +212,8 @@
       radio.checked = true;
       radio.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    var mainConsent = document.getElementById('saveBirthConsent');
+    if (mainConsent && remember) mainConsent.checked = !!remember.checked;
     /* 결과에서 뒤로 가기 한 번이면 첫 화면으로 돌아가게 기록을 이어 써요 */
     try { if (inIntroState()) history.replaceState({ view: 'result' }, ''); } catch (e) {}
     close(false);
@@ -224,6 +246,17 @@
   });
   if (leap) leap.addEventListener('change', syncPreview);
   if (go) go.addEventListener('click', submit);
+  if (savedGo) savedGo.addEventListener('click', function () {
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saved_birth_today', { from: 'intro' });
+    submit();
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var t = document.getElementById('r-today'), res = document.getElementById('result');
+      if (t && res && !res.hidden) { clearInterval(iv); if (t._openFold) t._openFold(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (tries > 40) clearInterval(iv);
+    }, 250);
+  });
   if (hourSel) hourSel.addEventListener('change', function () { if (err) err.textContent = ''; });
   pop.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target === birth) { e.preventDefault(); submit(); }

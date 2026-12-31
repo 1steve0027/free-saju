@@ -384,6 +384,7 @@
     // 띠 궁합
     renderMatch(P.year.branch);
     renderFive(o, r, groupCount, strongEls, weakEls);
+    renderYearAnswerTop();
     renderSpouseFace(o, r, groupCount, counts, strongEls, weakEls);
     /* 25 접힌 칸 핵심 한 줄 */
     var topGroups = T.groups.filter(function (gr) { return groupCount[gr.key] === gmax; });
@@ -405,6 +406,17 @@
     var t = todayKST();
     var age = t.y - by - ((t.m < bm || (t.m === bm && t.d < bd)) ? 1 : 0);
     return age < 19;
+  }
+
+  /* 전환 1주차: 결과 첫 화면에서 2027 답(별점·한 줄·가장 좋은 달)을 한자표보다 먼저 보여 줘요 */
+  function renderYearAnswerTop() {
+    var box = $('yearAnswerTop'); if (!box || !lastYear) return;
+    var best = monthData.slice().sort(function (a, b) { return b.sc - a.sc || a.m - b.m; })[0];
+    $('yatEyebrow').textContent = lastYear.year + '년 답 먼저 보기';
+    $('yatStars').textContent = starStr(lastYear.sc) + ' · ' + flowLabel(lastYear.sc);
+    $('yatTitle').textContent = lastYear.title;
+    $('yatBest').textContent = best ? '가장 좋은 달은 ' + best.m + '월 ' + starStr(best.sc) + ' · 자세한 풀이는 아래에 이어져요.' : '';
+    box.hidden = false;
   }
 
   /* 핵심 5가지: 표 → 성격·장점 3가지 → 연애·인연 → 돈 그릇·잘 맞는 일 → 2027 한 줄 */
@@ -521,7 +533,7 @@
   window.SAJU_JOSA = josa; /* 위쪽 josa(받침 판별)를 그대로 써요 */
   function spouseCard(st, rank, score, label, genderKey, styleIndex) {
     return '<article class="spouse-card' + (rank === 1 ? ' spouse-top' : '') + '">' +
-       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20261230zzz122" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
+       '<img class="spouse-photo" src="media/spouse/' + genderKey + '-' + String(styleIndex + 1).padStart(2, '0') + '.jpg?v=20270101zzz123" alt="미래 ' + label + ' ' + esc(st[0]) + ' 실사 스타일" loading="lazy">' +
       '<div class="spouse-card-body"><div class="spouse-rank">' + (rank === 1 ? '1순위 추천' : rank + '순위') + '' + '</div>' +
       '<h3>미래 ' + label + ' · ' + esc(st[0]) + '</h3><p><b>얼굴 특징</b> ' + esc(st[1]) + '</p>' +
       '<p><b>분위기</b> ' + esc(st[2]) + '</p><p class="spouse-keys">' + esc(st[3]) + '</p></div></article>';
@@ -915,7 +927,7 @@
     $('shopNote').textContent = EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개인 내 사주에 맞춰 골랐어요.';
     var items = ((C.coupang.products && C.coupang.products[key]) || []).slice(0, 2); /* 쿠팡 광고 절반: 행운템 4개→2개 */
     var cs = C.catchsell || {};
-    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20261230zzz122" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
+    var csCard = cs.myLink ? '<div class="ad-slot"><p class="disc cp-inline-disc">' + esc(cs.disclosure || '') + '</p><a class="cs-card" href="' + esc(cs.myLink) + '" target="_blank" rel="sponsored nofollow noopener"><b>🧺 캐치셀 행운 생활템 3종</b><span class="cs-imgs">' + (cs.products || []).map(function (p) { return '<span class="cs-item"><img src="' + esc(p.image) + '?v=20270101zzz123" alt="' + esc(p.title) + '" loading="lazy" width="360" height="360"><em>' + esc(p.title) + '</em><strong>' + esc(p.price) + '</strong></span>'; }).join('') + '</span><span>캐치셀에서 보기 →</span></a></div>' : '';
     $('products').innerHTML = items.slice(0, 1).map(function (it) {
       return productCard(it, el, EL_NAME[el] + ' 기운이 ' + (counts ? counts[el] : 0) + '개라 골랐어요');
     }).join('') + csCard;
@@ -1233,6 +1245,7 @@
       function () { $('toast').textContent = '아래 링크를 길게 눌러 복사해 보내 주세요: ' + MAIN_URL; });
   }
   $('copyBtn').addEventListener('click', function () {
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_share', { method: 'copy' });
     if (last) copyLink('링크를 복사했어요. 카톡이나 문자에 붙여넣어 보내 보세요.');
   });
   function shareText() {
@@ -1331,6 +1344,7 @@
   window.SAJU_KAKAO_SHARE = kakaoShareFeed;
   function doShare() {
     if (!last) return;
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_share', { method: 'kakao', score: lastYear ? lastYear.sc : 0 });
     if (kakaoShareFeed('나는 ' + T.dayStem[last.r.pillars.day.stem].nature + '의 사주 · ' + last.r.animal + '띠',
       '너는 무슨 사주일까?', friendShareUrl('kakao'), '내 사주 보기', copyForKakao)) return;
     copyForKakao();
@@ -1741,11 +1755,13 @@
       ($('mName1').value.trim() ? '&n1=' + encodeURIComponent($('mName1').value.trim()) : '') +
       ($('mName2').value.trim() ? '&n2=' + encodeURIComponent($('mName2').value.trim()) : '');
     $('matchShareBtn').addEventListener('click', function () {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('match_share', { method: 'kakao', score: score });
       var fallback = function () { sendToKakao('💕 우리 궁합 ' + score + '점!\n' + verdict + '\n결과 보기 👉 ' + shareUrl); };
       if (kakaoShareFeed('💕 우리 궁합 ' + score + '점!', '눌러서 결과 보기', shareUrl, '궁합 결과 보기', fallback)) return;
       fallback();
     });
     if ($('matchCopyBtn')) $('matchCopyBtn').addEventListener('click', function () {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('match_share', { method: 'copy', score: score });
       copyText(shareUrl, function () { $('matchToast').textContent = '궁합 링크를 복사했어요.'; },
         function () { $('matchToast').textContent = shareUrl; });
     });
@@ -1969,6 +1985,7 @@
   }
   function saveResultImage(btn) {
     if (!last) return;
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_share', { method: 'image' });
     btn.disabled = true; $('toast').textContent = '이미지를 만드는 중이에요…';
     var name = '사주-' + (last.o.name || '결과') + '.png';
     window.SAJU_SAVE_IMAGE(makeCard(), name, C.siteName, '내 사주 결과 이미지예요. ' + MAIN_URL,
@@ -2086,5 +2103,41 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
     run(readForm(), false, function () { $('sharedBanner').hidden = false; });
   }
+  /* 전환 1주차: 사주 결과 → 신년운세로 갈 때 생일을 주소에 넣지 않고 이 탭 안에서만 한 번 넘겨요 */
+  ['yatNewyear', 'yearNewyearLink', 'nextNewyear'].forEach(function (id) {
+    var a = $(id); if (!a) return;
+    a.addEventListener('click', function () {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('saju_to_newyear', { from_result: !!last });
+      try {
+        if (last && last.o) sessionStorage.setItem('saflex-transfer', JSON.stringify({
+          birth8: String(last.o.year) + ('0' + last.o.month).slice(-2) + ('0' + last.o.day).slice(-2),
+          calendar: last.o.calendar, leap: !!last.o.leap, hour: last.o.hour, gender: last.o.gender || ''
+        }));
+      } catch (e) {}
+    });
+  });
+  /* 신년운세 → 사주로 돌아온 경우: 입력값을 채워 두고 성별만 고르면 바로 보게 해요 (팝업으로 다시 막지 않음) */
+  (function () {
+    var v = null;
+    try { v = JSON.parse(sessionStorage.getItem('saflex-transfer-to-saju') || 'null'); sessionStorage.removeItem('saflex-transfer-to-saju'); } catch (e) {}
+    if (!v || !/^\d{8}$/.test(v.birth8 || '')) return;
+    window.__sharedLanding = true;
+    $('birth8').value = v.birth8;
+    $('birth8').dispatchEvent(new Event('input', { bubbles: true }));
+    (v.calendar === 'lunar' ? $('calL') : $('calS')).checked = true;
+    $('leap').checked = !!v.leap; syncCal();
+    if (v.hour !== '' && v.hour !== null && v.hour !== undefined) $('hour').value = String(v.hour);
+    var gender = v.gender || '';
+    if (!gender) {
+      try { var sv = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); if (sv && sv.birth8 === v.birth8) gender = sv.gender || ''; } catch (e) {}
+    }
+    if (gender === 'M') $('gM').checked = true; else if (gender === 'F') $('gF').checked = true;
+    syncBirthPreview();
+    setTimeout(function () {
+      $('form').scrollIntoView({ block: 'start' });
+      if (gender) run(readForm(), true, null, true);
+      else { $('err').textContent = '생일과 태어난 시를 채워 뒀어요. 성별만 고르면 바로 나와요.'; $('gF').focus({ preventScroll: true }); }
+    }, 60);
+  })();
   $('myTurn').addEventListener('click', function () { $('sharedBanner').hidden = true; setTimeout(function () { $('againBtn').click(); }, 0); });
 })();

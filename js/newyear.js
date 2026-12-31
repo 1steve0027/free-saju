@@ -269,18 +269,28 @@
     if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_result', { score: o.sc });
   }
 
-  /* 홈에서 '기억하기'에 동의해 저장된 생일이 있으면 이 기기 안에서만 채워 줘요 */
+  /* 전환 1주차: 사주 결과에서 넘어온 입력값(탭 안에서만 한 번) → 없으면 기억하기 저장값으로 채워요 */
+  var transferGender = '';
   (function () {
-    try {
-      var v = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null');
-      if (!v || !/^\d{8}$/.test(v.birth8 || '')) return;
-      $('nyBirth').value = v.birth8;
-      $('nyCal').value = v.calendar === 'lunar' ? 'lunar' : 'solar';
-      $('nyLeapWrap').hidden = $('nyCal').value !== 'lunar';
-      $('nyLeap').checked = !!v.leap;
-      if (v.hour !== '' && v.hour !== null && v.hour !== undefined) $('nyHour').value = String(v.hour);
-      var hint = $('nySavedHint'); if (hint) hint.hidden = false;
-    } catch (e) {}
+    var v = null, fromSaju = false;
+    try { v = JSON.parse(sessionStorage.getItem('saflex-transfer') || 'null'); sessionStorage.removeItem('saflex-transfer'); } catch (e) {}
+    if (v && /^\d{8}$/.test(v.birth8 || '')) fromSaju = true;
+    else { try { v = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); } catch (e) { v = null; } }
+    if (!v || !/^\d{8}$/.test(v.birth8 || '')) return;
+    transferGender = v.gender || '';
+    $('nyBirth').value = v.birth8;
+    $('nyCal').value = v.calendar === 'lunar' ? 'lunar' : 'solar';
+    $('nyLeapWrap').hidden = $('nyCal').value !== 'lunar';
+    $('nyLeap').checked = !!v.leap;
+    if (v.hour !== '' && v.hour !== null && v.hour !== undefined) $('nyHour').value = String(v.hour);
+    var hint = $('nySavedHint');
+    if (hint) { hint.hidden = false; if (fromSaju) hint.textContent = '사주에서 넣은 생일을 그대로 가져왔어요. 다시 넣지 않아도 돼요.'; }
+    var rem = $('nySaveBirth');
+    if (rem) { try { var sv = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); rem.checked = !!(sv && sv.birth8 === v.birth8); } catch (e) {} }
+    if (fromSaju && $('nyHour').value !== '') {
+      if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_from_saju', {});
+      setTimeout(function () { $('nyForm').requestSubmit ? $('nyForm').requestSubmit() : $('nyForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }, 60);
+    }
   })();
   $('nyCal').addEventListener('change', function () { $('nyLeapWrap').hidden = $('nyCal').value !== 'lunar'; if ($('nyCal').value !== 'lunar') $('nyLeap').checked = false; });
   $('nyForm').addEventListener('submit', function (e) {
@@ -299,6 +309,17 @@
     try { r = S.calc({ year: y, month: m, day: d, calendar: lunar ? 'lunar' : 'solar', leap: lunar && $('nyLeap').checked, hour: +$('nyHour').value, minute: 0, lon: 127.5 }); }
     catch (x) { err.textContent = x.message || '날짜를 다시 확인해 주세요.'; return; }
     var birth = r.solar;
+    try {
+      var rem = $('nySaveBirth');
+      if (rem && rem.checked) {
+        var prev = null; try { prev = JSON.parse(localStorage.getItem('saju-saved-birth') || 'null'); } catch (e) {}
+        localStorage.setItem('saju-saved-birth', JSON.stringify({
+          birth8: b, gender: transferGender || (prev && prev.birth8 === b ? prev.gender || '' : ''),
+          calendar: lunar ? 'lunar' : 'solar', leap: lunar && $('nyLeap').checked,
+          hour: +$('nyHour').value, minute: (prev && prev.birth8 === b) ? prev.minute || 0 : 0
+        }));
+      }
+    } catch (e) {}
     render(compute(r, birth));
   });
   $('nyAgain').addEventListener('click', function () {
@@ -345,4 +366,15 @@
     });
   });
   $('nyCopy').addEventListener('click', function () { if (last) { if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_copy', {}); copy(shareText() + '\n' + URL_ + '?utm_source=copy'); } });
+  var toSaju = $('nyToSaju');
+  if (toSaju) toSaju.addEventListener('click', function () {
+    if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('newyear_to_saju', {});
+    try {
+      sessionStorage.setItem('saflex-transfer-to-saju', JSON.stringify({
+        birth8: $('nyBirth').value.replace(/\D/g, ''), calendar: $('nyCal').value,
+        leap: $('nyCal').value === 'lunar' && $('nyLeap').checked,
+        hour: $('nyHour').value === '' ? '' : +$('nyHour').value, gender: transferGender || ''
+      }));
+    } catch (e) {}
+  });
 })();
