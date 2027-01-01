@@ -221,7 +221,7 @@
     }
     var order = months.slice().sort(function (a, b) { return b.sc - a.sc || a.m - b.m; });
     var best = order.slice(0, 3).filter(function (x) { return x.sc >= 4; }).sort(function (a, b) { return a.m - b.m; });
-    var careful = months.filter(function (x) { return x.sc <= 2; }).slice(0, 3);
+    var careful = months.filter(function (x) { return x.sc <= 2; });
     var rel = window.BRANCH_REL ? window.BRANCH_REL(r.pillars.day.branch, yp.branch, 'day').t : '';
     var REL = {
       '충': '올해 띠 글자가 내 일지와 부딪혀요. 이사·이직·여행처럼 자리가 바뀌는 일이 생기기 쉬우니 미리 준비하면 오히려 기회가 돼요.',

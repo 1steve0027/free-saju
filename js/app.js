@@ -433,7 +433,7 @@
       if (kind === 'stem') return '<td' + (key === 'day' ? ' class="five-me"' : '') + '><b>' + S.STEMS_HJ[p.stem] + '</b><span>' + S.STEMS_KO[p.stem] + ' · ' + EL_NAME[stemEl(p.stem)] + '</span><small>' + (key === 'day' ? '나' : (g ? g.stem : '')) + '</small></td>';
       return '<td><b>' + S.BRANCHES_HJ[p.branch] + '</b><span>' + S.BRANCHES_KO[p.branch] + ' · ' + EL_NAME[S.BRANCH_ELEMENT[p.branch]] + '</span><small>' + (g ? g.branch : '') + '</small></td>';
     }
-    var table = '<div class="five-table-wrap"><table class="five-table"><caption>' + (r.timeKnown ? '사주 여덟 글자(년·월·일·시주) 표' : '사주 여섯 글자(년·월·일주) 표 · 시주는 시간 모름') + '</caption><thead><tr><th scope="col">구분</th>' +
+    var table = '<div class="five-table-wrap"><table class="five-table"><caption>' + (r.timeKnown ? '내 사주 여덟 글자' : '내 사주 여섯 글자 · 시주는 시간 모름') + '</caption><thead><tr><th scope="col">구분</th>' +
       cols.map(function (c) { return '<th scope="col">' + c[1] + '<small>' + c[2] + '</small></th>'; }).join('') +
       '</tr></thead><tbody><tr><th scope="row">천간</th>' + cols.map(function (c) { return cell(c[0], 'stem'); }).join('') +
       '</tr><tr><th scope="row">지지</th>' + cols.map(function (c) { return cell(c[0], 'branch'); }).join('') + '</tr></tbody></table></div>' +
@@ -444,7 +444,7 @@
     var topKey = T.groups.slice().sort(function (a, b) { return gc[b.key] - gc[a.key]; })[0];
     var personality = '<p>' + esc(info.trait) + '</p><ol class="five-strengths">' +
       strengths.map(function (x, i) { return '<li><b>' + (i + 1) + '</b><span>' + esc(x) + '</span></li>'; }).join('') + '</ol>' +
-      '<p class="five-note">강한 기운은 <b>' + strongEls.map(function (i) { return EL_NAME[i]; }).join('·') + '</b>, 가장 드러나는 성향은 <b>' + topKey.label + ' ' + gc[topKey.key] + '개</b>예요. 주의할 점은 ' + esc(info.weak) + '.</p>';
+      '<p class="five-note">강한 기운은 <b>' + strongEls.map(function (i) { return EL_NAME[i]; }).join('·') + '</b>, 가장 드러나는 성향은 <b>' + topKey.label + ' ' + gc[topKey.key] + '개</b>예요. 주의할 점: ' + esc(info.weak) + '.</p>';
 
     var love;
     if (minor) {
@@ -1708,8 +1708,8 @@
       '<h3>성향 궁합</h3><p>' + stemRel.d + '. ' + EL_LOVE[e1] + '.</p>' +
       '<h3>함께 사는 호흡</h3><p>' + dayRel.d + '. 집안일과 쉬는 시간은 미리 정해 두세요.</p>' +
       (hourRel ? '<h3>태어난 시간 궁합</h3><p>속마음과 생활 리듬까지 본 궁합이에요. ' + hourRel.d + '.</p>' : '<p class="hint">태어난 시간을 넣으면 속마음 궁합까지 더 자세히 나와요.</p>') +
-      '<h3>부족한 기운 채우기</h3><p>' + n1 + '에게 부족한 기운은 ' + EL_NAME[weak1] + ' 기운이에요.' + (fill1 ? ' 상대에게 그 기운이 넉넉해서 채워 줘요.' : ' 상대에게도 많지 않으니 함께 채우세요.') +
-      ' ' + n2 + '에게 부족한 기운은 ' + EL_NAME[weak2] + ' 기운이에요.' + (fill2 ? ' 이 기운은 상대가 채워 줘요.' : ' 이 기운은 둘이 함께 채우세요.') + '</p>' +
+      '<h3>부족한 기운 채우기</h3><p>' + n1 + '에게 부족한 기운은 ' + EL_NAME[weak1] + ' 기운이에요.' + (fill1 ? ' ' + josa(n2, '이', '가') + ' 그 기운이 넉넉해서 채워 줘요.' : ' ' + n2 + '에게도 많지 않으니 함께 채우세요.') +
+      ' ' + n2 + '에게 부족한 기운은 ' + EL_NAME[weak2] + ' 기운이에요.' + (fill2 ? ' 이 기운은 ' + josa(n1, '이', '가') + ' 채워 줘요.' : ' 이 기운은 둘이 함께 채우세요.') + '</p>' +
       '<h3>이 인연의 강점</h3><p>' + strengths.join(' ') + '</p>' +
       '<h3>주의할 점</h3><p>' + cautions.join(' ') + '</p>' +
       genderHtml +
