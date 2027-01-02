@@ -526,7 +526,7 @@
       ['예술가 몽환형','부드러운 웨이브 · 몽환적인 눈매 · 옅은 미소','감성적이고 신비로운 인상','감성·신비로움·창의력',0,'sik'],
       ['건강미 활력형','탄력 있는 피부 · 시원한 눈매 · 밝은 표정','활기차고 건강한 인상','건강미·활력·솔직함',0,'bi'],
       ['카리스마 리더형','또렷한 눈빛 · 곧은 자세 · 선명한 눈썹','당당하고 리더십 있는 인상','당당함·결단력·포스',1,'gwan'],
-      ['동네 언니형','편안한 눈매 · 자연스러운 미소 · 친근한 얼굴','오래 알던 사람 같은 편안한 인상','친근함·현실감·든든함',2,'bi'],
+      ['동네 누나형','편안한 눈매 · 자연스러운 미소 · 친근한 얼굴','오래 알던 사람 같은 편안한 인상','친근함·현실감·든든함',2,'bi'],
       ['재물복 복덩이형','복스러운 볼 · 둥근 코끝 · 여유 있는 미소','복과 인복이 있어 보이는 인상','복스러움·여유·인복',2,'jae']
     ]
   };
@@ -1762,8 +1762,8 @@
     });
     if ($('matchCopyBtn')) $('matchCopyBtn').addEventListener('click', function () {
       if (window.SAFLEX_EVENT) window.SAFLEX_EVENT('match_share', { method: 'copy', score: score });
-      copyText(shareUrl, function () { $('matchToast').textContent = '궁합 링크를 복사했어요.'; },
-        function () { $('matchToast').textContent = shareUrl; });
+      copyText(shareUrl.replace('utm_source=kakao','utm_source=copy'), function () { $('matchToast').textContent = '궁합 링크를 복사했어요.'; },
+        function () { $('matchToast').textContent = shareUrl.replace('utm_source=kakao','utm_source=copy'); });
     });
     if ($('matchSaveBtn')) $('matchSaveBtn').addEventListener('click', function () {
       var cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1080;

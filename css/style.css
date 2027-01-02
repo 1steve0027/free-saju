@@ -2861,3 +2861,9 @@ a{color:var(--gold)}
 .planet.zero span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 details>summary::marker{color:var(--gold)}
 input::placeholder{color:#b9b9c6!important}
+
+/* Claude 새벽 검토 2027-01-03 사소한 버그 */
+#ttiResult{scroll-margin-top:92px}
+.save-consent{align-items:center}
+.save-consent input{margin-top:0}
+html.big-text .field>label,html.big-text .field>.lab{font-size:1.08rem!important;line-height:1.5;white-space:normal;word-break:keep-all}
